@@ -1,0 +1,550 @@
+#!/usr/bin/env python3
+"""Planes overhead and big-game scores for a small always-on screen. Python standard library only.
+
+Settings live in ~/.config/planes-and-scores/config.json and are written by the setup page.
+The street address is never stored, only rounded coordinates.
+"""
+import hmac, json, math, os, re, secrets, socket, sys, threading, time, urllib.parse, urllib.request
+from datetime import datetime, timedelta
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
+
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
+CFG_PATH = os.environ.get('BOARD_CONFIG', os.path.expanduser('~/.config/planes-and-scores/config.json'))
+SPORTS = {'cfb': 'College football', 'nfl': 'NFL', 'mlb': 'Baseball', 'golf': 'Golf'}
+CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
+       'sports': list(SPORTS), 'teams': [], 'port': 8090, 'code': None}
+
+
+def save_config():
+    os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
+    tmp = CFG_PATH + '.tmp'
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+        json.dump(CFG, f, indent=1)
+    os.replace(tmp, CFG_PATH)
+
+
+def load_config():
+    if os.path.exists(CFG_PATH):
+        with open(CFG_PATH) as f:
+            CFG.update(json.load(f))
+    if not CFG['code']:
+        CFG['code'] = f'{secrets.randbelow(10 ** 6):06d}'
+        save_config()
+
+
+def local_now():
+    return datetime.now(ZoneInfo(CFG['tz']))
+
+
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports/'
+LOCK = threading.Lock()
+STATE = {'planes': [], 'sports': [], 'next': None, 'weather': None, 'last_plane': None}
+WAKE = threading.Event()  # set when settings change, so the sports feed refreshes at once
+OK_AT = {'planes': 0, 'sports': 0, 'weather': 0}
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'planes-and-scores/1.0 (+https://github.com/4Doubtful/planes-and-scores)'})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.load(r)
+
+
+# ---------- planes ----------
+def miles(a, b, c, d):
+    a, b, c, d = map(math.radians, (a, b, c, d))
+    h = math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2
+    return 7918 * math.asin(math.sqrt(h))
+
+
+def bearing(a, b, c, d):
+    a, b, c, d = map(math.radians, (a, b, c, d))
+    y = math.sin(d - b) * math.cos(c)
+    x = math.cos(a) * math.sin(c) - math.sin(a) * math.cos(c) * math.cos(d - b)
+    return math.degrees(math.atan2(y, x)) % 360
+
+
+COMPASS = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest']
+# type code prefix -> (friendly name, art shape). First match wins.
+TYPES = [(re.compile(p), n, s) for p, n, s in [
+    ('A124', 'Antonov An-124', 'jumbo'), ('A3ST|A337', 'Airbus Beluga', 'wide'),
+    ('BCS', 'Airbus A220', 'narrow'), ('A318', 'Airbus A318', 'narrow'), ('A319|A19N', 'Airbus A319', 'narrow'),
+    ('A320|A20N', 'Airbus A320', 'narrow'), ('A321|A21N', 'Airbus A321', 'narrow'),
+    ('A30|A306', 'Airbus A300', 'wide'), ('A31', 'Airbus A310', 'wide'), ('A33', 'Airbus A330', 'wide'),
+    ('A34', 'Airbus A340', 'jumbo'), ('A35', 'Airbus A350', 'wide'), ('A38', 'Airbus A380', 'jumbo'),
+    ('B712', 'Boeing 717', 'regional'), ('B73|B3[789]M', 'Boeing 737', 'narrow'), ('B74', 'Boeing 747', 'jumbo'),
+    ('B75', 'Boeing 757', 'narrow'), ('B76', 'Boeing 767', 'wide'), ('B77', 'Boeing 777', 'wide'),
+    ('B78', 'Boeing 787', 'wide'), ('MD8|MD9|DC9', 'MD-80', 'regional'), ('MD11|DC10', 'MD-11', 'wide'),
+    ('CRJ2|CRJ1', 'CRJ-200 jet', 'regional'), ('CRJ7', 'CRJ-700 jet', 'regional'), ('CRJ9|CRJX', 'CRJ-900 jet', 'regional'),
+    ('E170|E75|E17', 'Embraer 175', 'narrow'), ('E19|E29', 'Embraer 190', 'narrow'), ('E135|E145|E45', 'Embraer 145', 'regional'),
+    ('AT4|AT7', 'ATR turboprop', 'none'), ('DH8', 'Dash 8', 'none'),
+    ('C17$', 'C-17 Globemaster', 'none'), ('C130|C30J', 'C-130 Hercules', 'military'), ('C5M|C5$', 'C-5 Galaxy', 'none'),
+    ('K35', 'KC-135 tanker', 'none'), ('F16', 'F-16 fighter', 'fighter'), ('F15', 'F-15 fighter', 'none'),
+    ('F18|FA18', 'F-18 fighter', 'none'), ('F22', 'F-22 Raptor', 'none'), ('F35', 'F-35 fighter', 'none'),
+    ('C172|C72R', 'Cessna 172', 'prop'), ('C152|C150', 'Cessna 150', 'prop'), ('C182|C82', 'Cessna 182', 'prop'),
+    ('C206|C210|C208', 'Cessna', 'prop'), ('P28|PA28|P32|PA32', 'Piper', 'lowprop'),
+    ('SR20', 'Cirrus SR20', 'lowprop'), ('SR22|S22T', 'Cirrus SR22', 'lowprop'),
+    ('BE33|BE35|BE36', 'Beech Bonanza', 'lowprop'), ('DA40|DV20', 'Diamond', 'lowprop'),
+    ('BE20|BE30|B350|BE9|BE10', 'King Air', 'turboprop'), ('PC12', 'Pilatus PC-12', 'none'),
+    ('GLF|GL5|GL7|GA5|GA6|GLEX|G280', 'Gulfstream', 'bizjet'), ('CL30|CL35|CL60', 'Challenger jet', 'bizjet'),
+    ('C25|C5[0-9]|C56|C68|C70|C75', 'Cessna Citation', 'bizjet'), ('LJ', 'Learjet', 'bizjet'),
+    ('E50P|E55P', 'Embraer Phenom', 'bizjet'), ('FA|F2TH|F900', 'Falcon jet', 'bizjet'), ('H25|BE40|PRM', 'Hawker jet', 'bizjet'),
+    ('R22|R44|R66', 'Robinson helicopter', 'heli'), ('EC|AS|A109|A139|B06|B407|B412|B429|H60|UH|S76|H1', 'Helicopter', 'heli'),
+]]
+GULF = {'GLEX': 'Global Express', 'GL5T': 'Global 5000', 'GL7T': 'Global 7500'}
+AIRLINES = {  # callsign prefix -> (name, art livery)
+    'DAL': ('Delta', 'delta'), 'EDV': ('Delta Connection', 'delta'), 'SWA': ('Southwest', 'southwest'),
+    'AAL': ('American', 'american'), 'JIA': ('American Eagle', 'american'), 'ENY': ('American Eagle', 'american'),
+    'PDT': ('American Eagle', 'american'), 'UAL': ('United', 'united'), 'GJS': ('United Express', 'united'),
+    'FFT': ('Frontier', 'frontier'), 'UPS': ('UPS cargo', 'ups'), 'FDX': ('FedEx cargo', 'fedex'),
+    'JBU': ('JetBlue', ''), 'ASA': ('Alaska', ''), 'NKS': ('Spirit', ''), 'RPA': ('Republic Airways', ''),
+    'SKW': ('SkyWest', ''), 'VXP': ('Avelo', ''), 'MXY': ('Breeze', ''), 'AAY': ('Allegiant', ''), 'BAW': ('British Airways', ''),
+    'VIR': ('Virgin Atlantic', ''), 'AFR': ('Air France', ''), 'KLM': ('KLM', ''), 'DLH': ('Lufthansa', ''),
+    'KAL': ('Korean Air', ''), 'QTR': ('Qatar Airways', ''), 'THY': ('Turkish Airlines', ''), 'GTI': ('Atlas Air cargo', ''),
+    'EJA': ('NetJets', ''), 'ACA': ('Air Canada', ''), 'WJA': ('WestJet', ''), 'ABX': ('ABX cargo', ''), 'GEC': ('Lufthansa Cargo', '')}
+ROUTES, AIRCRAFT = {}, {}
+
+
+def lookup(cache, key, url):
+    """Cached slow-changing lookup. Misses are remembered too, but retried after an hour."""
+    hit = cache.get(key)
+    if hit and time.time() - hit[0] < (86400 if hit[1] else 3600):
+        return hit[1]
+    try:
+        val = get(url)['response']
+        val = val if isinstance(val, dict) else None
+    except Exception:
+        val = None
+    if len(cache) > 3000:
+        cache.clear()
+    cache[key] = (time.time(), val)
+    return val
+
+
+def city(x):
+    return re.split(r' *[/(]', x['municipality'])[0]
+
+
+def route_ok(o, d, lat, lon, track):
+    """The free route data is sometimes wrong. Keep a route only if the plane is plausibly on it."""
+    direct = miles(o['latitude'], o['longitude'], d['latitude'], d['longitude'])
+    left = miles(lat, lon, d['latitude'], d['longitude'])
+    if miles(o['latitude'], o['longitude'], lat, lon) + left - direct > 45 + .12 * direct:
+        return False
+    if left > 80 and track is not None:
+        off = abs((bearing(lat, lon, d['latitude'], d['longitude']) - track + 180) % 360 - 180)
+        return off < 80
+    return True
+
+
+def describe(a, dist, brg):
+    call = (a.get('flight') or '').strip()
+    code, reg = (a.get('t') or '').upper(), a.get('r') or ''
+    name, shape = None, 'none'
+    for rx, n, s in TYPES:
+        if rx.match(code):
+            name, shape = GULF.get(code, n), s
+            break
+    m = re.match(r'([A-Z]{3})(\d+)([A-Z]*)$', call)
+    airline, livery = AIRLINES.get(m[1], (None, '')) if m else (None, '')
+    military = bool((a.get('dbFlags') or 0) & 1)
+    route = None
+    if m and not military:
+        fr = (lookup(ROUTES, call, 'https://api.adsbdb.com/v0/callsign/' + call) or {}).get('flightroute') or {}
+        airline = airline or (fr.get('airline') or {}).get('name')
+        o, d = fr.get('origin'), fr.get('destination')
+        if o and d and route_ok(o, d, a['lat'], a['lon'], a.get('track')):
+            route = [city(o), city(d)]
+    if not name:
+        ac = (lookup(AIRCRAFT, a['hex'], 'https://api.adsbdb.com/v0/aircraft/' + a['hex']) or {}).get('aircraft') or {}
+        if ac.get('manufacturer'):
+            name = ac['manufacturer'].split()[0].title()
+    if a.get('category') == 'A7':
+        name, shape = name or 'Helicopter', 'heli'
+    art = shape
+    if livery and os.path.exists(f'{HERE}/art/{shape}-{livery}.png'):
+        art = f'{shape}-{livery}'
+    who = 'Military' if military else airline or 'Private plane'
+    alt = a.get('alt_baro')
+    return {'id': a['hex'], 'name': name or 'Airplane', 'who': who, 'flight': f'{airline} {m[2]}' if airline and m else who,
+            'route': route, 'art': art, 'alt': int(round(alt, -2)), 'mph': round((a.get('gs') or 0) * 1.15078),
+            'mi': round(dist, 1) if dist < 1 else round(dist), 'look': COMPASS[round(brg / 45) % 8],
+            'overhead': dist <= 3}
+
+
+def poll_planes():
+    seen = {}
+    while True:
+        if CFG['lat'] is None:
+            time.sleep(1)
+            continue
+        try:
+            r = CFG['radius_mi']
+            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil(r / 1.15) + 3)}")['ac']
+            out = []
+            for a in raw:
+                if not isinstance(a.get('alt_baro'), (int, float)) or a['alt_baro'] < 300 or a.get('lat') is None \
+                        or a.get('seen_pos', 99) > 30 or not a.get('hex'):
+                    continue
+                d = miles(CFG['lat'], CFG['lon'], a['lat'], a['lon'])
+                # planes already on screen get a little extra room so they do not flicker at the edge
+                if d <= r + (2 if a['hex'] in seen else 0):
+                    out.append((d, a))
+            out.sort(key=lambda x: x[0])
+            planes = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in out[:3]]
+            seen = {p['id'] for p in planes}
+            with LOCK:
+                STATE['planes'] = planes
+                if planes:
+                    STATE['last_plane'] = planes[0]
+                OK_AT['planes'] = time.time()
+        except Exception as e:
+            print('planes:', e, file=sys.stderr)
+        time.sleep(10)
+
+
+# ---------- sports ----------
+FEEDS = {'cfb': 'football/college-football', 'nfl': 'football/nfl', 'mlb': 'baseball/mlb'}
+NATIONAL = {'ABC', 'NBC', 'CBS', 'Fox', 'FOX', 'ESPN', 'TNT', 'TBS', 'Prime Video', 'Netflix', 'Apple TV+', 'Apple TV'}
+MAJORS = re.compile(r'Masters|PGA Championship|U\.?S\.? Open|^The Open|Players|Ryder|Presidents|TOUR Championship', re.I)
+
+
+def score_game(sport, ev, solo=False):
+    """How big is this game? 0 means leave it out. Your first team always wins, then the biggest events."""
+    c = ev['competitions'][0]
+    teams = c['competitors']
+    notes = ' '.join(n.get('headline', '') for n in c.get('notes', []))
+    names = {t['team'].get('displayName') for t in teams}
+    tv = {n for b in c.get('broadcasts', []) for n in b.get('names', [])}
+    post = (ev.get('season') or {}).get('type') == 3
+    v = 0
+    if sport == 'cfb':
+        ranked = sum((t.get('curatedRank') or {}).get('current', 99) <= 25 for t in teams)
+        v = [0, 220, 420][ranked]
+        if 'Playoff' in notes or 'National Championship' in notes: v = 800
+        elif post or 'Bowl' in notes: v += 250
+        elif 'Championship' in notes: v += 350
+    elif sport == 'nfl':
+        v = 1500 if 'Super Bowl' in notes else 800 if post else 230
+        if solo: v += 180  # the only game on is the national one
+    elif sport == 'mlb':
+        v = 1200 if 'World Series' in notes else 700 if post else 210 if tv & NATIONAL else 0
+    for i, fav in enumerate(CFG['teams']):
+        if fav in names:
+            v = max(v, 2000) if i == 0 else v + 300
+            break
+    if v and tv & NATIONAL: v += 40
+    st = ev['status']
+    if v and st['type']['state'] == 'in':
+        diff = abs(int(teams[0].get('score') or 0) - int(teams[1].get('score') or 0))
+        if (sport == 'mlb' and st['period'] >= 8 and diff <= 2) or (sport != 'mlb' and st['period'] >= 4 and diff <= 8):
+            v += 200
+    return v, notes
+
+
+ORD = {1: '1st', 2: '2nd', 3: '3rd'}
+
+
+def status_text(sport, st):
+    if st['type']['state'] == 'post':
+        return 'Final'
+    n = st['type'].get('name', '')
+    if 'DELAY' in n: return 'Delayed'
+    if 'HALFTIME' in n: return 'Halftime'
+    if sport == 'mlb':
+        return (st['type'].get('shortDetail') or '').replace('Bot ', 'Bottom ').replace('Mid ', 'Middle ')
+    p = st.get('period', 0)
+    if p > 4: return 'Overtime'
+    if 'END_PERIOD' in n: return f'End of {ORD.get(p, "4th")} quarter'
+    return f'{ORD.get(p, "4th")} quarter'
+
+
+def team_name(sport, t):
+    return t['team'].get('location') if sport == 'cfb' else t['team'].get('shortDisplayName') or t['team'].get('displayName')
+
+
+def title_for(notes, sport):
+    for pat, name in (('Super Bowl', 'Super Bowl'), ('World Series', 'World Series'), ('National Championship', 'National Championship'),
+                      ('Playoff', 'College Football Playoff'), ('NLCS|ALCS|NLDS|ALDS|Wild Card', 'Baseball playoffs')):
+        if re.search(pat, notes):
+            return name
+    return {'cfb': 'College football', 'nfl': 'Pro football', 'mlb': 'Baseball'}[sport]
+
+
+def when_text(dt):
+    now = local_now()
+    days = (dt.date() - now.date()).days
+    day = 'Today' if days == 0 else 'Tomorrow' if days == 1 else dt.strftime('%A') if days < 7 else f'{dt:%B} {dt.day}'
+    return f'{day} {dt.hour % 12 or 12}:{dt.minute:02d}'
+
+
+def parse_dt(s):
+    return datetime.fromisoformat(s.replace('Z', '+00:00')).astimezone(ZoneInfo(CFG['tz']))
+
+
+def poll_sports():
+    live_seen, finals, upcoming, up_at = set(), {}, [], 0
+    while True:
+        any_live = False
+        if WAKE.is_set():
+            WAKE.clear()
+            up_at = 0
+        try:
+            feeds = {k: p for k, p in FEEDS.items() if k in CFG['sports']}
+            now = local_now()
+            today = now - timedelta(hours=4)  # late games still belong to last night's date
+            pages = {'football': [], 'baseball': []}
+            for sport, path in feeds.items():
+                evs = get(f'{ESPN}{path}/scoreboard?dates={today:%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')).get('events', [])
+                playing = sum(e['status']['type']['state'] == 'in' for e in evs)
+                for e in evs:
+                    state = e['status']['type']['state']
+                    if state == 'pre':
+                        continue
+                    v, notes = score_game(sport, e, playing == 1)
+                    if state == 'in':
+                        any_live = True
+                        live_seen.add(e['id'])
+                    elif e['id'] in live_seen:
+                        finals.setdefault(e['id'], time.time())
+                    if not v or (state == 'post' and time.time() - finals.get(e['id'], 0) > 1800):
+                        continue
+                    ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
+                    s = [int(t.get('score') or 0) for t in ts]
+                    pages['baseball' if sport == 'mlb' else 'football'].append({
+                        'rank': v - (150 if state == 'post' else 0), 'title': title_for(notes, sport), 'status': status_text(sport, e['status']),
+                        'teams': [{'name': team_name(sport, t), 'score': s[i], 'lead': s[i] > s[1 - i]} for i, t in enumerate(ts)]})
+            out = []
+            for kind, games in pages.items():
+                games.sort(key=lambda x: -x['rank'])
+                if games:
+                    out.append({'kind': kind, 'rank': games[0]['rank'], 'games': games[:3]})
+            for e in (get(ESPN + 'golf/pga/scoreboard').get('events', []) if 'golf' in CFG['sports'] else []):
+                st, major = e['status']['type']['state'], bool(MAJORS.search(e['name']))
+                comp = e['competitions'][0]
+                rnd = (comp.get('status') or {}).get('period', 0)
+                if st == 'in' and (major or rnd >= 3):
+                    any_live = True
+                    lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1], 'score': c.get('score') if isinstance(c.get('score'), str) else 'E'}
+                            for c in sorted(comp['competitors'], key=lambda c: c.get('order', 999))[:3] if c.get('athlete')]
+                    if lead:
+                        out.append({'kind': 'golf', 'rank': 650 if major else 230, 'title': re.sub(r'^Masters Tournament$', 'The Masters', e['name']),
+                                    'status': 'Final round' if rnd >= 4 else f'Round {rnd}', 'leaders': lead})
+            out.sort(key=lambda x: -x['rank'])
+            if time.time() - up_at > 3 * 3600:
+                found = []
+                for d in range(0, 11):
+                    for sport, path in feeds.items():
+                        q = f'{ESPN}{path}/scoreboard?dates={now + timedelta(days=d):%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')
+                        for e in get(q).get('events', []):
+                            v, notes = score_game(sport, e)
+                            if v >= 260 and e['status']['type']['state'] == 'pre':
+                                ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
+                                found.append({'dt': parse_dt(e['date']), 'v': v, 'teams': ' vs '.join(team_name(sport, t) or 'TBD' for t in ts)})
+                upcoming, up_at = found, time.time()
+            soon = [g for g in upcoming if g['dt'] > now]
+            nxt = None
+            if soon:
+                first = min(g['dt'].date() for g in soon)
+                g = max((g for g in soon if g['dt'].date() == first), key=lambda g: g['v'])
+                nxt = {'teams': g['teams'], 'when': when_text(g['dt'])}
+            with LOCK:
+                STATE['sports'], STATE['next'], OK_AT['sports'] = out, nxt, time.time()
+        except Exception as e:
+            print('sports:', repr(e), file=sys.stderr)
+        WAKE.wait(30 if any_live else 120)
+
+
+# ---------- weather ----------
+def poll_weather():
+    while True:
+        if CFG['lat'] is None:
+            time.sleep(1)
+            continue
+        try:
+            c = get(f"https://api.open-meteo.com/v1/forecast?latitude={CFG['lat']}&longitude={CFG['lon']}&current=temperature_2m,weather_code&temperature_unit=fahrenheit")['current']
+            w = c['weather_code']
+            t = 'Clear' if w <= 1 else 'Partly cloudy' if w == 2 else 'Cloudy' if w == 3 else 'Foggy' if w < 50 else \
+                'Rain' if w < 70 or 80 <= w <= 82 else 'Snow' if w < 90 else 'Storms'
+            with LOCK:
+                STATE['weather'], OK_AT['weather'] = f"{t}, {round(c['temperature_2m'])}°", time.time()
+            where = (CFG['lat'], CFG['lon'])
+            for _ in range(180):
+                time.sleep(5)
+                if where != (CFG['lat'], CFG['lon']):
+                    break
+        except Exception as e:
+            print('weather:', e, file=sys.stderr)
+            time.sleep(60)
+
+
+def snapshot():
+    """Never hand stale data to the screen as if it were live."""
+    now, h = time.time(), local_now().hour
+    a, b = CFG['night_start'], CFG['night_end']
+    with LOCK:
+        s = dict(STATE)
+        if now - OK_AT['planes'] > 60: s['planes'] = []
+        if now - OK_AT['sports'] > 300: s['sports'] = []
+        if now - OK_AT['weather'] > 7200: s['weather'] = None
+        s['offline'] = now - max(OK_AT.values()) > 180 and now - START > 60
+    s['tz'] = CFG['tz']
+    if CFG['lat'] is None:
+        s['setup'] = {'url': f"http://{lan_ip()}:{CFG['port']}/setup", 'code': CFG['code']}
+        s['night'] = s['offline'] = False
+        return s
+    s['night'] = (h >= a or h < b) if a > b else a <= h < b
+    return s
+
+
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('192.0.2.1', 9))  # no traffic is sent, this only asks which address we would use
+        return s.getsockname()[0]
+    except OSError:
+        return '127.0.0.1'
+    finally:
+        s.close()
+
+
+# ---------- setup ----------
+def geocode(q):
+    """US Census first (house-level, no key), then OpenStreetMap (worldwide, street or town level)."""
+    e = urllib.parse.quote(q)
+    try:
+        m = get('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=json&address=' + e)['result']['addressMatches']
+        if m:
+            return m[0]['coordinates']['y'], m[0]['coordinates']['x'], m[0]['matchedAddress']
+    except Exception:
+        pass
+    m = get('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + e)
+    if not m:
+        raise ValueError('Could not find that address. Try just the street, town and ZIP code.')
+    return float(m[0]['lat']), float(m[0]['lon']), m[0]['display_name']
+
+
+TEAMS = {}
+
+
+def team_list(sport):
+    if sport not in TEAMS:
+        d = get(f'{ESPN}{FEEDS[sport]}/teams?limit=1000')
+        TEAMS[sport] = sorted(x['team']['displayName'] for x in d['sports'][0]['leagues'][0]['teams'])
+    return TEAMS[sport]
+
+
+def public_settings():
+    return {'configured': CFG['lat'] is not None, 'sport_names': SPORTS,
+            **{k: CFG[k] for k in ('sports', 'teams', 'radius_mi', 'night_start', 'night_end')}}
+
+
+def apply_settings(d):
+    new, found = {}, None
+    addr = str(d.get('address') or '').strip()[:200]
+    if addr:
+        lat, lon, found = geocode(addr)
+        new['lat'], new['lon'] = round(lat, 3), round(lon, 3)  # about a city block, on purpose
+        try:
+            new['tz'] = get(f"https://api.open-meteo.com/v1/forecast?latitude={new['lat']}&longitude={new['lon']}&current=weather_code&timezone=auto")['timezone']
+            ZoneInfo(new['tz'])
+        except Exception:
+            new.pop('tz', None)
+    elif CFG['lat'] is None:
+        raise ValueError('Please enter an address.')
+    new['sports'] = [s for s in SPORTS if s in (d.get('sports') or [])]
+    new['teams'] = [str(x)[:60] for x in (d.get('teams') or []) if str(x).strip()][:8]
+    for k, lo, hi in (('radius_mi', 2, 40), ('night_start', 0, 23), ('night_end', 0, 23)):
+        if k in d:
+            new[k] = min(hi, max(lo, int(d[k])))
+    with LOCK:
+        CFG.update(new)
+        save_config()
+        if 'lat' in new:
+            STATE.update(planes=[], last_plane=None, weather=None)
+        STATE.update(sports=[], next=None)
+    WAKE.set()
+    return found
+
+
+FAILS = {'n': 0, 'until': 0}
+
+
+class H(SimpleHTTPRequestHandler):
+    """The board itself is for this device only. Other devices on the network get just the setup page, behind the code."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=HERE, **k)
+
+    def local(self):
+        return self.client_address[0] == '127.0.0.1'
+
+    def send_json(self, obj, status=200):
+        body = json.dumps(obj).encode()
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def allowed(self, path):
+        return self.local() or path in ('/setup', '/setup.html', '/fonts/dmserif.ttf')
+
+    def do_HEAD(self):
+        if not self.allowed(self.path.split('?')[0]):
+            return self.send_error(403)
+        super().do_HEAD()
+
+    def do_GET(self):
+        path = self.path.split('?')[0]
+        if not self.allowed(path):
+            return self.send_error(403, 'Open /setup instead')
+        if path == '/state.json':
+            return self.send_json(snapshot())
+        if path == '/setup':
+            self.path = '/setup.html'
+        super().do_GET()
+
+    def do_POST(self):
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            if not 0 < n < 20000:
+                return self.send_json({'error': 'Bad request'}, 400)
+            d = json.loads(self.rfile.read(n))
+            if time.time() < FAILS['until']:
+                return self.send_json({'error': 'Too many wrong codes. Wait a minute and try again.'}, 429)
+            if not hmac.compare_digest(str(d.get('code', '')).encode(), CFG['code'].encode()):
+                FAILS['n'] += 1
+                if FAILS['n'] >= 5:
+                    FAILS.update(n=0, until=time.time() + 60)
+                return self.send_json({'error': 'That code is not right.'}, 403)
+            FAILS['n'] = 0
+            if self.path == '/api/settings':
+                return self.send_json(public_settings())
+            if self.path == '/api/teams' and d.get('sport') in FEEDS:
+                return self.send_json({'teams': team_list(d['sport'])})
+            if self.path == '/api/save':
+                return self.send_json({'ok': True, 'found': apply_settings(d)})
+            self.send_json({'error': 'Not found'}, 404)
+        except ValueError as e:
+            self.send_json({'error': str(e)}, 400)
+        except Exception as e:
+            print('setup:', repr(e), file=sys.stderr)
+            self.send_json({'error': 'Something went wrong. Check the internet connection and try again.'}, 502)
+
+    def list_directory(self, path):
+        self.send_error(404)
+
+    def log_message(self, *a):
+        pass
+
+
+START = time.time()
+if __name__ == '__main__':
+    load_config()
+    if '--code' in sys.argv:
+        sys.exit(print(f"http://{lan_ip()}:{CFG['port']}/setup  code {CFG['code']}"))
+    for f in (poll_planes, poll_sports, poll_weather):
+        threading.Thread(target=f, daemon=True).start()
+    ThreadingHTTPServer(('0.0.0.0', CFG['port']), H).serve_forever()

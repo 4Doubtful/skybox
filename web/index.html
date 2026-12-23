@@ -1,0 +1,111 @@
+<!doctype html><meta charset=utf-8><title>Board</title>
+<!-- Live board. ?demo=name uses demos.json. ?page=n freezes a page. -->
+<style>
+@font-face{font-family:D;src:url(fonts/dmserif.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145}
+html{background:#f5eee0;cursor:none}
+html{overflow:hidden}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:#f5eee0;color:var(--ink);font-family:D;font-synthesis:none}
+#pg,#fix{position:absolute;inset:0}#pg{transition:opacity .8s ease-in-out}#pg.off{opacity:0}
+#pg>*,#fix>*{position:absolute;white-space:nowrap;line-height:1}
+#pg>*{opacity:1}
+img{mix-blend-mode:multiply;object-fit:contain}
+.red{color:var(--red)}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
+.hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
+.g{display:flex;justify-content:space-between;align-items:baseline}
+#night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
+html.night{background:#000}body.night #night{display:block}
+</style>
+<body><div id=fix><div id=clk style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
+<div id=pg class=off></div>
+<div id=night><div id=nclk style="font-size:380px;margin-top:180px"></div><div id=nday style="font-size:64px;margin-top:36px"></div></div>
+<script>
+const q=new URLSearchParams(location.search),$=x=>document.getElementById(x),pg=$('pg');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(css,txt,cls='',fit=0)=>`<div class="${cls}" ${fit?`data-fit=${fit}`:''} style="${css}">${txt}</div>`;
+const hr=y=>`<div class=hr style="top:${y}px"></div>`;
+// clock follows the board's own time zone, whatever the device is set to
+const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
+const time=()=>{const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+let demoNow=null,S=null,idx=0,lastPlane='',fails=0;
+const sky=p=>p.overhead?'Overhead now':'Flying nearby';
+const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
+const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
+const ft=p=>p.alt.toLocaleString('en-US')+' ft',mi=p=>p.mi+(p.mi==1?' mile':' miles');
+const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
+
+function strip(kind){ // bottom strip: planes under sports, sports under planes
+  if(kind=='sports'&&S.planes.length){const p=S.planes[0];return hr(676)+pic(p,'left:56px;top:694px;width:250px;height:88px')+
+    T(`left:${p.art=='none'?56:340}px;top:710px;font-size:54px`,`<span class=red>${sky(p)}</span>&ensp;${short(p)}`,'',p.art=='none'?1168:880)}
+  const y=kind=='sports'?676:706;let t='';
+  const lead=kind!='sports'&&S.sports[0];
+  if(lead)t=lead.games?scoreLine(lead.games[0]):`<span class=red>${esc(lead.title)}</span>&ensp;${esc(lead.leaders[0].name)} leads at ${esc(lead.leaders[0].score)}`;
+  else if(S.next)t=`<span class=red>${esc(S.next.teams)}</span>&ensp;${esc(S.next.when)}`;
+  else if(S.weather)t=esc(S.weather);
+  return hr(y)+T(`left:56px;width:1168px;top:${y+24}px;font-size:48px`,`<span data-fit=1168 style="display:inline-block">${t}</span>`,'c');
+}
+const head=t=>T('left:56px;top:40px;font-size:50px',esc(t),'red',880);
+
+const R={
+ setup(){return T('left:0;right:0;top:170px;font-size:92px','Let’s get set up','c')+T('left:0;right:0;top:310px;font-size:50px','On your phone, on the same Wi-Fi, open','c soft')+T('left:56px;width:1168px;top:390px;font-size:76px',`<span data-fit=1168 style="display:inline-block">${esc(S.setup.url)}</span>`,'c red')+T('left:0;right:0;top:530px;font-size:50px','and enter this code','c soft')+T('left:0;right:0;top:610px;font-size:110px',esc(S.setup.code),'c')},
+ plane(){const n=S.planes.length,p=S.planes[0];
+  if(n==1){const pv=p.who=='Private plane';
+   return head(sky(p))+T('left:56px;top:136px;font-size:124px',esc(p.name),'',p.route||!pv?650:1168)+
+   T('right:56px;top:144px;font-size:50px',esc(p.flight),'r',470)+(p.route?T('right:56px;top:208px;font-size:50px',esc(p.route.join(' to ')),'r',470):'')+
+   (p.art=='none'?T('left:56px;right:56px;top:350px;font-size:110px',esc(p.route?'Heading to '+p.route[1]:'Look '+p.look.toLowerCase()),'c soft',1168):pic(p,'left:120px;top:278px;width:1040px;height:266px'))+hr(560)+
+   [[ft(p),'high'],[p.mph+' mph','speed'],[mi(p),'away'],[p.look,'where to look']].map(([a,b],i)=>T(`left:${[56,376,680,940][i]}px;top:584px;font-size:60px`,esc(a),'',i==3?284:290)+T(`left:${[56,376,680,940][i]}px;top:654px;font-size:36px`,b,'soft')).join('')+strip('plane')}
+  if(n==2)return head('Two planes nearby')+S.planes.map((p,i)=>{const x=56+i*608;
+   return pic(p,`left:${x}px;top:140px;width:560px;height:190px`)+T(`left:${x}px;top:352px;font-size:84px`,esc(p.name),'',560)+
+   T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
+   '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
+  return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
+   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',500)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',500)+
+   T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r')+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r')+(i<2?hr(y+192):'')}).join('')+strip('plane')},
+ football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
+ golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
+ clock(){const d=clockNow(),l=S.last_plane;
+  return T('left:56px;top:40px;font-size:50px',S.offline?'':esc(S.weather||''),'red')+T('left:0;right:0;top:150px;font-size:330px',time(),'c')+
+  T('left:0;right:0;top:490px;font-size:78px',d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c')+
+  T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:'Quiet skies','c soft')+(S.offline?'':strip('clock'))}
+};
+function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title);
+ const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280>${esc(t.name)}</span><span>${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
+ if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c '+(t.lead?'red':''))).join('')+`<img src="art/${kind}.png" style="left:490px;top:240px;width:300px;height:270px">`+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
+ else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px"><span data-fit=440 style="font-size:104px">${esc(t.name)}</span><span style="font-size:190px">${t.score}</span></div>`).join('')+`<img src="art/${kind}.png" style="left:56px;top:540px;height:108px">`+T('left:266px;top:570px;font-size:56px',esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+small(G[1],G[2]?150:260);
+  if(G[2])h+='<div class=hr style="left:836px;top:388px"></div>'+small(G[2],414)}
+ return h+strip('sports')}
+
+const pages=()=>{if(S.setup)return[{k:'setup'}];const a=S.sports.map(s=>({k:s.kind,s}));if(S.planes.length)a.push({k:'plane'});return a.length?a:[{k:'clock'}]};
+const K=()=>Math.min(innerWidth/1280,innerHeight/800);
+function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
+let cur='',html='';
+function draw(p){const h=R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function load(){
+ if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=d;if(d.now)demoNow=new Date(d.now);return}
+ try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();fails=0}
+ catch(e){if(++fails>12&&S)S={...S,planes:[],sports:[],offline:true}}
+}
+function tick(){const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
+ $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
+async function turn(p){if(cur==p.k){draw(p);return}pg.classList.add('off');await wait(850);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(850)}
+const scale=()=>{const k=Math.min(innerWidth/1280,innerHeight/800);document.body.style.transform=`translate(${(innerWidth-1280*k)/2}px,${(innerHeight-800*k)/2}px) scale(${k})`};
+addEventListener('resize',scale);
+(async()=>{
+ scale();
+ await document.fonts.load('50px D');while(!S){await load();if(!S)await wait(2000)}
+ tick();setInterval(tick,1000);if(!q.has('demo'))setInterval(load,5000);
+ if(q.has('page')){pg.style.transition='none';const P=pages();draw(P[+q.get('page')%P.length]);pg.classList.remove('off');return}
+ while(true){
+  const P=pages();idx%=P.length;
+  const id=S.planes[0]&&S.planes[0].id,pi=P.findIndex(p=>p.k=='plane');
+  if(id&&id!=lastPlane&&pi>=0)idx=pi; // a new plane gets the page next
+  if(id)lastPlane=id;
+  await turn(P[idx]);
+  const hold=P[idx].k=='plane'?12:14;
+  for(let s=0;s<hold;s++){await wait(1000);const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
+  idx++;
+  if(performance.now()>72e6&&clockNow().getHours()==4)location.reload(); // fresh start once a night
+ }
+})();
+</script>

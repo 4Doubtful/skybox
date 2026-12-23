@@ -1,0 +1,759 @@
+{
+ "plane": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "football",
+    "games": [
+     {
+      "title": "College football",
+      "status": "4th quarter",
+      "teams": [
+       {
+        "name": "Georgia",
+        "score": 24,
+        "lead": true
+       },
+       {
+        "name": "Alabama",
+        "score": 21,
+        "lead": false
+       }
+      ]
+     },
+     {
+      "title": "College football",
+      "status": "3rd quarter",
+      "teams": [
+       {
+        "name": "Texas",
+        "score": 14,
+        "lead": false
+       },
+       {
+        "name": "Oklahoma",
+        "score": 17,
+        "lead": true
+       }
+      ]
+     },
+     {
+      "title": "College football",
+      "status": "Halftime",
+      "teams": [
+       {
+        "name": "South Carolina",
+        "score": 10,
+        "lead": false
+       },
+       {
+        "name": "Mississippi State",
+        "score": 10,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "noroute": {
+  "planes": [
+   {
+    "id": "f",
+    "name": "CRJ-900 jet",
+    "who": "Delta Connection",
+    "flight": "Delta Connection 4931",
+    "route": null,
+    "art": "regional-delta",
+    "alt": 10800,
+    "mph": 403,
+    "mi": 7,
+    "look": "Southeast",
+    "overhead": false
+   }
+  ],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "cessna": {
+  "planes": [
+   {
+    "id": "c",
+    "name": "Cessna 172",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "prop",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "noart": {
+  "planes": [
+   {
+    "id": "e",
+    "name": "C-17 Globemaster",
+    "who": "Military",
+    "flight": "Military",
+    "route": null,
+    "art": "none",
+    "alt": 4100,
+    "mph": 290,
+    "mi": 3,
+    "look": "Northwest",
+    "overhead": true
+   }
+  ],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "two": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   },
+   {
+    "id": "c",
+    "name": "Cessna 172",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "prop",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "three": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   },
+   {
+    "id": "b",
+    "name": "Boeing 737",
+    "who": "Southwest",
+    "flight": "Southwest 218",
+    "route": [
+     "Atlanta",
+     "Fort Lauderdale"
+    ],
+    "art": "narrow-southwest",
+    "alt": 9800,
+    "mph": 360,
+    "mi": 5,
+    "look": "West",
+    "overhead": false
+   },
+   {
+    "id": "c",
+    "name": "Cessna 172",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "prop",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "baseball",
+    "games": [
+     {
+      "title": "World Series",
+      "status": "Bottom 8th",
+      "teams": [
+       {
+        "name": "Braves",
+        "score": 4,
+        "lead": true
+       },
+       {
+        "name": "Yankees",
+        "score": 3,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "football": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "football",
+    "games": [
+     {
+      "title": "College football",
+      "status": "4th quarter",
+      "teams": [
+       {
+        "name": "Georgia",
+        "score": 24,
+        "lead": true
+       },
+       {
+        "name": "Alabama",
+        "score": 21,
+        "lead": false
+       }
+      ]
+     },
+     {
+      "title": "College football",
+      "status": "3rd quarter",
+      "teams": [
+       {
+        "name": "Texas",
+        "score": 14,
+        "lead": false
+       },
+       {
+        "name": "Oklahoma",
+        "score": 17,
+        "lead": true
+       }
+      ]
+     },
+     {
+      "title": "College football",
+      "status": "Halftime",
+      "teams": [
+       {
+        "name": "South Carolina",
+        "score": 10,
+        "lead": false
+       },
+       {
+        "name": "Mississippi State",
+        "score": 10,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "twogames": {
+  "planes": [
+   {
+    "id": "b",
+    "name": "Boeing 737",
+    "who": "Southwest",
+    "flight": "Southwest 218",
+    "route": [
+     "Atlanta",
+     "Fort Lauderdale"
+    ],
+    "art": "narrow-southwest",
+    "alt": 9800,
+    "mph": 360,
+    "mi": 5,
+    "look": "West",
+    "overhead": false
+   }
+  ],
+  "sports": [
+   {
+    "kind": "football",
+    "games": [
+     {
+      "title": "College football",
+      "status": "3rd quarter",
+      "teams": [
+       {
+        "name": "Texas",
+        "score": 14,
+        "lead": false
+       },
+       {
+        "name": "Oklahoma",
+        "score": 17,
+        "lead": true
+       }
+      ]
+     },
+     {
+      "title": "College football",
+      "status": "Halftime",
+      "teams": [
+       {
+        "name": "South Carolina",
+        "score": 10,
+        "lead": false
+       },
+       {
+        "name": "Mississippi State",
+        "score": 10,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "baseball": {
+  "planes": [
+   {
+    "id": "e",
+    "name": "C-17 Globemaster",
+    "who": "Military",
+    "flight": "Military",
+    "route": null,
+    "art": "none",
+    "alt": 4100,
+    "mph": 290,
+    "mi": 3,
+    "look": "Northwest",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "baseball",
+    "games": [
+     {
+      "title": "World Series",
+      "status": "Bottom 8th",
+      "teams": [
+       {
+        "name": "Braves",
+        "score": 4,
+        "lead": true
+       },
+       {
+        "name": "Yankees",
+        "score": 3,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "golf": {
+  "planes": [],
+  "sports": [
+   {
+    "kind": "golf",
+    "title": "The Masters",
+    "status": "Final round",
+    "leaders": [
+     {
+      "name": "McIlroy",
+      "score": "-12"
+     },
+     {
+      "name": "Fitzpatrick",
+      "score": "-10"
+     },
+     {
+      "name": "Scheffler",
+      "score": "-9"
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "clock": {
+  "planes": [],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "offline": {
+  "planes": [],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": true,
+  "night": false,
+  "now": "2026-12-28T15:42:00"
+ },
+ "night": {
+  "planes": [],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52\u00b0",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": true,
+  "now": "2026-12-29T02:15:00"
+ }
+}

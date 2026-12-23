@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Board setup</title>
+<style>
+@font-face{font-family:D;src:url(/fonts/dmserif.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f5eee0;color:#1b1814;font:18px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 20px 60px}h1{font:400 40px/1.1 D;margin:0 0 6px}h2{font:400 26px/1.2 D;margin:34px 0 8px}
+p{margin:0 0 12px;color:#5a5145}label{display:block}
+input[type=text],input[type=number],select{width:100%;font:inherit;padding:13px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit}
+.ck{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #d9cfba}.ck input{width:24px;height:24px;accent-color:#a3201d}
+button{font:inherit;padding:13px 18px;border-radius:8px;border:1.5px solid #1b1814;background:none;color:inherit;cursor:pointer}
+button.go{width:100%;background:#a3201d;border-color:#a3201d;color:#fff;font-weight:600;margin-top:32px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}.team{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #d9cfba}.team span{flex:1}.team button{padding:6px 12px}
+#msg{margin-top:16px;font-weight:600;min-height:1.5em}.bad{color:#a3201d}[hidden]{display:none!important}
+</style>
+<main><h1>Set up your board</h1>
+<form id=login><p>Enter the 6-digit code from the board.</p><label>Code<input type=text id=code inputmode=numeric autocomplete=off maxlength=6 required></label><button class=go>Continue</button></form>
+<form id=main hidden>
+<h2>Where is it?</h2><label><span id=ah></span><input type=text id=address autocomplete=street-address placeholder="Street, city, state, ZIP"></label>
+<p style="margin-top:8px">Used once to find the spot. The address itself isn’t saved.</p>
+<label>Show planes within<select id=radius_mi><option value=3>3 miles<option value=5>5 miles<option value=8>8 miles<option value=12>12 miles<option value=20>20 miles<option value=30>30 miles</select></label>
+<h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
+<div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
+<div class=row style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
+<h2>Night clock</h2><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
+<button class=go>Save</button></form><div id=msg role=status></div></main>
+<script>
+const $=x=>document.getElementById(x);let code='',S,teams=[];
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+async function api(p,b={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,...b})});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=document.createElement('div');d.className='team';const s=document.createElement('span');s.textContent=(i+1)+'. '+t;d.append(s);
+ const b=(x,l,f)=>{const e=document.createElement('button');e.type='button';e.textContent=x;e.setAttribute('aria-label',l+' '+t);e.onclick=()=>{f();drawTeams()};d.append(e)};
+ if(i)b('↑','Move up',()=>{[teams[i-1],teams[i]]=[teams[i],teams[i-1]]});b('✕','Remove',()=>teams.splice(i,1));return d}))}
+async function loadTeams(){$('tn').replaceChildren(new Option('Loading…'));try{const d=await api('teams',{sport:$('ts').value});$('tn').replaceChildren(...d.teams.map(t=>new Option(t)))}catch(e){say(e.message,1)}}
+$('login').onsubmit=async e=>{e.preventDefault();code=$('code').value.trim();say('');try{S=await api('settings')}catch(e){return say(e.message,1)}
+ $('login').hidden=true;$('main').hidden=false;$('ah').textContent=S.configured?'New address (leave blank to keep the current spot)':'Address';$('address').required=!S.configured;
+ if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi;
+ for(const k in S.sport_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.sports.includes(k);l.append(c,S.sport_names[k]);$('sports').append(l);if(k!='golf')$('ts').add(new Option(S.sport_names[k],k))}
+ for(const id of['night_start','night_end']){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]}
+ teams=S.teams;drawTeams();loadTeams()};
+$('ts').onchange=loadTeams;$('add').onclick=()=>{const t=$('tn').value;if(t&&t!='Loading…'&&!teams.includes(t)&&teams.length<8){teams.push(t);drawTeams()}};
+$('main').onsubmit=async e=>{e.preventDefault();say('Saving…');try{const d=await api('save',{address:$('address').value,radius_mi:+$('radius_mi').value,night_start:+$('night_start').value,night_end:+$('night_end').value,teams,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value)});
+ $('address').value='';$('address').required=false;say(d.found?'Saved. Found: '+d.found:'Saved.')}catch(e){say(e.message,1)}};
+</script>
