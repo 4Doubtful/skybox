@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>Board</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f5eee0"><meta name=apple-mobile-web-app-capable content=yes><title>Board</title>
 <!-- Live board. ?demo=name uses demos.json. ?page=n freezes a page. -->
 <style>
 @font-face{font-family:D;src:url(fonts/dmserif.ttf)}
@@ -14,6 +14,12 @@ img{mix-blend-mode:multiply;object-fit:contain}
 .hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline}
 #night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
+/* tall screens (phones) */
+.tall{inset:0;padding:176px 56px 60px;display:flex;flex-direction:column;white-space:nowrap}
+.tall>*{flex:none}.tall .hr{margin:34px 0}.tall .sp{flex:1}.tall .bot{font-size:52px;line-height:1.25;text-align:center}
+.tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two span{font-size:40px;color:var(--soft)}
+body.port #clk{top:84px!important}body.port #fix .hr{top:160px!important}
+body.port #nclk{font-size:290px!important;margin-top:520px!important}
 html.night{background:#000}body.night #night{display:block}
 </style>
 <body><div id=fix><div id=clk style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
@@ -75,11 +81,35 @@ function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.ma
   if(G[2])h+='<div class=hr style="left:836px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
 
+// ---------- tall layout ----------
+const L=(size,txt,cls='',st='')=>`<div data-fit=668 class="${cls}" style="font-size:${size}px;${st}">${txt}</div>`,HR='<div class=hr></div>';
+const thead=t=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:92px;font-size:50px">${esc(t)}</div>`;
+const tpic=(p,ht)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="width:668px;height:${ht}px;margin:26px 0">`;
+function tbot(kind){let a='',b='';const p=S.planes[0],s=S.sports[0];
+ if(kind=='sports'&&p){a=`<span class=red>${sky(p)}</span>`;b=short(p)}
+ else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
+ else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
+ return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
+const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${z>120?430:500} style="font-size:${z*.62}px">${esc(t.name)}</span><span style="font-size:${z}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
+const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title)+(G.length<3?`<img src="art/${kind}.png" style="width:668px;height:${G.length==1?300:200}px;margin:20px 0">`:'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
+const TALL={
+ plane(){const n=S.planes.length,p=S.planes[0];
+  if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,esc(p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
+   '<div class=two>'+[[ft(p),'high'],[p.mph+' mph','speed'],[mi(p),'away'],[p.look,'where to look']].map(([a,b])=>`<div><b data-fit=324>${esc(a)}</b><span>${b}</span></div>`).join('')+'</div>'+tbot('plane');
+  return thead(n==2?'Two planes nearby':'Busy sky')+S.planes.map((p,i)=>(i?HR:'')+tpic(p,n==2?190:130)+L(n==2?84:72,esc(p.name))+L(46,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:10px')+L(46,ft(p)+', <span class=red>look '+p.look.toLowerCase()+'</span>','','margin-top:10px')).join('')+(n==2?tbot('plane'):'')},
+ football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),
+ golf:s=>thead(s.title)+L(72,esc(s.status),'soft','margin:30px 0 20px')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="margin-top:44px;font-size:${i?84:100}px"><span data-fit=480>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+tbot('sports'),
+ clock(){const d=clockNow(),l=S.last_plane;return thead(S.offline?'':S.weather||'')+'<div class=sp></div>'+L(300,time(),'c')+L(76,d.toLocaleDateString('en-US',{weekday:'long'}),'c','margin-top:34px')+L(76,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'c','margin-top:12px')+
+  L(46,S.offline?'No internet. Planes will be back.':l?'Last seen: '+short(l):'Quiet skies','c soft','margin-top:56px')+(S.offline?'<div class=sp></div>':tbot('clock'))},
+ setup(){return thead('Setup')+'<div class=sp></div>'+L(76,'Let’s get set up','c')+L(46,'On the same Wi-Fi, open','c soft','margin-top:60px')+L(60,esc(S.setup.url),'c red','margin-top:20px')+L(46,'and enter this code','c soft','margin-top:60px')+L(120,esc(S.setup.code),'c','margin-top:20px')+'<div class=sp></div>'}
+};
+
 const pages=()=>{if(S.setup)return[{k:'setup'}];const a=S.sports.map(s=>({k:s.kind,s}));if(S.planes.length)a.push({k:'plane'});return a.length?a:[{k:'clock'}]};
-const K=()=>Math.min(innerWidth/1280,innerHeight/800);
+const port=()=>innerHeight>innerWidth*1.2;
+const K=()=>port()?innerWidth/780:Math.min(innerWidth/1280,innerHeight/800);
 function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
 let cur='',html='';
-function draw(p){const h=R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
+function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function load(){
  if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=d;if(d.now)demoNow=new Date(d.now);return}
@@ -89,7 +119,9 @@ async function load(){
 function tick(){const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
 async function turn(p){if(cur==p.k){draw(p);return}pg.classList.add('off');await wait(850);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(850)}
-const scale=()=>{const k=Math.min(innerWidth/1280,innerHeight/800);document.body.style.transform=`translate(${(innerWidth-1280*k)/2}px,${(innerHeight-800*k)/2}px) scale(${k})`};
+let wasPort=null;
+const scale=()=>{const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,innerHeight/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
+ b.style.transform=`translate(${(innerWidth-w*k)/2}px,${P?0:(innerHeight-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
 addEventListener('resize',scale);
 (async()=>{
  scale();

@@ -33,6 +33,15 @@ To change something later, open the same page again. `python3 app.py --code` pri
 
 **Just want to look?** On any computer with Python 3.9 or newer, run `python3 app.py` and open `http://127.0.0.1:8090/?demo=plane`. Other samples are `football`, `golf`, `baseball`, `two`, `three`, `clock` and `night`. On Windows, also run `pip install tzdata`.
 
+## Use it as a computer wallpaper or screensaver
+
+Keep `python3 app.py` running, then point one of these apps at `http://127.0.0.1:8090/`:
+
+- **Windows:** [Lively Wallpaper](https://livelywallpaper.net) (free) does wallpapers and screensavers.
+- **Mac:** [Plash](https://sindresorhus.com/plash) (free) for the wallpaper, [WebViewScreenSaver](https://github.com/liquidx/webviewscreensaver) for the screensaver.
+
+These should work because each one displays a web page, but they have not been tested with this project yet. The page also has a tall layout for phones. Opening it on a phone away from the board needs a hosted version, which does not exist yet.
+
 ## Status
 
 This is new. The board and setup page have been run on a Raspberry Pi 5 with live planes and a live college football game. The installer has not been tested on a fresh Pi yet, and the NFL, baseball and golf pages have only been checked with sample scores. Bug reports are welcome.
