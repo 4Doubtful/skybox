@@ -8,7 +8,7 @@
 :root{--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145}
 html{background:#f5eee0;cursor:none}
 html.hosted{cursor:default}
-html{overflow:hidden}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:#f5eee0;color:var(--ink);font-family:D;font-synthesis:none}
+html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:#f5eee0;color:var(--ink);font-family:D;font-synthesis:none}
 #pg,#fix{position:absolute;inset:0}#pg{transition:opacity .8s ease-in-out}#pg.off{opacity:0}
 #pg>*,#fix>*{position:absolute;white-space:nowrap;line-height:1}
 #pg>*{opacity:1}
@@ -116,8 +116,9 @@ const TALL={
 };
 
 const pages=()=>{if(S.setup)return[{k:'setup'}];const a=S.sports.map(s=>({k:s.kind,s}));if(S.planes.length)a.push({k:'plane'});return a.length?a:[{k:'clock'}]};
-const port=()=>innerHeight>innerWidth*1.2;
-const K=()=>port()?innerWidth/780:Math.min(innerWidth/1280,innerHeight/800);
+const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
+const port=()=>vh()>vw()*1.2;
+const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
 let cur='',html='';
 function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
@@ -127,12 +128,13 @@ async function load(){
  try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();fails=0}
  catch(e){if(++fails>12&&S)S={...S,planes:[],sports:[],offline:true}}
 }
-function tick(){if(engine)S=engine.snapshot();const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
+function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=engine.snapshot();const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
 async function turn(p){if(cur==p.k){draw(p);return}pg.classList.add('off');await wait(850);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(850)}
 let wasPort=null;
-const scale=()=>{const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,innerHeight/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
- b.style.transform=`translate(${(innerWidth-w*k)/2}px,${P?0:(innerHeight-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
+let size='';
+const scale=()=>{size=vw()+'x'+vh();const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,vh()/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
+ b.style.transform=`translate(${(vw()-w*k)/2}px,${P?0:(vh()-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
 addEventListener('resize',scale);
 addEventListener('contextmenu',e=>e.preventDefault()); // a long press must not open a menu over the board
 
