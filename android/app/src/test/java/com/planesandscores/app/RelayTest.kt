@@ -37,7 +37,7 @@ class RelayTest {
         val game = relay.handle("GET", "/v1/scores", mapOf("sport" to "nfl", "date" to "20261227")).body.getJSONArray("events").getJSONObject(0)
         assertTrue(game.getJSONObject("status").getJSONObject("type").has("state"))
         assertEquals(2, game.getJSONArray("competitions").getJSONObject(0).getJSONArray("competitors").length())
-        assertEquals(32, relay.handle("GET", "/v1/teams", mapOf("sport" to "nfl")).body.getJSONArray("teams").length())
+        assertEquals(8, relay.handle("GET", "/v1/teams", mapOf("sport" to "nfl")).body.getJSONArray("teams").length()) // the saved sample holds 8
     }
 
     @Test fun badInputNeverReachesTheNetwork() {
