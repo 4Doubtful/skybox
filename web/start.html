@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#f5eee0"><meta name=apple-mobile-web-app-capable content=yes><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="icons/apple-touch-icon.png"><link rel=icon href="icons/icon-192.png"><title>Planes and Scores</title>
+<style>
+@font-face{font-family:D;src:url(fonts/dmserif.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f5eee0;color:#1b1814;font:18px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 20px 60px}h1{font:400 40px/1.1 D;margin:0 0 6px}h2{font:400 26px/1.2 D;margin:34px 0 8px}
+p{margin:0 0 12px;color:#5a5145}label{display:block}
+input[type=text],input[type=number],select{width:100%;font:inherit;padding:13px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit}
+.ck{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #d9cfba}.ck input{width:24px;height:24px;accent-color:#a3201d}
+button{font:inherit;padding:13px 18px;border-radius:8px;border:1.5px solid #1b1814;background:none;color:inherit;cursor:pointer}
+button.go{width:100%;background:#a3201d;border-color:#a3201d;color:#fff;font-weight:600;margin-top:32px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}.team{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #d9cfba}.team span{flex:1}.team button{padding:6px 12px}
+#msg{margin-top:16px;font-weight:600;min-height:1.5em}.bad{color:#a3201d}[hidden]{display:none!important}
+.hero{width:100%;height:auto;mix-blend-mode:multiply;margin:0 0 18px}details{margin-top:34px;border-top:1px solid #d9cfba;padding-top:18px}summary{font:400 24px/1.2 D;cursor:pointer}details p{margin-top:12px}textarea{width:100%;height:96px;font:14px/1.4 monospace;padding:10px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit}footer{margin-top:40px;font-size:15px;color:#5a5145}footer a{color:inherit}
+</style>
+<main><img class=hero src="art/narrow.png" alt=""><h1>What’s flying over your house?</h1><p>A calm board with the planes overhead and the big game’s score. Leave it open on a phone, tablet or computer.</p>
+<form id=f>
+<h2>Where are you?</h2><label><span id=ah>Address or town</span><input type=text id=address autocomplete=street-address placeholder="Street, city, state, ZIP"></label>
+<button type=button id=here style="width:100%;margin-top:10px">Use my location instead</button>
+<p style="margin-top:12px">Your address is only used to find the spot. The spot and your choices stay in this browser.</p>
+<label>Show planes within<select id=radius_mi><option value=3>3 miles<option value=5>5 miles<option value=8 selected>8 miles<option value=12>12 miles<option value=20>20 miles<option value=30>30 miles</select></label>
+<h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
+<div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
+<div style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
+<h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
+<button class=go id=go>Show my board</button></form><div id=msg role=status></div>
+<details id=wall hidden><summary>Use it as a wallpaper or screensaver</summary><p>Give this link to your wallpaper app. It contains your spot, so don’t share it.</p><textarea id=link readonly aria-label="Your board link"></textarea><button type=button id=copy style="margin-top:8px">Copy link</button></details>
+<footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. <a href="https://github.com/4Doubtful/planes-and-scores">Free and open source</a>.</footer></main>
+<script src="config.js"></script><script src="engine.js"></script>
+<script>
+const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES={cfb:'College football',nfl:'NFL',mlb:'Baseball',golf:'Golf'};
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let teams=Array.isArray(S.teams)?S.teams.map(String):[],spot=typeof S.lat=='number'&&typeof S.lon=='number'?{lat:S.lat,lon:S.lon,tz:S.tz}:null;
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=document.createElement('div');d.className='team';const s=document.createElement('span');s.textContent=(i+1)+'. '+t;d.append(s);
+ const b=(x,l,f)=>{const e=document.createElement('button');e.type='button';e.textContent=x;e.setAttribute('aria-label',l+' '+t);e.onclick=()=>{f();drawTeams()};d.append(e)};
+ if(i)b('↑','Move up',()=>{[teams[i-1],teams[i]]=[teams[i],teams[i-1]]});b('✕','Remove',()=>teams.splice(i,1));return d}))}
+async function loadTeams(){const k=$('ts').value;$('tn').replaceChildren(new Option('Loading…',''));$('add').disabled=true;
+ try{const l=await BoardEngine.teams(k,{relay});if(k!=$('ts').value)return;$('tn').replaceChildren(...l.map(t=>new Option(t)));$('add').disabled=false}catch(e){if(k==$('ts').value)$('tn').replaceChildren(new Option('Teams are not available right now',''))}}
+function showLink(){let s=null;try{s=localStorage.getItem(KEY)}catch(e){}$('wall').hidden=!s;if(s)$('link').value=new URL('index.html',location.href.split('#')[0]).href+'#'+encodeURIComponent(s)}
+for(const k in NAMES){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=!Array.isArray(S.sports)||S.sports.includes(k);l.append(c,NAMES[k]);$('sports').append(l);if(k!='golf')$('ts').add(new Option(NAMES[k],k))}
+for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]??d}
+if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
+const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
+needAddress();drawTeams();loadTeams();showLink();
+$('ts').onchange=loadTeams;$('add').onclick=()=>{const t=$('tn').value;if(t&&!teams.includes(t)&&teams.length<8){teams.push(t);drawTeams()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);say('Link copied.')}catch(e){$('link').select();say('Select the link and copy it.')}};
+if(!navigator.geolocation)$('here').hidden=true;
+$('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
+ if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
+ localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value),teams,night_start:+$('night_start').value,night_end:+$('night_end').value}));
+ location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};
+</script>

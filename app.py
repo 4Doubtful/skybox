@@ -17,17 +17,61 @@ CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end':
 
 
 def save_config():
-    os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
+    os.makedirs(os.path.dirname(CFG_PATH) or '.', exist_ok=True)
     tmp = CFG_PATH + '.tmp'
     with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
         json.dump(CFG, f, indent=1)
+        f.flush()
+        os.fsync(f.fileno())  # a power cut must leave the old file or the new one, never half of one
     os.replace(tmp, CFG_PATH)
+    d = os.open(os.path.dirname(CFG_PATH) or '.', os.O_RDONLY)
+    try:
+        os.fsync(d)
+    finally:
+        os.close(d)
+
+
+def number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+VALID = {
+    'lat': lambda x: x is None or number(x) and abs(x) <= 90, 'lon': lambda x: x is None or number(x) and abs(x) <= 180,
+    'radius_mi': lambda x: number(x) and 2 <= x <= 40, 'port': lambda x: type(x) is int and 0 < x < 65536,
+    'night_start': lambda x: type(x) is int and 0 <= x < 24, 'night_end': lambda x: type(x) is int and 0 <= x < 24,
+    'tz': lambda x: bool(ZoneInfo(x)), 'code': lambda x: x is None or isinstance(x, str) and bool(x),
+    'sports': lambda x: isinstance(x, list) and all(s in SPORTS for s in x),
+    'teams': lambda x: isinstance(x, list) and all(isinstance(s, str) for s in x)}
 
 
 def load_config():
-    if os.path.exists(CFG_PATH):
+    """A damaged file must not stop the board. Keep what is usable; without a location it shows the setup page."""
+    try:
         with open(CFG_PATH) as f:
-            CFG.update(json.load(f))
+            saved = json.load(f)
+        if not isinstance(saved, dict):
+            raise ValueError('not a settings file')
+    except FileNotFoundError:
+        saved = {}
+    except (ValueError, OSError) as e:
+        print('settings could not be read, starting fresh:', e, file=sys.stderr)
+        saved = {}
+        try:
+            os.replace(CFG_PATH, CFG_PATH + '.damaged')
+        except OSError:
+            pass
+    for k, ok in VALID.items():
+        if k in saved:
+            try:
+                good = ok(saved[k])
+            except Exception:
+                good = False
+            if good:
+                CFG[k] = saved[k]
+            else:
+                print('ignoring bad setting:', k, file=sys.stderr)
+    if CFG['lat'] is None or CFG['lon'] is None:
+        CFG['lat'] = CFG['lon'] = None
     if not CFG['code']:
         CFG['code'] = f'{secrets.randbelow(10 ** 6):06d}'
         save_config()
@@ -282,6 +326,45 @@ def parse_dt(s):
     return datetime.fromisoformat(s.replace('Z', '+00:00')).astimezone(ZoneInfo(CFG['tz']))
 
 
+def scoreboard(sport, day):
+    return f'{ESPN}{FEEDS[sport]}/scoreboard?dates={day:%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')
+
+
+def usable(d):
+    """Drop events that lack the parts we read, so one odd entry cannot blank the rest."""
+    out = []
+    for e in d.get('events') or []:
+        try:
+            e['id'], e['date'], e['status']['type']['state']
+            teams = e['competitions'][0]['competitors']
+            if len(teams) == 2 and all(isinstance(t['team'], dict) and int(t.get('score') or 0) >= 0 for t in teams):
+                out.append(e)
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass
+    return out
+
+
+def golf_pages():
+    """Returns (pages, anything live)."""
+    out, live = [], False
+    for e in get(ESPN + 'golf/pga/scoreboard').get('events') or []:
+        try:
+            st, major = e['status']['type']['state'], bool(MAJORS.search(e['name']))
+            comp = e['competitions'][0]
+            rnd = (comp.get('status') or {}).get('period', 0)
+            if st != 'in' or not (major or rnd >= 3):
+                continue
+            lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1], 'score': c.get('score') if isinstance(c.get('score'), str) else 'E'}
+                    for c in sorted(comp['competitors'], key=lambda c: c.get('order', 999))[:3] if c.get('athlete')]
+        except (KeyError, IndexError, TypeError):
+            continue
+        live = True
+        if lead:
+            out.append({'kind': 'golf', 'rank': 650 if major else 230, 'title': re.sub(r'^Masters Tournament$', 'The Masters', e['name']),
+                        'status': 'Final round' if rnd >= 4 else f'Round {rnd}', 'leaders': lead})
+    return out, live
+
+
 def poll_sports():
     live_seen, finals, upcoming, up_at = set(), {}, [], 0
     while True:
@@ -294,8 +377,14 @@ def poll_sports():
             now = local_now()
             today = now - timedelta(hours=4)  # late games still belong to last night's date
             pages = {'football': [], 'baseball': []}
+            failed = 0
             for sport, path in feeds.items():
-                evs = get(f'{ESPN}{path}/scoreboard?dates={today:%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')).get('events', [])
+                try:
+                    evs = usable(get(scoreboard(sport, today)))
+                except Exception as e:
+                    print('sports:', sport, repr(e), file=sys.stderr)
+                    failed += 1
+                    continue
                 playing = sum(e['status']['type']['state'] == 'in' for e in evs)
                 for e in evs:
                     state = e['status']['type']['state']
@@ -319,29 +408,31 @@ def poll_sports():
                 games.sort(key=lambda x: -x['rank'])
                 if games:
                     out.append({'kind': kind, 'rank': games[0]['rank'], 'games': games[:3]})
-            for e in (get(ESPN + 'golf/pga/scoreboard').get('events', []) if 'golf' in CFG['sports'] else []):
-                st, major = e['status']['type']['state'], bool(MAJORS.search(e['name']))
-                comp = e['competitions'][0]
-                rnd = (comp.get('status') or {}).get('period', 0)
-                if st == 'in' and (major or rnd >= 3):
-                    any_live = True
-                    lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1], 'score': c.get('score') if isinstance(c.get('score'), str) else 'E'}
-                            for c in sorted(comp['competitors'], key=lambda c: c.get('order', 999))[:3] if c.get('athlete')]
-                    if lead:
-                        out.append({'kind': 'golf', 'rank': 650 if major else 230, 'title': re.sub(r'^Masters Tournament$', 'The Masters', e['name']),
-                                    'status': 'Final round' if rnd >= 4 else f'Round {rnd}', 'leaders': lead})
+            if 'golf' in CFG['sports']:
+                try:
+                    golf, live = golf_pages()
+                    out += golf
+                    any_live = any_live or live
+                except Exception as e:
+                    print('sports: golf', repr(e), file=sys.stderr)
+                    failed += 1
+            if failed and failed == len(CFG['sports']):
+                raise OSError('no sports feed could be reached')
             out.sort(key=lambda x: -x['rank'])
             if time.time() - up_at > 3 * 3600:
                 found = []
-                for d in range(0, 11):
-                    for sport, path in feeds.items():
-                        q = f'{ESPN}{path}/scoreboard?dates={now + timedelta(days=d):%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')
-                        for e in get(q).get('events', []):
-                            v, notes = score_game(sport, e)
-                            if v >= 260 and e['status']['type']['state'] == 'pre':
-                                ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
-                                found.append({'dt': parse_dt(e['date']), 'v': v, 'teams': ' vs '.join(team_name(sport, t) or 'TBD' for t in ts)})
-                upcoming, up_at = found, time.time()
+                try:
+                    for d in range(0, 11):
+                        for sport in feeds:
+                            for e in usable(get(scoreboard(sport, now + timedelta(days=d)))):
+                                v, notes = score_game(sport, e)
+                                if v >= 260 and e['status']['type']['state'] == 'pre':
+                                    ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
+                                    found.append({'dt': parse_dt(e['date']), 'v': v, 'teams': ' vs '.join(team_name(sport, t) or 'TBD' for t in ts)})
+                    upcoming, up_at = found, time.time()
+                except Exception as e:  # live scores still go out; try the calendar again in ten minutes
+                    print('sports: calendar', repr(e), file=sys.stderr)
+                    up_at = time.time() - 3 * 3600 + 600
             soon = [g for g in upcoming if g['dt'] > now]
             nxt = None
             if soon:
@@ -378,6 +469,11 @@ def poll_weather():
             time.sleep(60)
 
 
+def clock_ok():
+    """A Pi 4 has no battery clock. After a power cut its time is wrong until the network sets it."""
+    return not os.path.isdir('/run/systemd/timesync') or os.path.exists('/run/systemd/timesync/synchronized')
+
+
 def snapshot():
     """Never hand stale data to the screen as if it were live."""
     now, h = time.time(), local_now().hour
@@ -388,12 +484,12 @@ def snapshot():
         if now - OK_AT['sports'] > 300: s['sports'] = []
         if now - OK_AT['weather'] > 7200: s['weather'] = None
         s['offline'] = now - max(OK_AT.values()) > 180 and now - START > 60
-    s['tz'] = CFG['tz']
+    s['tz'], s['clock'] = CFG['tz'], clock_ok()
     if CFG['lat'] is None:
         s['setup'] = {'url': f"http://{lan_ip()}:{CFG['port']}/setup", 'code': CFG['code']}
         s['night'] = s['offline'] = False
         return s
-    s['night'] = (h >= a or h < b) if a > b else a <= h < b
+    s['night'] = s['clock'] and ((h >= a or h < b) if a > b else a <= h < b)
     return s
 
 
@@ -468,10 +564,13 @@ def apply_settings(d):
 
 
 FAILS = {'n': 0, 'until': 0}
+SHOWN = {'at': time.monotonic()}  # when the screen last asked for data; kiosk.sh restarts a stuck browser
 
 
 class H(SimpleHTTPRequestHandler):
     """The board itself is for this device only. Other devices on the network get just the setup page, behind the code."""
+
+    timeout = 20  # drop connections that go quiet
 
     def __init__(self, *a, **k):
         super().__init__(*a, directory=HERE, **k)
@@ -501,7 +600,10 @@ class H(SimpleHTTPRequestHandler):
         if not self.allowed(path):
             return self.send_error(403, 'Open /setup instead')
         if path == '/state.json':
+            SHOWN['at'] = time.monotonic()
             return self.send_json(snapshot())
+        if path == '/shown':
+            return self.send_json(int(time.monotonic() - SHOWN['at']))
         if path == '/setup':
             self.path = '/setup.html'
         super().do_GET()

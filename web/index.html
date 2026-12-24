@@ -4,7 +4,7 @@
 <script src="host.js"></script><script src="config.js"></script><script src="engine.js"></script>
 <style>
 @font-face{font-family:D;src:url(fonts/dmserif.ttf)}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root{--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145}
 html{background:#f5eee0;cursor:none}
 html.hosted{cursor:default}
@@ -27,6 +27,7 @@ html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
 #ctl.on{display:flex}
+#ctl [hidden]{display:none}
 #ctl a,#ctl button{font:600 16px/1 system-ui,sans-serif;padding:12px 16px;border-radius:10px;border:1.5px solid #b9ad97;background:#fcf7ec;color:#1b1814;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
 <body><div id=fix><div id=clk style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
@@ -40,7 +41,7 @@ const T=(css,txt,cls='',fit=0)=>`<div class="${cls}" ${fit?`data-fit=${fit}`:''}
 const hr=y=>`<div class=hr style="top:${y}px"></div>`;
 // clock follows the board's own time zone, whatever the device is set to
 const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
-const time=()=>{const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+const time=()=>{if(S&&S.clock===false)return '';const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
 let demoNow=null,S=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
@@ -74,7 +75,7 @@ const R={
    T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
    '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
-   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',500)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',500)+
+   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
    T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r')+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r')+(i<2?hr(y+192):'')}).join('')+strip('plane')},
  football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
  golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
@@ -133,6 +134,7 @@ let wasPort=null;
 const scale=()=>{const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,innerHeight/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
  b.style.transform=`translate(${(innerWidth-w*k)/2}px,${P?0:(innerHeight-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
 addEventListener('resize',scale);
+addEventListener('contextmenu',e=>e.preventDefault()); // a long press must not open a menu over the board
 
 // ---------- browser modes: hosted website (web) and host package (host) ----------
 const validSettings=s=>!!s&&typeof s==='object'&&typeof s.lat==='number'&&typeof s.lon==='number'&&isFinite(s.lat)&&isFinite(s.lon)&&Math.abs(s.lat)<=90&&Math.abs(s.lon)<=180;
@@ -141,16 +143,15 @@ let wakeLock=null;
 const keepAwake=async()=>{if(!('wakeLock' in navigator)||wakeLock)return;try{const s=await navigator.wakeLock.request('screen');wakeLock=s;s.addEventListener('release',()=>{if(wakeLock===s)wakeLock=null})}catch(e){}};
 function toggleFs(){if(document.fullscreenElement)return document.exitFullscreen();const el=document.documentElement;return el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):Promise.reject(new Error('no fullscreen'))}
 function wireWeb(){
- if(MODE!=='web'&&MODE!=='host')return;
+ if(MODE!=='web')return; // wallpapers and screensavers must not keep the screen on or show buttons
  document.documentElement.classList.add('hosted');
  const awake=()=>{if(!wakeLock)keepAwake()};
  awake();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
  document.addEventListener('pointerdown',awake,{passive:true});
- if(MODE!=='web')return; // settings link and full-screen button are for the hosted website only
  const bar=document.createElement('div');bar.id='ctl';
  const a=document.createElement('a');a.href='start.html';a.textContent='Settings';
- const b=document.createElement('button');b.type='button';b.textContent='Full screen';
+ const b=document.createElement('button');b.type='button';b.textContent='Full screen';b.hidden=!document.documentElement.requestFullscreen;
  const label=()=>{b.textContent=document.fullscreenElement?'Exit full screen':'Full screen'};
  b.onclick=e=>{e.stopPropagation();toggleFs().then(label).catch(()=>{})};
  bar.append(a,b);document.documentElement.append(bar);
@@ -165,11 +166,13 @@ function wireWeb(){
  await document.fonts.load('50px D');
  if(MODE==='host'||MODE==='web'){
   if(MODE==='web'){
-   let st=null;try{st=JSON.parse(localStorage.getItem('pas.settings')||'null')}catch(e){}
+   let st=null,linked=false;
+   try{st=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){} // settings carried in the link, for apps that cannot fill in the form
+   if(validSettings(st))linked=true;else try{st=JSON.parse(localStorage.getItem('pas.settings')||'null')}catch(e){}
    if(!validSettings(st)){location.replace('start.html');return}
    engine=BoardEngine.start(st,{relay:String(window.BOARD_RELAY).trim()});
    S=engine.snapshot();
-   addEventListener('storage',e=>{if(e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}if(engine)engine.update(ns);S=engine.snapshot()});
+   addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}if(engine)engine.update(ns);S=engine.snapshot()});
   } else {
    const host=window.BOARD_HOST||{};
    window.boardSettings=function(ns){

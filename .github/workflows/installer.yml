@@ -1,0 +1,65 @@
+name: installer
+on:
+  push:
+    branches: [main, feat/installer]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    # A real ARM machine with systemd. It is Ubuntu, not Raspberry Pi OS, so raspi-config and the browser are stand-ins here.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: a folder with spaces}
+      - name: Unit tests and shell checks
+        working-directory: a folder with spaces
+        run: |
+          python3 -m unittest discover -s tests
+          command -v shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
+          shellcheck install.sh kiosk.sh
+      - name: Stand-ins
+        run: |
+          printf '#!/bin/sh\necho "$@" >> /tmp/raspi-config.log\n' | sudo tee /usr/local/bin/raspi-config
+          printf '#!/bin/sh\nexec sleep 600\n' | sudo tee /usr/local/bin/chromium
+          sudo chmod +x /usr/local/bin/raspi-config /usr/local/bin/chromium
+          sudo mkdir -p /etc/xdg/wf-panel-pi
+          printf '[panel]\nwidgets_right=tray power ejecter updater spacing2 clock\n' | sudo tee /etc/xdg/wf-panel-pi/wf-panel-pi.ini
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          mkdir -p ~/.config/planes-and-scores
+          echo '{"lat": 40.64, "lon": -73.78, "tz": "America/New_York", "sports": ["nfl"], "teams": []}' > ~/.config/planes-and-scores/config.json
+      - name: Install, twice
+        working-directory: a folder with spaces
+        run: |
+          ./install.sh
+          ./install.sh
+          grep -q 'do_boot_behaviour B4' /tmp/raspi-config.log
+          grep -q 'do_blanking 1' /tmp/raspi-config.log
+          cat ~/.config/wf-panel-pi/wf-panel-pi.ini
+          grep -qx 'widgets_right=tray ejecter spacing2 clock' ~/.config/wf-panel-pi/wf-panel-pi.ini
+          sleep 8
+          curl -sf http://127.0.0.1:8090/state.json | tee /tmp/state.json
+          python3 -c "import json; s=json.load(open('/tmp/state.json')); assert 'setup' not in s, 'settings were not picked up'"
+      - name: Comes back after being killed
+        run: |
+          old=$(systemctl --user show -p MainPID --value planes-and-scores.service)
+          kill -9 "$old"; sleep 9
+          new=$(systemctl --user show -p MainPID --value planes-and-scores.service)
+          test "$new" -gt 0 && test "$new" != "$old"
+          curl -sf http://127.0.0.1:8090/shown
+      - name: Comes back with damaged settings
+        run: |
+          printf '{"lat": 40.' > ~/.config/planes-and-scores/config.json
+          systemctl --user restart planes-and-scores.service; sleep 3
+          curl -sf http://127.0.0.1:8090/state.json | grep -q '"setup"'
+      - name: Remove
+        working-directory: a folder with spaces
+        run: |
+          ./install.sh --remove
+          test ! -e ~/.config/systemd/user/planes-and-scores.service
+          test ! -e ~/.config/autostart/planes-and-scores.desktop
+          test ! -e ~/.config/wf-panel-pi/wf-panel-pi.ini
+          test -e ~/.config/planes-and-scores/config.json
+          ! curl -s -m 3 http://127.0.0.1:8090/shown

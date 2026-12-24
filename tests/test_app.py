@@ -1,4 +1,4 @@
-import os, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 
 os.environ['BOARD_CONFIG'] = os.path.join(tempfile.mkdtemp(), 'config.json')
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -72,6 +72,46 @@ class Settings(unittest.TestCase):
         self.assertNotIn('Example', text)
         self.assertEqual((app.CFG['lat'], app.CFG['sports'], app.CFG['radius_mi']), (40.123, ['nfl'], 40))
         self.assertEqual(os.stat(app.CFG_PATH).st_mode & 0o777, 0o600)
+
+
+class Recovery(unittest.TestCase):
+    def setUp(self):
+        self.saved = dict(app.CFG)
+        os.makedirs(os.path.dirname(app.CFG_PATH), exist_ok=True)
+
+    def tearDown(self):
+        app.CFG.clear()
+        app.CFG.update(self.saved)
+
+    def load(self, text):
+        app.CFG.update(lat=None, lon=None, tz='America/New_York', code=None, sports=list(app.SPORTS), port=8090)
+        with open(app.CFG_PATH, 'w') as f:
+            f.write(text)
+        app.load_config()
+
+    def test_half_written_or_empty_settings_still_start(self):
+        for bad in ('', '{"lat": 40.6', '[]', 'null', '\x00\x00'):
+            self.load(bad)
+            self.assertIsNone(app.CFG['lat'])
+            self.assertIn('setup', app.snapshot())
+            with open(app.CFG_PATH) as f:
+                self.assertEqual(json.load(f)['code'], app.CFG['code'])
+
+    def test_bad_values_are_ignored_and_good_ones_kept(self):
+        self.load(json.dumps({'lat': 40.64, 'lon': -73.78, 'tz': 'Mars/Base', 'port': 'x', 'sports': ['nfl'], 'other': 1}))
+        self.assertEqual((app.CFG['lat'], app.CFG['tz'], app.CFG['port'], app.CFG['sports']), (40.64, 'America/New_York', 8090, ['nfl']))
+        self.assertNotIn('setup', app.snapshot())
+
+    def test_half_a_location_means_setup(self):
+        self.load('{"lat": 40.64}')
+        self.assertIn('setup', app.snapshot())
+
+
+class Feeds(unittest.TestCase):
+    def test_odd_events_are_dropped(self):
+        good = game('A', 'B') | {'id': '1', 'date': '2026-12-27T18:00Z'}
+        self.assertEqual(app.usable({'events': [good, {}, {'id': '2'}, None, {**good, 'competitions': []}]}), [good])
+        self.assertEqual(app.usable({'events': None}), [])
 
 
 if __name__ == '__main__':

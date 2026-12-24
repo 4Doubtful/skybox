@@ -138,7 +138,7 @@
     var left = miles(lat, lon, d.latitude, d.longitude);
     if (miles(o.latitude, o.longitude, lat, lon) + left - direct > 45 + .12 * direct) return false;
     if (left > 80 && track != null) {
-      var off = Math.abs((bearing(lat, lon, d.latitude, d.longitude) - track + 180) % 360 - 180);
+      var off = Math.abs((bearing(lat, lon, d.latitude, d.longitude) - track + 540) % 360 - 180);
       return off < 80;
     }
     return true;
@@ -421,7 +421,7 @@
       if (halted || !hasLocation(cfg)) return Promise.resolve();
       var r = cfg.radius_mi;
       var nm = Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3));
-      var url = relay + '/v1/planes?lat=' + encodeURIComponent(cfg.lat) + '&lon=' + encodeURIComponent(cfg.lon) + '&nm=' + nm;
+      var url = relay + '/v1/planes?lat=' + pyRound(cfg.lat, 2) + '&lon=' + pyRound(cfg.lon, 2) + '&nm=' + nm;
       return requestJson(fetchFn, url, null, timeoutMs()).then(function (j) {
         var raw = (j && j.ac) || [];
         var cand = [], i, a, d;
@@ -454,7 +454,14 @@
     function fetchScores(sport, date) {
       var u = relay + '/v1/scores?sport=' + encodeURIComponent(sport);
       if (sport !== 'golf') u += '&date=' + date;
-      return requestJson(fetchFn, u, null, timeoutMs()).then(function (j) { return (j && j.events) || []; });
+      return requestJson(fetchFn, u, null, timeoutMs()).then(function (j) {
+        return ((j && j.events) || []).filter(function (e) {
+          try {
+            var ts = e.competitions[0].competitors;
+            return !!e.status.type.state && (sport === 'golf' || (!!e.id && !!e.date && ts.length === 2 && !!ts[0].team && !!ts[1].team));
+          } catch (x) { return false; }
+        });
+      });
     }
 
     function pollSports() {
@@ -492,7 +499,9 @@
         });
       }
       var chain = Promise.resolve();
-      feeds.forEach(function (sport) { chain = chain.then(function () { return oneFeed(sport); }); });
+      var failed = 0;
+      function miss() { failed++; } // one feed being down must not blank the others
+      feeds.forEach(function (sport) { chain = chain.then(function () { return oneFeed(sport).catch(miss); }); });
 
       return chain.then(function () {
         var out = [];
@@ -502,7 +511,7 @@
           if (games.length) out.push({kind: kind, rank: games[0].rank, games: games.slice(0, 3)});
         });
         if (cfg.sports.indexOf('golf') < 0) return out;
-        return fetchScores('golf').then(function (evs) {
+        return fetchScores('golf').catch(function () { miss(); return []; }).then(function (evs) {
           evs.forEach(function (e) {
             if (!e || !e.status || !e.status.type) return;
             var st = e.status.type.state, major = MAJORS.test(e.name || '');
@@ -529,6 +538,7 @@
           return out;
         });
       }).then(function (out) {
+        if (failed && failed === cfg.sports.length) throw new Error('No sports feed could be reached');
         out.sort(function (a, b) { return b.rank - a.rank; });
         // Next big game: scan up to 11 days, refreshed every 3 hours.
         if (now() - upAt > 3 * 3600) {
@@ -565,6 +575,9 @@
           return scanDay().then(function () {
             upcoming = found.filter(function (g) { return g.dt; });
             upAt = now();
+            return out;
+          }, function () {
+            upAt = now() - 3 * 3600 + 600; // live scores still go out; try the calendar again in ten minutes
             return out;
           });
         }

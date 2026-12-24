@@ -6,11 +6,15 @@ cd "$(dirname "$(readlink -f "$0")")"
 DIR=$PWD
 UNIT=~/.config/systemd/user/planes-and-scores.service
 AUTO=~/.config/autostart/planes-and-scores.desktop
+PANEL=~/.config/wf-panel-pi/wf-panel-pi.ini
 
 if [ "$(id -u)" = 0 ]; then echo "Run this as your normal user, not root."; exit 1; fi
 if [ "${1:-}" = "--remove" ]; then
   systemctl --user disable --now planes-and-scores.service || true
   rm -f "$UNIT" "$AUTO"
+  systemctl --user daemon-reload || true
+  if [ -e "$PANEL.before-board" ]; then mv "$PANEL.before-board" "$PANEL"
+  elif grep -qs "written by planes-and-scores" "$PANEL"; then rm -f "$PANEL"; fi
   echo "Removed. Your settings are still in ~/.config/planes-and-scores."
   exit 0
 fi
@@ -40,8 +44,20 @@ Name=Planes and scores
 Exec="$DIR/kiosk.sh"
 EOF
 chmod +x kiosk.sh
+
+# The desktop's "updates available" and "low voltage" pop-ups would cover the board, so leave those two out of the panel.
+if [ -e /etc/xdg/wf-panel-pi/wf-panel-pi.ini ] && ! grep -qs "written by planes-and-scores" "$PANEL"; then
+  mkdir -p "$(dirname "$PANEL")"
+  if [ -e "$PANEL" ]; then cp "$PANEL" "$PANEL.before-board"; fi
+  { echo "# written by planes-and-scores"
+    sed -E '/^widgets_right=/ s/(^widgets_right=| )(power|updater)( |$)/\1/g; /^widgets_right=/ s/(^widgets_right=| )(power|updater)( |$)/\1/g' \
+      "$( [ -e "$PANEL" ] && echo "$PANEL" || echo /etc/xdg/wf-panel-pi/wf-panel-pi.ini )"
+  } > "$PANEL.new"
+  mv "$PANEL.new" "$PANEL"
+fi
 systemctl --user daemon-reload
-systemctl --user enable --now planes-and-scores.service
+systemctl --user enable planes-and-scores.service
+systemctl --user restart planes-and-scores.service   # also picks up new code when run again
 sudo loginctl enable-linger "$USER"
 
 if command -v raspi-config >/dev/null; then
