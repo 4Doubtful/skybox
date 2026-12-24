@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "planes-and-scores-android"
+rootProject.name = "skybox-android"
 include(":app")

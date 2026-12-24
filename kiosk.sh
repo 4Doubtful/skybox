@@ -5,7 +5,7 @@ STUCK=${BOARD_STUCK_SECONDS:-120}
 URL=http://127.0.0.1:$PORT
 BROWSER=$(command -v chromium || command -v chromium-browser)
 # The browser profile lives in memory: no wear on the SD card, and nothing left over from a power cut.
-PROFILE=${XDG_RUNTIME_DIR:-/tmp}/planes-and-scores
+PROFILE=${XDG_RUNTIME_DIR:-/tmp}/skybox
 pid=
 trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null; exit 0' TERM INT
 

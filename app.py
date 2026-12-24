@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Planes overhead and big-game scores for a small always-on screen. Python standard library only.
 
-Settings live in ~/.config/planes-and-scores/config.json and are written by the setup page.
+Settings live in ~/.config/skybox/config.json and are written by the setup page.
 The street address is never stored, only rounded coordinates.
 """
 import hmac, json, math, os, re, secrets, socket, sys, threading, time, urllib.parse, urllib.request
@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
-CFG_PATH = os.environ.get('BOARD_CONFIG', os.path.expanduser('~/.config/planes-and-scores/config.json'))
+CFG_PATH = os.environ.get('BOARD_CONFIG', os.path.expanduser('~/.config/skybox/config.json'))
 SPORTS = {'cfb': 'College football', 'nfl': 'NFL', 'mlb': 'Baseball', 'golf': 'Golf'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
        'sports': list(SPORTS), 'teams': [], 'port': 8090, 'code': None}
@@ -89,7 +89,7 @@ OK_AT = {'planes': 0, 'sports': 0, 'weather': 0}
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'planes-and-scores/1.0 (+https://github.com/4Doubtful/planes-and-scores)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'skybox/1.0 (+https://github.com/4Doubtful/skybox)'})
     with urllib.request.urlopen(req, timeout=12) as r:
         return json.load(r)
 

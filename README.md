@@ -1,4 +1,4 @@
-# Planes and Scores
+# Skybox
 
 A calm little screen that shows the plane flying over your house and the score of the big game. Made for a Raspberry Pi and a 10-inch display, with type large enough to read from a chair.
 
@@ -22,8 +22,8 @@ It fades between pages by itself. There is nothing to press, no account and no A
 You need a Raspberry Pi 4 or 5 with Raspberry Pi OS (64-bit, with desktop), connected to Wi-Fi, and a screen.
 
 ```bash
-git clone https://github.com/4Doubtful/planes-and-scores.git
-cd planes-and-scores
+git clone https://github.com/4Doubtful/skybox.git
+cd skybox
 ./install.sh
 ```
 
@@ -53,7 +53,7 @@ Bug reports are welcome.
 
 ## Privacy
 
-- Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/planes-and-scores/config.json` on the device.
+- Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/skybox/config.json` on the device.
 - On the website, your spot stays in your browser. The relay sees it, rounded to about half a mile, when it looks for planes, and does not log it.
 - The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.lol and Open-Meteo.
 - Other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.

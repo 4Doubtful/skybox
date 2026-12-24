@@ -46,7 +46,7 @@ object BoardHost {
         val host = JSONObject()
             .put("relay", RELAY)
             .put("settings", settings ?: JSONObject.NULL)
-            .put("message", "Open the Planes and Scores app to enter your address.")
+            .put("message", "Open the Skybox app to enter your address.")
         return "window.BOARD_HOST = $host;\n"
     }
 

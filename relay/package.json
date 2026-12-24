@@ -1,9 +1,9 @@
 {
-  "name": "planes-and-scores-relay",
+  "name": "skybox-relay",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Small Cloudflare Worker relay and static host for planes-and-scores.",
+  "description": "Small Cloudflare Worker relay and static host for skybox.",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.mjs",

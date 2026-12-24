@@ -9,7 +9,7 @@ These have been tested in a browser with simulated settings, not yet inside the 
 ## Windows, free: Lively Wallpaper
 
 1. Install [Lively](https://livelywallpaper.net).
-2. Drag `planes-and-scores-lively.zip` into its window.
+2. Drag `skybox-lively.zip` into its window.
 3. Right-click the wallpaper, choose **Customise**, and type your address.
 
 For a screensaver, look in Lively's Settings under Screensaver. The Microsoft Store version of Lively has to stay running for that.

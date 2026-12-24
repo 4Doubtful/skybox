@@ -10,7 +10,7 @@ object RelayClient {
     private const val CONNECT_TIMEOUT_MS = 12_000
     private const val READ_TIMEOUT_MS = 12_000
     private const val MAX_BYTES = 4 * 1024 * 1024
-    const val USER_AGENT = "planes-and-scores-android/1.0 (+https://github.com/4Doubtful/planes-and-scores)"
+    const val USER_AGENT = "skybox-android/1.0 (+https://github.com/4Doubtful/skybox)"
 
     fun getText(rawUrl: String): String {
         val allowed = RelayRules.allow(rawUrl)

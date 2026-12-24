@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#f5eee0"><meta name=apple-mobile-web-app-capable content=yes><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="icons/apple-touch-icon.png"><link rel=icon href="icons/icon-192.png"><title>Planes and Scores</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#f5eee0"><meta name=apple-mobile-web-app-capable content=yes><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="icons/apple-touch-icon.png"><link rel=icon href="icons/icon-192.png"><title>Skybox</title>
 <style>
 @font-face{font-family:D;src:url(fonts/dmserif.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#f5eee0;color:#1b1814;font:18px/1.45 system-ui,sans-serif}
@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go id=go>Show my board</button></form><div id=msg role=status></div>
 <details id=wall hidden><summary>Use it as a wallpaper or screensaver</summary><p>Give this link to your wallpaper app. It contains your spot, so don’t share it.</p><textarea id=link readonly aria-label="Your board link"></textarea><button type=button id=copy style="margin-top:8px">Copy link</button></details>
-<footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. <a href="https://github.com/4Doubtful/planes-and-scores">Free and open source</a>.</footer></main>
+<footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>.</footer></main>
 <script src="config.js"></script><script src="engine.js"></script>
 <script>
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES={cfb:'College football',nfl:'NFL',mlb:'Baseball',golf:'Golf'};

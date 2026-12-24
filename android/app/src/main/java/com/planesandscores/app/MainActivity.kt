@@ -136,7 +136,7 @@ class MainActivity : Activity() {
         }
         root.addView(column)
 
-        column.addView(textView("Planes and Scores", 36f, ink, Typeface.BOLD))
+        column.addView(textView("Skybox", 36f, ink, Typeface.BOLD))
         column.addView(textView("Screensaver settings", 22f, soft), row(top = 4))
 
         // ----- address -----
@@ -263,7 +263,7 @@ class MainActivity : Activity() {
         column.addView(largeButton("Phone's screensaver setting") { openDreamSettings() }, row(top = 14))
         column.addView(
             textView(
-                "Pick \"Planes and Scores\" as the screensaver there. Some phone makers hide or remove the screensaver setting.",
+                "Pick \"Skybox\" as the screensaver there. Some phone makers hide or remove the screensaver setting.",
                 19f,
                 soft,
             ),

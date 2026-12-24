@@ -28,8 +28,8 @@ jobs:
           printf '[panel]\nwidgets_right=tray power ejecter updater spacing2 clock\n' | sudo tee /etc/xdg/wf-panel-pi/wf-panel-pi.ini
           sudo loginctl enable-linger "$USER"
           echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
-          mkdir -p ~/.config/planes-and-scores
-          echo '{"lat": 40.64, "lon": -73.78, "tz": "America/New_York", "sports": ["nfl"], "teams": []}' > ~/.config/planes-and-scores/config.json
+          mkdir -p ~/.config/skybox
+          echo '{"lat": 40.64, "lon": -73.78, "tz": "America/New_York", "sports": ["nfl"], "teams": []}' > ~/.config/skybox/config.json
       - name: Install, twice
         working-directory: a folder with spaces
         run: |
@@ -44,22 +44,22 @@ jobs:
           python3 -c "import json; s=json.load(open('/tmp/state.json')); assert 'setup' not in s, 'settings were not picked up'"
       - name: Comes back after being killed
         run: |
-          old=$(systemctl --user show -p MainPID --value planes-and-scores.service)
+          old=$(systemctl --user show -p MainPID --value skybox.service)
           kill -9 "$old"; sleep 9
-          new=$(systemctl --user show -p MainPID --value planes-and-scores.service)
+          new=$(systemctl --user show -p MainPID --value skybox.service)
           test "$new" -gt 0 && test "$new" != "$old"
           curl -sf http://127.0.0.1:8090/shown
       - name: Comes back with damaged settings
         run: |
-          printf '{"lat": 40.' > ~/.config/planes-and-scores/config.json
-          systemctl --user restart planes-and-scores.service; sleep 3
+          printf '{"lat": 40.' > ~/.config/skybox/config.json
+          systemctl --user restart skybox.service; sleep 3
           curl -sf http://127.0.0.1:8090/state.json | grep -q '"setup"'
       - name: Remove
         working-directory: a folder with spaces
         run: |
           ./install.sh --remove
-          test ! -e ~/.config/systemd/user/planes-and-scores.service
-          test ! -e ~/.config/autostart/planes-and-scores.desktop
+          test ! -e ~/.config/systemd/user/skybox.service
+          test ! -e ~/.config/autostart/skybox.desktop
           test ! -e ~/.config/wf-panel-pi/wf-panel-pi.ini
-          test -e ~/.config/planes-and-scores/config.json
+          test -e ~/.config/skybox/config.json
           ! curl -s -m 3 http://127.0.0.1:8090/shown

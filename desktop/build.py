@@ -45,10 +45,10 @@ def main():
     (lively / 'LivelyProperties.json').write_text(json.dumps({k: prop(n, d, True, 0) for k, n, d in SETTINGS}, indent=2))
     shutil.copy(HERE.parent / 'docs' / 'plane.png', lively / 'preview.png')
     (lively / 'LivelyInfo.json').write_text(json.dumps({
-        'AppVersion': '2.0.0.0', 'Title': 'Planes and Scores', 'Thumbnail': 'preview.png', 'Preview': 'preview.png',
+        'AppVersion': '2.0.0.0', 'Title': 'Skybox', 'Thumbnail': 'preview.png', 'Preview': 'preview.png',
         'Desc': 'The plane over your house and the score of the big game.', 'Author': '4Doubtful', 'License': 'MIT',
-        'Contact': 'https://github.com/4Doubtful/planes-and-scores', 'Type': 1, 'FileName': 'index.html', 'Arguments': ''}, indent=2))
-    shutil.make_archive(str(DIST / 'planes-and-scores-lively'), 'zip', lively)
+        'Contact': 'https://github.com/4Doubtful/skybox', 'Type': 1, 'FileName': 'index.html', 'Arguments': ''}, indent=2))
+    shutil.make_archive(str(DIST / 'skybox-lively'), 'zip', lively)
     print('Built', DIST)
 
 

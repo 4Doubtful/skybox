@@ -1,7 +1,7 @@
 // Fixed settings for the relay. No upstream host is ever taken from a request.
 
-export const PROJECT_URL = 'https://github.com/4Doubtful/planes-and-scores';
-export const USER_AGENT = `planes-and-scores-relay/1.0 (+${PROJECT_URL})`;
+export const PROJECT_URL = 'https://github.com/4Doubtful/skybox';
+export const USER_AGENT = `skybox-relay/1.0 (+${PROJECT_URL})`;
 
 export const UPSTREAM_HOSTS = new Set([
   'api.adsb.lol',

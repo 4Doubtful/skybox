@@ -1,4 +1,4 @@
-/* Planes and Scores browser engine.
+/* Skybox browser engine.
    Plain script, no build step, no dependencies. Works from file:// and from a web host.
 
    window.BoardEngine = {

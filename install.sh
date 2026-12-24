@@ -4,18 +4,18 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 DIR=$PWD
-UNIT=~/.config/systemd/user/planes-and-scores.service
-AUTO=~/.config/autostart/planes-and-scores.desktop
+UNIT=~/.config/systemd/user/skybox.service
+AUTO=~/.config/autostart/skybox.desktop
 PANEL=~/.config/wf-panel-pi/wf-panel-pi.ini
 
 if [ "$(id -u)" = 0 ]; then echo "Run this as your normal user, not root."; exit 1; fi
 if [ "${1:-}" = "--remove" ]; then
-  systemctl --user disable --now planes-and-scores.service || true
+  systemctl --user disable --now skybox.service || true
   rm -f "$UNIT" "$AUTO"
   systemctl --user daemon-reload || true
   if [ -e "$PANEL.before-board" ]; then mv "$PANEL.before-board" "$PANEL"
-  elif grep -qs "written by planes-and-scores" "$PANEL"; then rm -f "$PANEL"; fi
-  echo "Removed. Your settings are still in ~/.config/planes-and-scores."
+  elif grep -qs "written by skybox" "$PANEL"; then rm -f "$PANEL"; fi
+  echo "Removed. Your settings are still in ~/.config/skybox."
   exit 0
 fi
 
@@ -27,7 +27,7 @@ command -v curl >/dev/null || sudo apt-get install -y curl
 mkdir -p "$(dirname "$UNIT")" "$(dirname "$AUTO")"
 cat > "$UNIT" <<EOF
 [Unit]
-Description=Planes and scores board
+Description=Skybox board
 
 [Service]
 ExecStart=/usr/bin/python3 "$DIR/app.py"
@@ -40,24 +40,24 @@ EOF
 cat > "$AUTO" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Planes and scores
+Name=Skybox
 Exec="$DIR/kiosk.sh"
 EOF
 chmod +x kiosk.sh
 
 # The desktop's "updates available" and "low voltage" pop-ups would cover the board, so leave those two out of the panel.
-if [ -e /etc/xdg/wf-panel-pi/wf-panel-pi.ini ] && ! grep -qs "written by planes-and-scores" "$PANEL"; then
+if [ -e /etc/xdg/wf-panel-pi/wf-panel-pi.ini ] && ! grep -qs "written by skybox" "$PANEL"; then
   mkdir -p "$(dirname "$PANEL")"
   if [ -e "$PANEL" ]; then cp "$PANEL" "$PANEL.before-board"; fi
-  { echo "# written by planes-and-scores"
+  { echo "# written by skybox"
     sed -E '/^widgets_right=/ s/(^widgets_right=| )(power|updater)( |$)/\1/g; /^widgets_right=/ s/(^widgets_right=| )(power|updater)( |$)/\1/g' \
       "$( [ -e "$PANEL" ] && echo "$PANEL" || echo /etc/xdg/wf-panel-pi/wf-panel-pi.ini )"
   } > "$PANEL.new"
   mv "$PANEL.new" "$PANEL"
 fi
 systemctl --user daemon-reload
-systemctl --user enable planes-and-scores.service
-systemctl --user restart planes-and-scores.service   # also picks up new code when run again
+systemctl --user enable skybox.service
+systemctl --user restart skybox.service   # also picks up new code when run again
 sudo loginctl enable-linger "$USER"
 
 if command -v raspi-config >/dev/null; then

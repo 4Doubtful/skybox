@@ -63,7 +63,7 @@ test('planes: trims, rounds, sets UA, caches for 10 seconds and shares the cache
 
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].url, 'https://api.adsb.lol/v2/point/40.64/-73.78/12');
-  assert.match(h.calls[0].init.headers['User-Agent'], /planes-and-scores-relay\/1\.0 \(\+https:\/\/github\.com\/4Doubtful\/planes-and-scores\)/);
+  assert.match(h.calls[0].init.headers['User-Agent'], /skybox-relay\/1\.0 \(\+https:\/\/github\.com\/4Doubtful\/skybox\)/);
   assert.equal(h.calls[0].init.redirect, 'manual');
   assert.ok(h.calls[0].init.signal);
 
@@ -298,7 +298,7 @@ test('geocode: Census first, Nominatim fallback, 3 decimals, POST only, prefligh
   assert.ok(h.calls[0].url.startsWith('https://geocoding.geo.census.gov/'));
   assert.ok(h.calls[1].url.startsWith('https://nominatim.openstreetmap.org/search?'));
   for (const call of h.calls) {
-    assert.equal(call.init.headers['User-Agent'], 'planes-and-scores-relay/1.0 (+https://github.com/4Doubtful/planes-and-scores)');
+    assert.equal(call.init.headers['User-Agent'], 'skybox-relay/1.0 (+https://github.com/4Doubtful/skybox)');
   }
 
   // Same query in different case/spacing is a cache hit and makes no upstream call.

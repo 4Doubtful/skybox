@@ -1,6 +1,6 @@
 {
- "name": "Planes and Scores",
- "short_name": "Planes",
+ "name": "Skybox",
+ "short_name": "Skybox",
  "description": "The plane flying over your house and the score of the big game.",
  "start_url": "./index.html",
  "scope": "./",
