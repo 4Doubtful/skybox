@@ -2,7 +2,7 @@
 <!-- Live board. ?demo=name uses demos.json. ?page=n freezes a page. -->
 <style>
 @font-face{font-family:D;src:url(fonts/dmserif.ttf)}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root{--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145}
 html{background:#f5eee0;cursor:none}
 html{overflow:hidden}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:#f5eee0;color:var(--ink);font-family:D;font-synthesis:none}
@@ -32,7 +32,7 @@ const T=(css,txt,cls='',fit=0)=>`<div class="${cls}" ${fit?`data-fit=${fit}`:''}
 const hr=y=>`<div class=hr style="top:${y}px"></div>`;
 // clock follows the board's own time zone, whatever the device is set to
 const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
-const time=()=>{const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+const time=()=>{if(S&&S.clock===false)return '';const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
 let demoNow=null,S=null,idx=0,lastPlane='',fails=0;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
@@ -65,7 +65,7 @@ const R={
    T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
    '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
-   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',500)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',500)+
+   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
    T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r')+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r')+(i<2?hr(y+192):'')}).join('')+strip('plane')},
  football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
  golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
@@ -123,6 +123,7 @@ let wasPort=null;
 const scale=()=>{const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,innerHeight/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
  b.style.transform=`translate(${(innerWidth-w*k)/2}px,${P?0:(innerHeight-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
 addEventListener('resize',scale);
+addEventListener('contextmenu',e=>e.preventDefault()); // a long press must not open a menu over the board
 (async()=>{
  scale();
  await document.fonts.load('50px D');while(!S){await load();if(!S)await wait(2000)}
