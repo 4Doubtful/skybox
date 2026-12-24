@@ -121,7 +121,9 @@ const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
 let cur='',html='';
-function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
+function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit();squeeze()}}
+// short phones: shrink the whole page a little rather than lose its last lines
+function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function load(){
  if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=d;if(d.now)demoNow=new Date(d.now);return}
