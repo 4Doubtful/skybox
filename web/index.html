@@ -23,6 +23,9 @@ img{mix-blend-mode:multiply;object-fit:contain}
 .tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two span{font-size:40px;color:var(--soft)}
 body.port #clk{top:calc(84px + env(safe-area-inset-top))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top))!important}
 body.port #nclk{font-size:290px!important;margin-top:520px!important}
+/* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
+#pg{background:linear-gradient(transparent 114px,#f5eee0 114px)}
+body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),#f5eee0 0)}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -121,7 +124,9 @@ const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
 let cur='',html='';
-function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit()}}
+function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit();squeeze()}}
+// short phones: shrink the whole page a little rather than lose its last lines
+function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function load(){
  if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=d;if(d.now)demoNow=new Date(d.now);return}
