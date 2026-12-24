@@ -19,10 +19,10 @@ class PreviewActivity : Activity() {
         super.onCreate(savedInstanceState)
         store = SettingsStore(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        hideSystemBars()
         val view = BoardView(this) { store.boardSettingsJson() }
         board = view
         setContentView(view.webView)
+        hideSystemBars() // needs the content view to exist
         view.load(BoardHost.pageUrl(intent.getStringExtra(EXTRA_DEMO)))
     }
 

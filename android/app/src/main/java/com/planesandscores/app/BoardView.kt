@@ -36,7 +36,6 @@ class BoardView(context: Context, private val settingsJson: () -> JSONObject?) {
         val s = webView.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = false
-        s.databaseEnabled = false
         s.allowFileAccess = false
         s.allowContentAccess = false
         s.javaScriptCanOpenWindowsAutomatically = false
@@ -47,6 +46,8 @@ class BoardView(context: Context, private val settingsJson: () -> JSONObject?) {
         s.displayZoomControls = false
         s.safeBrowsingEnabled = true
         s.setSupportZoom(false)
+        s.useWideViewPort = true // follow the page's own phone-width setting; without this the board is drawn far too large
+        s.loadWithOverviewMode = false
 
         webView.setBackgroundColor(Color.parseColor("#F5EEE0"))
         // The board is for looking at, not touching.

@@ -23,5 +23,4 @@ adb shell dumpsys dreams > screens/dreams.txt
 adb logcat -d -s BoardView:D AndroidRuntime:E > screens/log.txt
 cat screens/log.txt
 grep -q "$P" screens/dreams.txt
-! grep -q 'FATAL EXCEPTION' screens/log.txt
-! grep -qE 'Uncaught|SyntaxError' screens/log.txt
+if grep -qE 'FATAL EXCEPTION|Uncaught|SyntaxError' screens/log.txt; then echo "The app crashed or the page failed"; exit 1; fi
