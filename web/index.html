@@ -23,6 +23,9 @@ img{mix-blend-mode:multiply;object-fit:contain}
 .tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two span{font-size:40px;color:var(--soft)}
 body.port #clk{top:calc(84px + env(safe-area-inset-top))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top))!important}
 body.port #nclk{font-size:290px!important;margin-top:520px!important}
+/* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
+#pg{background:linear-gradient(transparent 114px,#f5eee0 114px)}
+body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),#f5eee0 0)}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
