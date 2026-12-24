@@ -642,7 +642,7 @@
         last_plane: S.last_plane, offline: false, night: false, tz: cfg.tz
       };
       if (t - ok.planes > 90) out.planes = [];
-      if (t - ok.sports > 300) out.sports = [];
+      if (t - ok.sports > 660) out.sports = []; // idle polls are 5 minutes apart
       if (t - ok.weather > 7200) out.weather = null;
       out.offline = t - Math.max(ok.planes, ok.sports, ok.weather) > 180 && t - started > 60;
       if (!hasLocation(cfg)) {
@@ -682,6 +682,7 @@
       snapshot: snapshot,
       update: update,
       describe: describe,
+      grace: function () { started = now(); }, // after a pause, give the feeds a minute before saying offline
       halt: function () { halted = true; }
     };
   }
@@ -696,7 +697,7 @@
   }
 
   // ---------- schedule: polite polling, paused while hidden and (planes, weather) at night ----------
-  var DELAY = {planes: 30000, sportsLive: 45000, sportsIdle: 120000, weather: 900000, weatherErr: 60000};
+  var DELAY = {planes: 30000, sportsLive: 60000, sportsIdle: 300000, weather: 900000, weatherErr: 60000};
 
   function start(settings, opts) {
     opts = opts || {};
@@ -716,8 +717,7 @@
     function wanted(name) {
       if (stopped || !session.hasLocation()) return false;
       if (hidden) return false;
-      if (name === 'sports') return true;
-      return !session.isNight();
+      return !session.isNight(); // the night screen shows only the clock
     }
     function clearFeedTimer(name) {
       if (timers[name] != null) { clearT(timers[name]); timers[name] = null; }
@@ -754,8 +754,12 @@
       if (hourTimer != null) { clearT(hourTimer); hourTimer = null; }
       hourTimer = setT(function () { hourTimer = null; check(); }, session.msToNextHour());
     }
+    var resting = true;
     function check() {
       if (stopped) return;
+      var active = wanted('planes');
+      if (active && resting) session.grace();
+      resting = !active;
       if (wanted('planes')) { if (!busy.planes && timers.planes == null) runFeed('planes'); }
       else clearFeedTimer('planes');
       if (wanted('sports')) { if (!busy.sports && timers.sports == null) runFeed('sports'); }
@@ -768,6 +772,7 @@
     function onVis() {
       hidden = doc.visibilityState === 'hidden' || !!doc.hidden;
       if (hidden) {
+        resting = true;
         clearFeedTimer('planes'); clearFeedTimer('sports'); clearFeedTimer('weather');
       } else {
         check();

@@ -62,7 +62,7 @@ function strip(kind){ // bottom strip: planes under sports, sports under planes
 const head=t=>T('left:56px;top:40px;font-size:50px',esc(t),'red',880);
 
 const R={
- setup(){if(S.setup&&S.setup.none)return T('left:0;right:0;top:250px;font-size:92px','Not set up yet','c')+T('left:0;right:0;top:390px;font-size:50px','Open the settings page to choose a place.','c soft');
+ setup(){if(S.setup&&S.setup.none)return T('left:0;right:0;top:250px;font-size:92px','Not set up yet','c')+T('left:56px;width:1168px;top:390px;font-size:50px',`<span data-fit=1168 style="display:inline-block">${esc(S.setup.text)}</span>`,'c soft');
   return T('left:0;right:0;top:170px;font-size:92px','Let’s get set up','c')+T('left:0;right:0;top:310px;font-size:50px','On your phone, on the same Wi-Fi, open','c soft')+T('left:56px;width:1168px;top:390px;font-size:76px',`<span data-fit=1168 style="display:inline-block">${esc(S.setup.url)}</span>`,'c red')+T('left:0;right:0;top:530px;font-size:50px','and enter this code','c soft')+T('left:0;right:0;top:610px;font-size:110px',S.setup.code==null?'':esc(S.setup.code),'c')},
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1){const pv=p.who=='Private plane';
@@ -111,7 +111,7 @@ const TALL={
  golf:s=>thead(s.title)+L(72,esc(s.status),'soft','margin:30px 0 20px')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="margin-top:44px;font-size:${i?84:100}px"><span data-fit=480>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+tbot('sports'),
  clock(){const d=clockNow(),l=S.last_plane;return thead(S.offline?'':S.weather||'')+'<div class=sp></div>'+L(300,time(),'c')+L(76,d.toLocaleDateString('en-US',{weekday:'long'}),'c','margin-top:34px')+L(76,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'c','margin-top:12px')+
   L(46,S.offline?'No internet. Planes will be back.':l?'Last seen: '+short(l):'Quiet skies','c soft','margin-top:56px')+(S.offline?'<div class=sp></div>':tbot('clock'))},
- setup(){if(S.setup&&S.setup.none)return thead('Setup')+'<div class=sp></div>'+L(84,'Not set up yet','c')+L(46,'Open the settings page to choose a place.','c soft','margin-top:40px')+'<div class=sp></div>';
+ setup(){if(S.setup&&S.setup.none)return thead('Setup')+'<div class=sp></div>'+L(84,'Not set up yet','c')+L(46,esc(S.setup.text),'c soft','margin-top:40px')+'<div class=sp></div>';
   return thead('Setup')+'<div class=sp></div>'+L(76,'Let’s get set up','c')+L(46,'On the same Wi-Fi, open','c soft','margin-top:60px')+L(60,esc(S.setup.url),'c red','margin-top:20px')+L(46,'and enter this code','c soft','margin-top:60px')+L(120,S.setup.code==null?'':esc(S.setup.code),'c','margin-top:20px')+'<div class=sp></div>'}
 };
 
@@ -138,7 +138,7 @@ addEventListener('contextmenu',e=>e.preventDefault()); // a long press must not 
 
 // ---------- browser modes: hosted website (web) and host package (host) ----------
 const validSettings=s=>!!s&&typeof s==='object'&&typeof s.lat==='number'&&typeof s.lon==='number'&&isFinite(s.lat)&&isFinite(s.lon)&&Math.abs(s.lat)<=90&&Math.abs(s.lon)<=180;
-const notSet=()=>({planes:[],sports:[],next:null,weather:null,last_plane:null,offline:false,night:false,tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'}catch(e){return 'America/New_York'}})(),setup:{none:true}});
+const notSet=()=>({planes:[],sports:[],next:null,weather:null,last_plane:null,offline:false,night:false,tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'}catch(e){return 'America/New_York'}})(),setup:{none:true,text:(window.BOARD_HOST||{}).message||'Open the settings to choose a place.'}});
 let wakeLock=null;
 const keepAwake=async()=>{if(!('wakeLock' in navigator)||wakeLock)return;try{const s=await navigator.wakeLock.request('screen');wakeLock=s;s.addEventListener('release',()=>{if(wakeLock===s)wakeLock=null})}catch(e){}};
 function toggleFs(){if(document.fullscreenElement)return document.exitFullscreen();const el=document.documentElement;return el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):Promise.reject(new Error('no fullscreen'))}
