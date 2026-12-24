@@ -1,0 +1,55 @@
+"""Runs app.py on cases sent by parity.test.mjs, so the browser version can be compared with it."""
+import json, os, sys, tempfile
+
+os.environ['BOARD_CONFIG'] = os.path.join(tempfile.mkdtemp(), 'config.json')
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+import app
+
+
+class Done(BaseException):
+    pass
+
+
+def stop(*a):
+    raise Done
+
+
+d = json.load(sys.stdin)
+app.CFG.update(d['settings'])
+app.time.time = lambda: d['now']
+real = app.datetime
+
+
+class Clock(real):
+    @classmethod
+    def now(cls, tz=None):
+        return real.fromtimestamp(d['now'], tz)
+
+
+app.datetime = Clock
+
+
+def get(url):
+    if 'adsb.lol' in url: return {'ac': d['planes']}
+    if '/callsign/' in url: return {'response': {'flightroute': d['routes'].get(url.rsplit('/', 1)[1])}}
+    if '/aircraft/' in url: return {'response': {'aircraft': {'manufacturer': 'CIRRUS DESIGN'}}}
+    if 'open-meteo' in url: return {'current': {'temperature_2m': 44.5, 'weather_code': 45}}
+    for k, p in {**app.FEEDS, 'golf': 'golf/pga'}.items():
+        if p in url:
+            if k in d['broken']: raise OSError('down')
+            return {'events': d['scores'][k]}
+    raise OSError(url)
+
+
+app.get = get
+app.time.sleep = stop
+app.WAKE.wait = stop
+app.clock_ok = lambda: True
+for poll in (app.poll_planes, app.poll_sports, app.poll_weather):
+    try:
+        poll()
+    except Done:
+        pass
+app.START = d['now'] - 1000
+print(json.dumps({'route_ok': [app.route_ok(*c) for c in d['route_cases']], 'when': [app.when_text(app.parse_dt(s)) for s in d['dates']],
+                  'state': app.snapshot()}))

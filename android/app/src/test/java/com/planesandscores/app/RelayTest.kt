@@ -1,0 +1,65 @@
+package com.planesandscores.app
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.net.URI
+
+class RelayTest {
+    // The same saved feeds the website relay is tested with.
+    private fun saved(name: String) = File("../../relay/test/fixtures/$name.json").readText()
+
+    @Test fun onlyFixedHttpsHosts() {
+        for (bad in listOf("http://api.adsb.lol/v2", "https://example.com/", "https://api.adsb.lol@example.com/", "https://api.adsb.lol:8443/", "file:///etc/hosts")) {
+            assertThrows(bad, RelayError::class.java) { RelayRules.allow(bad) }
+        }
+        assertEquals("https://api.adsb.lol/v2/point/1/2/3", RelayRules.allow("https://api.adsb.lol/v2/point/1/2/3"))
+    }
+
+    @Test fun planesKeepPositionAndDropTheRest() {
+        var asked = ""
+        val reply = Relay { asked = it; saved("adsb_jfk") }.handle("GET", "/v1/planes", mapOf("lat" to "40.64", "lon" to "-73.78", "nm" to "12"))
+        assertEquals("https://api.adsb.lol/v2/point/40.64/-73.78/12", asked)
+        val ac = reply.body.getJSONArray("ac")
+        val raw = JSONObject(saved("adsb_jfk")).getJSONArray("ac")
+        assertTrue(ac.length() > 0)
+        assertEquals(raw.getJSONObject(0).getDouble("lat"), ac.getJSONObject(0).getDouble("lat"), 0.0001)
+        for (key in ac.getJSONObject(0).keys()) assertTrue(key, key in RelayRules.PLANE_FIELDS)
+    }
+
+    @Test fun scoresAndTeams() {
+        val relay = Relay { saved(if ("/teams" in it) "espn_teams_nfl" else "espn_nfl") }
+        val game = relay.handle("GET", "/v1/scores", mapOf("sport" to "nfl", "date" to "20261227")).body.getJSONArray("events").getJSONObject(0)
+        assertTrue(game.getJSONObject("status").getJSONObject("type").has("state"))
+        assertEquals(2, game.getJSONArray("competitions").getJSONObject(0).getJSONArray("competitors").length())
+        assertEquals(8, relay.handle("GET", "/v1/teams", mapOf("sport" to "nfl")).body.getJSONArray("teams").length()) // the saved sample holds 8
+    }
+
+    @Test fun badInputNeverReachesTheNetwork() {
+        val relay = Relay { throw AssertionError("asked for $it") }
+        assertEquals(400, relay.handle("GET", "/v1/planes", mapOf("lat" to "x", "lon" to "1")).status)
+        assertEquals(400, relay.handle("GET", "/v1/scores", mapOf("sport" to "nfl", "date" to "20261399")).status)
+        assertEquals(404, relay.handle("GET", "/v1/other", emptyMap()).status)
+    }
+
+    @Test fun addressFallsBackAndIsRounded() {
+        val g = Relay { if ("census" in it) saved("census_empty") else saved("nominatim") }.geocode("1 Example Road")
+        assertEquals(RelayRules.round3(g.getDouble("lat")), g.getDouble("lat"), 0.0)
+        assertThrows(RelayError::class.java) { Relay { if ("census" in it) saved("census_empty") else JSONArray().toString() }.geocode("nowhere") }
+    }
+
+    @Test fun boardFindsItsSettings() {
+        // index.html loads host.js relative to itself, so the app must answer at exactly that address.
+        assertEquals(URI(BoardHost.PAGE).resolve("host.js").path, BoardHost.HOST_SCRIPT)
+        assertTrue(File("../../web/index.html").readText().contains("<script src=\"host.js\"></script>"))
+        val s = BoardHost.settingsJson(40.64123, -73.78, "America/New_York", 8, listOf("nfl", "chess"), listOf("New York Giants"), 23, 7)
+        val js = BoardHost.hostJs(s)
+        assertTrue(js.contains("40.641") && !js.contains("40.64123") && !js.contains("chess"))
+        assertFalse(BoardHost.pageUrl("x&y").contains("demo"))
+    }
+}

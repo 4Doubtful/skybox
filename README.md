@@ -15,7 +15,7 @@ A calm little screen that shows the plane flying over your house and the score o
 - **Nothing on?** A clock, the weather, the last plane and the next big game.
 - **At night:** a dim clock.
 
-It fades between pages by itself. There is nothing to press, no account and no API key.
+It fades between pages by itself. There is nothing to press, no account and no API key. If the page, the browser or the power fails, it is built to come back on its own.
 
 ## Set it up
 
@@ -33,22 +33,28 @@ To change something later, open the same page again. `python3 app.py --code` pri
 
 **Just want to look?** On any computer with Python 3.9 or newer, run `python3 app.py` and open `http://127.0.0.1:8090/?demo=plane`. Other samples are `football`, `golf`, `baseball`, `two`, `three`, `clock` and `night`. On Windows, also run `pip install tzdata`.
 
-## Use it as a computer wallpaper or screensaver
+## Other ways to use it
 
-Keep `python3 app.py` running, then point one of these apps at `http://127.0.0.1:8090/`:
-
-- **Windows:** [Lively Wallpaper](https://livelywallpaper.net) (free) does wallpapers and screensavers.
-- **Mac:** [Plash](https://sindresorhus.com/plash) (free) for the wallpaper, [WebViewScreenSaver](https://github.com/liquidx/webviewscreensaver) for the screensaver.
-
-These should work because each one displays a web page, but they have not been tested with this project yet. The page also has a tall layout for phones. Opening it on a phone away from the board needs a hosted version, which does not exist yet.
+- **Website:** the same board in any phone or computer browser, with your settings kept in that browser. It needs the small relay in [relay](relay/README.md). There is no public address yet.
+- **Windows and Mac wallpaper or screensaver:** see [desktop](desktop/README.md).
+- **Android screensaver:** see [android](android/README.md).
+- **iPhone and iPad:** Apple does not allow custom screensavers. Add the website to the Home Screen and open it from there.
 
 ## Status
 
-This is new. The board and setup page have been run on a Raspberry Pi 5 with live planes and a live college football game. The installer has not been tested on a fresh Pi yet, and the NFL, baseball and golf pages have only been checked with sample scores. Bug reports are welcome.
+New, and honest about it:
+
+- **Raspberry Pi:** the installer is tested on GitHub's ARM machines with stand-ins for the Pi's own settings tool and browser. Recovery from a crashed page, browser or app is tested with Raspberry Pi OS's real browser and window system on a Pi 5. A full install on a fresh Pi and a real power cut are not tested yet.
+- **Website:** tested in Cloudflare's local runtime with live data, not deployed.
+- **Wallpapers:** tested in a browser with simulated settings, not in the real apps.
+- **Scores:** college football has been watched live. NFL, baseball and golf have only been checked with sample scores.
+
+Bug reports are welcome.
 
 ## Privacy
 
 - Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/planes-and-scores/config.json` on the device.
+- On the website, your spot stays in your browser. The relay sees it, rounded to about half a mile, when it looks for planes, and does not log it.
 - The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.lol and Open-Meteo.
 - Other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.
 
@@ -66,7 +72,7 @@ These are free services, so please keep the polling polite.
 
 - Drawings match the kind of aircraft and sometimes the airline's colors, not always the exact model. They were made with an AI image model. A few rare types show words only.
 - To add a drawing, put a right-facing side view on white in `web/art/` and point to it in `TYPES` or `AIRLINES` in `app.py`.
-- Run the tests with `python3 -m unittest discover -s tests`.
+- Run the tests with `python3 -m unittest discover -s tests` and `node --test tests/js/*.test.mjs`. The second one checks that the browser version and `app.py` agree.
 
 ## License
 
