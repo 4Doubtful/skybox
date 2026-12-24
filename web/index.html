@@ -65,7 +65,7 @@ const R={
    T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
    '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
-   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',500)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',500)+
+   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
    T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r')+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r')+(i<2?hr(y+192):'')}).join('')+strip('plane')},
  football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
  golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
