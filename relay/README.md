@@ -12,6 +12,6 @@ npx wrangler deploy
 
 It only talks to four fixed services: adsb.lol, ESPN, the US Census geocoder and OpenStreetMap. Answers are cached briefly and shared between visitors. Plane positions are never served stale. The code does not log addresses or coordinates.
 
-**Room on the free plan:** Cloudflare's free plan has a daily request limit, 100,000 at the time of writing ([limits](https://developers.cloudflare.com/workers/platform/limits/)). One screen left on all day asks for about 2,700 to 5,800 things, depending on how long games are on, so expect roughly 15 to 35 screens running all day. Nothing is fetched at night or while the page is hidden.
+**Room on the free plan:** Cloudflare's free plan has a daily request limit, 100,000 at the time of writing ([limits](https://developers.cloudflare.com/workers/platform/limits/)). One screen left on all day asks for about 2,700 to 4,600 things, depending on how long games are on, so expect roughly 20 to 35 screens running all day. Nothing is fetched at night or while the page is hidden.
 
 Not tested yet: a real deployment, and whether adsb.lol limits requests coming from Cloudflare's shared addresses.
