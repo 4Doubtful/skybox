@@ -66,7 +66,7 @@ const time=()=>S&&S.clock===false?'':hm(clockNow());
 // ---------- design ----------
 const SD=window.SkyboxDesign;let DES=SD.clean(null);const HUD=()=>DES.style=='hud'&&!DES.layout;
 {const st=document.createElement('style');st.textContent=Object.entries(SD.FONTS).map(([k,f])=>`@font-face{font-family:F-${k};src:url(fonts/${f.file})}`).join('');document.head.append(st)}
-const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather&&!DES.layout)o.weather=null;if(!on('news')||!o.news)o.news=o.news&&DES.layout?o.news:[];
+const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s,near:s.planes||[]};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather&&!DES.layout)o.weather=null;if(!on('news')||!o.news)o.news=o.news&&DES.layout?o.news:[];
  if(DES.layout){o.planes=s.planes;o.last_plane=s.last_plane;o.sports=s.sports;o.next=s.next;o.weather=s.weather}
  if(DES.pics=='off')o.planes=o.planes.map(p=>({...p,art:'none'}));
  if(DES.celsius&&o.weather)o.weather=o.weather.replace(/-?\d+(?=°)/,f=>Math.round((f-32)*5/9));
@@ -222,9 +222,10 @@ const hudTall=p=>{const [d,k]=hudOf(p,p.s&&p.s.games&&p.s.games.length>1?540:640
 
 // ---------- radar: every flight within 100 miles ----------
 // Works like a real scope: a dot lights up as the sweep passes it, then fades until the next turn. The short line is where it will be in a minute.
-const closest=()=>{const p=S.planes[0];return p?[esc(p.name),mi(p)+' away']:null};
+const closest=()=>{const p=(S.near||[])[0]; // even when the planes page is off
+ return p?[esc(p.name),mi(p)+' away']:null};
 R.radar=()=>`<canvas id=scope style="left:260px;top:20px;width:760px;height:760px"></canvas>`+T('left:56px;top:40px;font-size:50px','Radar','red')+
- T('left:56px;top:596px;font-size:104px','','n')+T('left:56px;top:700px;font-size:34px;line-height:1.15','','soft')+T('right:56px;top:628px;font-size:34px','','soft r')+T('right:56px;top:668px;font-size:44px','','r',300)+T('right:56px;top:722px;font-size:34px','','soft r');
+ T('left:56px;top:596px;font-size:104px','','n')+T('left:56px;top:700px;font-size:34px;line-height:1.15','','soft')+T('right:56px;top:628px;font-size:34px','','soft r')+T('right:56px;top:668px;font-size:44px','','r',340)+T('right:56px;top:722px;font-size:34px','','soft r');
 const TALLradar=()=>thead('Radar')+'<canvas id=scope style="width:720px;height:720px;margin:0 -26px"></canvas><div class=g style="margin-top:44px;align-items:flex-end"><div><div class=n style="font-size:120px;line-height:1"></div><div class=soft style="font-size:38px;line-height:1.15;margin-top:8px"></div></div><div class=r><div class=soft style="font-size:38px"></div><div data-fit=330 style="font-size:52px;margin-top:8px"></div><div class=soft style="font-size:38px;margin-top:8px"></div></div></div>';
 TALL.radar=()=>TALLradar()+tbot('radar');
 let scopeAt=0,scopeGot=0,tags=[],scopeRun=0;
@@ -235,7 +236,7 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
   const r=S&&S.radar,z=c.offsetWidth,px=Math.min(2000,Math.round(z*K()*(devicePixelRatio||1)));if(c.width!=px)c.width=c.height=px;
   if(r&&r.at!=scopeAt){scopeAt=r.at;scopeGot=t;tags=null}
   const dots=r?r.dots:[],near=closest(),say=JSON.stringify([dots.length,near]);
-  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=dots.length;l.innerHTML=(dots.length==1?'flight within<br>':'flights within<br>')+(DES.metric?'160 km':'100 miles');a.textContent=near?'Closest':'';b.style.fontSize='';b.innerHTML=near?near[0]:'';d.innerHTML=near?near[1]:'';b.style.fontSize=(port()?52:44)*Math.min(1,+(b.dataset.fit)/Math.max(1,b.scrollWidth))+'px'}
+  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=dots.length;l.innerHTML=(dots.length==1?'flight within<br>':'flights within<br>')+(DES.metric?'160 km':'100 miles');a.textContent=near?'Closest':'';const z0=port()?52:44;b.style.fontSize=z0+'px';b.innerHTML=near?near[0]:'';d.innerHTML=near?near[1]:'';b.style.fontSize=z0*Math.min(1,b.dataset.fit/Math.max(1,b.scrollWidth,b.offsetWidth))+'px'}
   const q=px/760,M=354/100;g.setTransform(q,0,0,q,px/2,px/2);g.clearRect(-380,-380,760,760);g.lineWidth=1.5;g.strokeStyle=ring;g.textAlign='center';g.textBaseline='middle';
   for(const k of[25,50,75,100]){g.beginPath();g.arc(0,0,k*M,0,7);g.stroke()}g.beginPath();g.moveTo(-354,0);g.lineTo(354,0);g.moveTo(0,-354);g.lineTo(0,354);g.stroke();
   g.font=`22px ${fam}`;const plate=(s,x,y)=>{const w=g.measureText(s).width;g.fillStyle=DES.bg;g.fillRect(x-w/2-5,y-13,w+10,26);g.fillStyle=soft;g.fillText(s,x,y)};
@@ -250,7 +251,7 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
      if([[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].some(p=>Math.hypot(...p)>346)||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])||pts.some((p,j)=>j!=i&&p[0]>b[0]-6&&p[0]<b[2]+6&&p[1]>b[1]-6&&p[1]<b[3]+6))continue;
      box.push(b);tags[i]=l-x;break}return Object.keys(tags).length>=12})}
   dots.forEach((d,i)=>{const [x0,y0]=at(d,0),turn=calm?0:((A-Math.atan2(x0,-y0))/(2*Math.PI)%1+1)%1,[x,y]=at(d,turn*TURN);if(Math.hypot(x,y)>354)return;
-   const mine=i<S.planes.length,lit=calm?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
+   const mine=i<(S.near||[]).length,lit=calm?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
    if(d[2]!=null){const v=d[3]/60*M,a=d[2]*Math.PI/180;g.beginPath();g.moveTo(x,y);g.lineTo(x+v*Math.sin(a),y-v*Math.cos(a));g.stroke()}
    g.beginPath();g.arc(x,y,mine?6:3.6,0,7);g.fill();if(tags[i]!=null){g.textAlign='left';g.globalAlpha=Math.max(.7,lit);g.fillStyle=mine?red:ink;g.fillText(d[4],x+tags[i],y+1)}});
   g.globalAlpha=1;g.fillStyle=red;g.beginPath();g.arc(0,0,4,0,7);g.fill()};
