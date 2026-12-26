@@ -13,6 +13,7 @@ html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;
 #pg>*{opacity:1}
 img{mix-blend-mode:var(--blend);object-fit:contain}
 .n{font-family:var(--nf);color:var(--num)}.red .n,.red.n,#night .n{color:inherit}.red{color:var(--red)!important}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
+.lg{height:1.3em;width:1.3em;margin-top:-.2em;margin-bottom:-.2em;vertical-align:-.1em;margin-right:.2em;mix-blend-mode:normal}.tile .in .lg{display:inline-block;width:1.3em}.hd{height:58px;width:auto;margin-top:-8px;vertical-align:-14px;margin-right:18px}
 .hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline}
 #night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
@@ -65,6 +66,10 @@ let demoNow=null,S=null,RAW=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
 const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
+// team logo and name. Logos come straight from ESPN; dark pages use the versions drawn for dark backgrounds.
+const isDark=()=>{const c=parseInt(DES.bg.slice(1),16);return (c>>16)*.3+(c>>8&255)*.59+(c&255)*.11<110};
+const tm=t=>(DES.logos&&t.logo?`<img class=lg alt="" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/${esc(isDark()?t.logo.replace('/500/','/500-dark/'):t.logo)}.png&w=200&h=200">`:'')+esc(t.name);
+addEventListener('error',e=>{const i=e.target;if(!i.classList||!i.classList.contains('lg'))return;if(i.src.includes('/500-dark/'))i.src=i.src.replace('/500-dark/','/500/');else i.style.visibility='hidden'},true);
 const N=x=>`<span class=n>${x}</span>`;
 const ft=p=>DES.metric?N((Math.round(p.alt*.03048)*10).toLocaleString('en-US'))+' m':N(p.alt.toLocaleString('en-US'))+' ft';
 const mi=p=>{if(!DES.metric)return N(p.mi)+(p.mi==1?' mile':' miles');const k=p.mi*1.609;return N(k<2?k.toFixed(1):Math.round(k))+' km'};
@@ -73,7 +78,7 @@ const stats=p=>[[ft(p),'high'],[mph(p),'speed'],[mi(p),'away'],[esc(p.look),'whe
 const ball=(kind,css)=>DES.pics=='off'?'':`<img src="art/${kind}.png" style="${css}">`;
 const big=(g,z)=>g.teams.some(t=>t.score>99)?z*.72:z; // three digits need a smaller size
 const STRUT='<span style="font-size:190px;width:0;visibility:hidden">0</span>'; // keeps rows on one baseline whatever the number size
-const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
+const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
 
 function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under sports, sports under planes
   if(kind=='sports'&&S.planes.length){const p=S.planes[0];return hr(676)+pic(p,'left:56px;top:694px;width:250px;height:88px')+
@@ -86,7 +91,8 @@ function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under spor
   if(!t)return '';
   return hr(y)+T(`left:56px;width:1168px;top:${y+24}px;font-size:48px`,`<span data-fit=1168 style="display:inline-block">${t}</span>`,'c');
 }
-const head=t=>T('left:56px;top:40px;font-size:50px',esc(t),'red',880);
+const mark=kind=>kind&&DES.pics!='off'?`<img class=hd alt="" src="art/${kind}.png">`:''; // a small ball that says which sport this is
+const head=(t,kind)=>T('left:56px;top:40px;font-size:50px',mark(kind)+esc(t),'red',880);
 
 const R={
  setup(){if(S.setup&&S.setup.none)return T('left:0;right:0;top:250px;font-size:92px','Not set up yet','c')+T('left:56px;width:1168px;top:390px;font-size:50px',`<span data-fit=1168 style="display:inline-block">${esc(S.setup.text)}</span>`,'c soft');
@@ -113,26 +119,26 @@ const R={
   T('left:0;right:0;top:490px;font-size:78px',d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c')+
   T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
-function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title);
- const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280 data-grp=side>${esc(t.name)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
+function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title,G.length>1&&kind);
+ const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=350 data-grp=side>${tm(t)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:756px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',468);
  // one side game sits on the same lines as the main one: the hidden 190px digit gives both rows the same baseline
- const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${122+i*180}px">${STRUT}<span data-fit=270 data-grp=side style="font-size:70px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:836px;top:570px;font-size:56px',esc(g.status),'soft',388);
- if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c n '+(t.lead?'red':''))).join('')+ball(kind,'left:490px;top:240px;width:300px;height:270px')+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
- else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px">${STRUT}<span data-fit=${DES.numSize=='large'?385:420} data-grp=lead style="font-size:104px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+ball(kind,'left:56px;top:540px;height:108px;max-width:190px')+T(`left:${DES.pics=='off'?56:266}px;top:570px;font-size:56px`,esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
-  if(G[2])h+='<div class=hr style="left:836px;top:388px"></div>'+small(G[2],414)}
+ const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${122+i*180}px">${STRUT}<span data-fit=335 data-grp=side style="font-size:70px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:756px;top:570px;font-size:56px',esc(g.status),'soft',468);
+ if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${tm(t)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c n '+(t.lead?'red':''))).join('')+ball(kind,'left:500px;top:262px;width:280px;height:250px')+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
+ else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:640px;top:${122+i*180}px">${STRUT}<span data-fit=${(DES.numSize=='large'?365:395)-(big(a,1)<1?35:0)} data-grp=lead style="font-size:104px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+T('left:56px;top:570px;font-size:56px',esc(a.status),'',640)+'<div class=vr style="left:725px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
+  if(G[2])h+='<div class=hr style="left:756px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
 
 // ---------- tall layout ----------
 const L=(size,txt,cls='',st='')=>`<div data-fit=668 class="${cls}" style="font-size:${size}px;${st}">${txt}</div>`,HR='<div class=hr></div>';
-const thead=t=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:92px;font-size:50px">${esc(t)}</div>`;
+const thead=(t,kind)=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:92px;font-size:50px">${mark(kind)}${esc(t)}</div>`;
 const tpic=(p,ht)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="width:668px;height:${ht}px;margin:26px 0">`;
 function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';const p=S.planes[0],s=S.sports[0];
  if(kind=='sports'&&p){a=`<span class=red>${sky(p)}</span>`;b=short(p)}
- else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${N(t.score)}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
+ else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
  return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
-const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${esc(t.name)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
-const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title)+(G.length<3?ball(kind,`width:668px;height:${G.length==1?300:200}px;margin:20px 0`):'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
+const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${tm(t)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
+const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title,G.length>1&&kind)+(G.length<2?ball(kind,'width:668px;height:280px;margin:20px 0'):'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,esc(p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
@@ -149,13 +155,15 @@ const TALL={
 };
 
 // ---------- a self-arranged screen: pieces on a 6 by 4 grid ----------
-const beat=(list,k)=>list.length?list[Math.floor(Date.now()/1000/DES.secs[k])%list.length]:null; // pieces take turns with what they have
+const since={}; // piece -> [how many it is on, since when]; a tap moves it on and starts its time again
+const turnOf=k=>{const [n,t]=since[k]||[0,0];return n+Math.floor((Date.now()-t)/1000/DES.secs[k])};
+const beat=(list,k)=>list.length?list[turnOf(k)%list.length]:null; // pieces take turns with what they have
 const line=(z,txt,cls='',st='')=>`<div class="${cls}" style="font-size:${z}px;${st}">${txt}</div>`;
 const PIECE={
  clock:s=>{const d=clockNow();return line(150,time(),'c n','line-height:1')+(s=='s'?'':line(38,d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c','margin-top:14px'))},
  weather:()=>{const m=/^(.*), (.*°)$/.exec(S.weather||'');return m?line(84,N(m[2])+' <span class=soft style="font-size:.5em">'+esc(m[1])+'</span>','c'):line(40,'No weather yet','c soft')},
  news:s=>{const x=beat(S.news||[],'news');return x?line(44,esc(x.title),'wrap')+line(30,esc(x.source),'soft','margin-top:8px'):line(36,'No news right now','c soft')},
- sports:s=>{const one=(g,kind,pic)=>line(26,esc(g.title),'red')+(pic?ball(kind,'height:110px;margin:10px 0 0'):'')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${esc(t.name)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
+ sports:s=>{const one=(g,kind,pic)=>line(26,esc(g.title),'red')+(pic?ball(kind,'height:110px;margin:10px 0 0'):'')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${tm(t)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
   const all=S.sports.flatMap(p=>p.games?p.games.map(g=>[g,p.kind]):[[p,p.kind]]);
   const x=beat(all,'sports');if(!x)return S.next?line(26,'Next game','red')+line(44,esc(S.next.teams),'','margin-top:8px')+line(32,esc(S.next.when),'soft','margin-top:6px'):line(36,'No big games right now','c soft');
   const [g,kind]=x;if(g.leaders)return line(26,esc(g.title),'red')+line(28,esc(g.status),'soft')+g.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="font-size:46px;margin-top:8px"><span class=nm>${esc(l.name)}</span><span class=n style="margin-left:24px">${esc(l.score)}</span></div>`).join('');
@@ -191,12 +199,18 @@ function fit(){pg.querySelectorAll('[data-box]').forEach(e=>{let s=parseFloat(e.
 // large text: the smaller lines grow, the big ones already fill their space
 function resize(root){if(DES.size=='large'&&!DES.layout)root.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'});
  const f={small:.82,normal:1,large:1.12}[DES.numSize];if(f!=1)root.querySelectorAll('.n').forEach(e=>{e.style.fontSize=e.style.fontSize?parseFloat(e.style.fontSize)*f+'px':f+'em'});
- if(DES.pics=='small')root.querySelectorAll('img').forEach(e=>{e.style.transform='scale(.75)'})}
+ if(DES.pics=='small')root.querySelectorAll('img:not(.lg):not(.hd)').forEach(e=>{e.style.transform='scale(.75)'})}
 let cur='',html='';
 function draw(p){cur=p.k;if(p.k=='mine')return mine();const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();squeeze()}}
 // short phones: shrink the whole page a little rather than lose its last lines
 function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// A tap moves on: to the next page, or on a self-arranged screen to the next thing in the piece that was tapped.
+let tapped=false,wake=()=>{};
+const nap=ms=>new Promise(r=>{const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
+function onTap(e){if(!S||S.night||S.setup||e.target.closest('#ctl'))return;
+ if(DES.layout){const t=e.target.closest('.tile'),k=t&&t.dataset.k;if(k&&DES.secs[k]&&k!='clock'){since[k]=[turnOf(k)+1,Date.now()];mine()}return}
+ tapped=true;wake()}
 async function load(){
  if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=see(RAW=d);if(d.now)demoNow=new Date(d.now);return}
  try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;RAW=await r.json();await setDesign(RAW.design);S=see(RAW);fails=0}
@@ -204,7 +218,7 @@ async function load(){
 }
 function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
-async function turn(p){if(cur==p.k){draw(p);return}pg.classList.add('off');await wait(850);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(850)}
+async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
 let wasPort=null;
 let size='';
 const scale=()=>{size=vw()+'x'+vh();const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,vh()/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
@@ -270,14 +284,16 @@ function wireWeb(){
  if(q.has('page')){pg.style.transition='none';const still=()=>{const P=pages(),want=q.get('page'),p=P.find(p=>p.k==want)||P[(+want||0)%P.length];draw(p);pg.classList.remove('off')};still();
   if(MODE==='demo')window.boardDesign=async(d,name,page)=>{if(page)q.set('page',page);if(name){q.set('demo',name);await load()}await setDesign(d);S=see(RAW);tick();still()}; // the design page's live preview
   return}
+ if(MODE!='host')addEventListener('click',onTap); // not on wallpapers, where a click belongs to the desktop
  while(true){
+  const quick=tapped;tapped=false;
   const P=pages();idx%=P.length;
   const id=S.planes[0]&&S.planes[0].id,pi=P.findIndex(p=>p.k=='plane');
-  if(id&&id!=lastPlane&&pi>=0)idx=pi; // a new plane gets the page next
+  if(id&&id!=lastPlane&&pi>=0&&!quick)idx=pi; // a new plane gets the page next
   if(id)lastPlane=id;
-  await turn(P[idx]);
+  await turn(P[idx],quick);
   const kind=P[idx].k,hold=DES.secs[kind=='plane'?'planes':kind=='clock'||kind=='news'?kind:'sports'];
-  for(let s=0;s<hold;s++){await wait(1000);if(engine)S=see(engine.snapshot());const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
+  for(let s=0;s<hold&&!tapped;s++){await nap(1000);if(tapped)break;if(engine)S=see(engine.snapshot());const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
   if(kind=='news')newsAt++;
   idx++;
   if(performance.now()>72e6&&clockNow().getHours()==4)location.reload(); // fresh start once a night

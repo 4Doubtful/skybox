@@ -55,7 +55,8 @@
         "displayName": "Washington Wizards",
         "location": "Washington",
         "shortDisplayName": "Wizards",
-        "id": "27"
+        "id": "27",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/wsh.png"
        }
       },
       {
@@ -66,7 +67,8 @@
         "displayName": "Portland Trail Blazers",
         "location": "Portland",
         "shortDisplayName": "Trail Blazers",
-        "id": "22"
+        "id": "22",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/por.png"
        }
       }
      ]
@@ -134,7 +136,8 @@
         "displayName": "Atlanta Hawks",
         "location": "Atlanta",
         "shortDisplayName": "Hawks",
-        "id": "1"
+        "id": "1",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png"
        }
       },
       {
@@ -145,7 +148,8 @@
         "displayName": "Charlotte Hornets",
         "location": "Charlotte",
         "shortDisplayName": "Hornets",
-        "id": "30"
+        "id": "30",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cha.png"
        }
       }
      ]
@@ -221,7 +225,8 @@
         "displayName": "Utah Jazz",
         "location": "Utah",
         "shortDisplayName": "Jazz",
-        "id": "26"
+        "id": "26",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/utah.png"
        }
       },
       {
@@ -232,7 +237,8 @@
         "displayName": "Indiana Pacers",
         "location": "Indiana",
         "shortDisplayName": "Pacers",
-        "id": "11"
+        "id": "11",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ind.png"
        }
       }
      ]
@@ -308,7 +314,8 @@
         "displayName": "Brooklyn Nets",
         "location": "Brooklyn",
         "shortDisplayName": "Nets",
-        "id": "17"
+        "id": "17",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/bkn.png"
        }
       },
       {
@@ -319,7 +326,8 @@
         "displayName": "New Orleans Pelicans",
         "location": "New Orleans",
         "shortDisplayName": "Pelicans",
-        "id": "3"
+        "id": "3",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/no.png"
        }
       }
      ]
@@ -387,7 +395,8 @@
         "displayName": "Orlando Magic",
         "location": "Orlando",
         "shortDisplayName": "Magic",
-        "id": "19"
+        "id": "19",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/orl.png"
        }
       },
       {
@@ -398,7 +407,8 @@
         "displayName": "Toronto Raptors",
         "location": "Toronto",
         "shortDisplayName": "Raptors",
-        "id": "28"
+        "id": "28",
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/tor.png"
        }
       }
      ]

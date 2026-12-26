@@ -280,6 +280,11 @@
     return n.indexOf('END_PERIOD') >= 0 ? 'End of ' + text : text;
   }
 
+  function teamLogo(t) {
+    var m = /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/([A-Za-z0-9\/_-]{3,60})\.png$/.exec(String(t.team.logo || ''));
+    return m ? m[1] : '';
+  }
+
   function teamName(sport, t) {
     return sport === 'cfb' || sport === 'cbb' ? t.team.location : (t.team.shortDisplayName || t.team.displayName);
   }
@@ -567,7 +572,7 @@
               title: titleFor(notes, sport, !!(e.season && e.season.type === 3)),
               status: statusText(sport, e.status),
               teams: ts.map(function (t, idx) {
-                return {name: teamName(sport, t), score: s[idx], lead: s[idx] > s[1 - idx]};
+                return {name: teamName(sport, t), logo: teamLogo(t), score: s[idx], lead: s[idx] > s[1 - idx]};
               })
             });
           });

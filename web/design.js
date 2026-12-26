@@ -22,7 +22,7 @@
   };
   var BASE = {
     name: '', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
-    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10 }, weather: true, corner: true, strip: true,
+    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10 }, weather: true, corner: true, strip: true, logos: true,
     numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null
   };
   var TEMPLATES = {
@@ -53,7 +53,7 @@
     [['numSize', ['small', 'normal', 'large']], ['pics', ['off', 'small', 'normal']], ['gap', ['compact', 'normal', 'roomy']]].forEach(function (p) { out[p[0]] = p[1].indexOf(d[p[0]]) >= 0 ? d[p[0]] : 'normal'; });
     out.layout = cleanLayout(d.layout);
     out.v = 2;
-    ['weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines'].forEach(function (k) { out[k] = typeof d[k] === 'boolean' ? d[k] : BASE[k]; });
+    ['weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines', 'logos'].forEach(function (k) { out[k] = typeof d[k] === 'boolean' ? d[k] : BASE[k]; });
     return out;
   }
   /** Pieces that are known, on the grid, used once and not on top of each other. */

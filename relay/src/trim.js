@@ -54,7 +54,7 @@ function trimCompetitionStatus(status) {
 
 function trimTeam(team) {
   if (!team || typeof team !== 'object') return undefined;
-  return pick(team, ['displayName', 'location', 'shortDisplayName']);
+  return pick(team, ['displayName', 'location', 'shortDisplayName', 'logo']);
 }
 
 function trimAthlete(athlete) {

@@ -9,7 +9,7 @@ const allowedStatus = new Set(['period', 'type']);
 const allowedStatusType = new Set(['state', 'name', 'shortDetail']);
 const allowedComp = new Set(['status', 'notes', 'broadcasts', 'competitors']);
 const allowedCompetitor = new Set(['homeAway', 'score', 'order', 'curatedRank', 'team', 'athlete']);
-const allowedTeam = new Set(['displayName', 'location', 'shortDisplayName']);
+const allowedTeam = new Set(['displayName', 'location', 'shortDisplayName', 'logo']);
 const allowedAthlete = new Set(['displayName']);
 
 test('planes keep only the agreed fields, with four-decimal positions', () => {

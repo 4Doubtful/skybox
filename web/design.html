@@ -44,6 +44,7 @@ background-image:linear-gradient(to right,#e6dcc7 1px,transparent 1px),linear-gr
 <h2>Units</h2><div id=units></div>
 <h2>Pictures</h2><div class=row id=pics></div>
 <div class=line style="margin-top:14px"><input type=checkbox id=x-lines><label for=x-lines>Dividing lines</label></div>
+<div class=line><input type=checkbox id=x-logos><label for=x-logos>Team logos</label></div>
 <h2>Layout</h2><div class=row id=modes></div>
 <div id=turning><p style="margin-top:14px">The board turns through these in order. News shows once you choose a source in Settings. When there’s nothing to show, you’ll see the clock.</p><div id=pages></div><div id=extras style="margin-top:14px"></div></div>
 <div id=arranging hidden><p style="margin-top:14px">Drag the pieces where you want them. They snap into place. On a phone held upright, they stack in the same order.</p>
@@ -85,7 +86,7 @@ function draw(){
  $('warn').hidden=!bad.length;$('warntext').textContent=`The ${bad.join(' and ')} color${bad.length>1?'s are':' is'} hard to read on this background.`;
  $('fonts').replaceChildren(...Object.entries(SD.FONTS).map(([k,f])=>{const b=make('button',{type:'button',className:'fnt',textContent:f.name,onclick(){d.font=k;change()}});b.style.fontFamily='F-'+k;b.setAttribute('aria-pressed',d.font==k);return b}));
  pick('sizes','size',[['normal','Normal'],['large','Large']]);pick('pics','pics',[['off','Off'],['small','Small'],['normal','Normal']]);pick('gaps','gap',[['compact','Compact'],['normal','Normal'],['roomy','Roomy']]);
- $('x-lines').checked=d.lines;
+ $('x-lines').checked=d.lines;$('x-logos').checked=d.logos;
  {const f=make('select',{id:'nf',onchange(){d.numFont=f.value;change()}});f.add(new Option('Same as the words',''));for(const k in SD.FONTS)f.add(new Option(SD.FONTS[k].name,k));f.value=d.numFont;
   const z=make('select',{id:'nz',onchange(){d.numSize=z.value;change()}});for(const [k,n] of[['small','Small'],['normal','Normal'],['large','Large']])z.add(new Option(n,k));z.value=d.numSize;
   const own=make('input',{type:'checkbox',checked:!!d.num,id:'nown',onchange(){d.num=own.checked?d.ink:'';change()}});
@@ -125,6 +126,7 @@ function drawGrid(){
 function save(){try{sessionStorage.setItem(DRAFT,JSON.stringify(d))}catch(e){}}
 function change(){draw();show();save()}
 for(const [k,n] of[['bg','Background'],['ink','Text'],['accent','Highlight']])$('colors').append(make('div',{className:'line'},make('label',{htmlFor:'c-'+k,textContent:n}),make('input',{type:'color',id:'c-'+k,oninput(e){d[k]=e.target.value;change()}})));
+$('x-logos').onchange=()=>{d.logos=$('x-logos').checked;change()};
 $('x-lines').onchange=()=>{d.lines=$('x-lines').checked;change()};
 $('fix').onclick=()=>{d=SD.fix(d);change()};
 $('name').oninput=()=>{d.name=$('name').value;change()};

@@ -44,7 +44,8 @@
         "displayName": "Aston Villa",
         "location": "Aston Villa",
         "shortDisplayName": "Aston Villa",
-        "id": "362"
+        "id": "362",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"
        }
       },
       {
@@ -55,7 +56,8 @@
         "displayName": "Leeds United",
         "location": "Leeds United",
         "shortDisplayName": "Leeds",
-        "id": "357"
+        "id": "357",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
        }
       }
      ]
@@ -120,7 +122,8 @@
         "displayName": "Everton",
         "location": "Everton",
         "shortDisplayName": "Everton",
-        "id": "368"
+        "id": "368",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png"
        }
       },
       {
@@ -131,7 +134,8 @@
         "displayName": "Sunderland",
         "location": "Sunderland",
         "shortDisplayName": "Sunderland",
-        "id": "366"
+        "id": "366",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png"
        }
       }
      ]
@@ -195,7 +199,8 @@
         "displayName": "Fulham",
         "location": "Fulham",
         "shortDisplayName": "Fulham",
-        "id": "370"
+        "id": "370",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png"
        }
       },
       {
@@ -206,7 +211,8 @@
         "displayName": "Brighton & Hove Albion",
         "location": "Brighton & Hove Albion",
         "shortDisplayName": "Brighton",
-        "id": "331"
+        "id": "331",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
        }
       }
      ]
@@ -270,7 +276,8 @@
         "displayName": "Ipswich Town",
         "location": "Ipswich Town",
         "shortDisplayName": "Ipswich",
-        "id": "373"
+        "id": "373",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
        }
       },
       {
@@ -281,7 +288,8 @@
         "displayName": "Brentford",
         "location": "Brentford",
         "shortDisplayName": "Brentford",
-        "id": "337"
+        "id": "337",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png"
        }
       }
      ]
@@ -345,7 +353,8 @@
         "displayName": "Tottenham Hotspur",
         "location": "Tottenham Hotspur",
         "shortDisplayName": "Spurs",
-        "id": "367"
+        "id": "367",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
        }
       },
       {
@@ -356,7 +365,8 @@
         "displayName": "AFC Bournemouth",
         "location": "AFC Bournemouth",
         "shortDisplayName": "Bournemouth",
-        "id": "349"
+        "id": "349",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png"
        }
       }
      ]

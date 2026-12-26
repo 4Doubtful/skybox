@@ -29,12 +29,14 @@
        {
         "name": "Georgia",
         "score": 24,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/61"
        },
        {
         "name": "Alabama",
         "score": 21,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/333"
        }
       ]
      },
@@ -45,12 +47,14 @@
        {
         "name": "Texas",
         "score": 14,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/251"
        },
        {
         "name": "Oklahoma",
         "score": 17,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/201"
        }
       ]
      },
@@ -61,12 +65,14 @@
        {
         "name": "South Carolina",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/2579"
        },
        {
         "name": "Mississippi State",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/344"
        }
       ]
      }
@@ -411,12 +417,14 @@
        {
         "name": "Braves",
         "score": 4,
-        "lead": true
+        "lead": true,
+        "logo": "mlb/500/scoreboard/atl"
        },
        {
         "name": "Yankees",
         "score": 3,
-        "lead": false
+        "lead": false,
+        "logo": "mlb/500/scoreboard/nyy"
        }
       ]
      }
@@ -492,12 +500,14 @@
        {
         "name": "Georgia",
         "score": 24,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/61"
        },
        {
         "name": "Alabama",
         "score": 21,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/333"
        }
       ]
      },
@@ -508,12 +518,14 @@
        {
         "name": "Texas",
         "score": 14,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/251"
        },
        {
         "name": "Oklahoma",
         "score": 17,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/201"
        }
       ]
      },
@@ -524,12 +536,14 @@
        {
         "name": "South Carolina",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/2579"
        },
        {
         "name": "Mississippi State",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/344"
        }
       ]
      }
@@ -605,12 +619,14 @@
        {
         "name": "Texas",
         "score": 14,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/251"
        },
        {
         "name": "Oklahoma",
         "score": 17,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/201"
        }
       ]
      },
@@ -621,12 +637,14 @@
        {
         "name": "South Carolina",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/2579"
        },
        {
         "name": "Mississippi State",
         "score": 10,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/344"
        }
       ]
      }
@@ -699,12 +717,14 @@
        {
         "name": "Braves",
         "score": 4,
-        "lead": true
+        "lead": true,
+        "logo": "mlb/500/scoreboard/atl"
        },
        {
         "name": "Yankees",
         "score": 3,
-        "lead": false
+        "lead": false,
+        "logo": "mlb/500/scoreboard/nyy"
        }
       ]
      }
@@ -970,12 +990,14 @@
        {
         "name": "Hawks",
         "score": 112,
-        "lead": true
+        "lead": true,
+        "logo": "nba/500/scoreboard/atl"
        },
        {
         "name": "Celtics",
         "score": 108,
-        "lead": false
+        "lead": false,
+        "logo": "nba/500/scoreboard/bos"
        }
       ]
      },
@@ -987,12 +1009,14 @@
        {
         "name": "Duke",
         "score": 61,
-        "lead": false
+        "lead": false,
+        "logo": "ncaa/500/150"
        },
        {
         "name": "North Carolina",
         "score": 64,
-        "lead": true
+        "lead": true,
+        "logo": "ncaa/500/153"
        }
       ]
      }
@@ -1067,12 +1091,14 @@
        {
         "name": "Bruins",
         "score": 3,
-        "lead": true
+        "lead": true,
+        "logo": "nhl/500/scoreboard/bos"
        },
        {
         "name": "Rangers",
         "score": 2,
-        "lead": false
+        "lead": false,
+        "logo": "nhl/500/scoreboard/nyr"
        }
       ]
      }
@@ -1163,12 +1189,14 @@
        {
         "name": "Arsenal",
         "score": 2,
-        "lead": true
+        "lead": true,
+        "logo": "soccer/500/359"
        },
        {
         "name": "Liverpool",
         "score": 1,
-        "lead": false
+        "lead": false,
+        "logo": "soccer/500/364"
        }
       ]
      },
@@ -1180,12 +1208,14 @@
        {
         "name": "Atlanta United",
         "score": 0,
-        "lead": false
+        "lead": false,
+        "logo": "soccer/500/18418"
        },
        {
         "name": "Inter Miami",
         "score": 0,
-        "lead": false
+        "lead": false,
+        "logo": "soccer/500/20232"
        }
       ]
      },
@@ -1197,12 +1227,14 @@
        {
         "name": "Real Madrid",
         "score": 1,
-        "lead": false
+        "lead": false,
+        "logo": "soccer/500/86"
        },
        {
         "name": "Bayern Munich",
         "score": 1,
-        "lead": false
+        "lead": false,
+        "logo": "soccer/500/132"
        }
       ]
      }

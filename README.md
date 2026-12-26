@@ -27,6 +27,10 @@ The design page has six looks to start from, and lets you change the colors, fon
 
 Numbers can have their own font, size and color, and units can be feet and miles or meters and kilometers, °F or °C, 12- or 24-hour. Choose **Arrange my own** to put scores, planes, the clock, weather and news on one screen and drag them where you want.
 
+Tap or click the board to move to the next page. On a screen you arranged yourself, tap a piece to see the next thing in it. This does not work in the wallpaper and Android versions.
+
+Team logos are loaded from ESPN while the board runs and are not part of this project. They belong to their teams. You can turn them off on the design page.
+
 News is off until you choose a source in Settings: NPR, BBC, ESPN, AVweb or local headlines from Google News.
 
 On a Raspberry Pi, open the setup page and choose **Change the colors, font and pages**. To share a design, copy its code and send it. Anyone can paste it into their own design page. A design only holds choices about the look, so it can't run code and never contains your address or teams.

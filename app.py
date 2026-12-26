@@ -39,7 +39,7 @@ def clean_design(d):
         out['pages'].sort(key=d['pages'].index)
     if isinstance(d.get('secs'), dict):
         out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 120}
-    out.update({k: d[k] for k in ('weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines') if isinstance(d.get(k), bool)})
+    out.update({k: d[k] for k in ('weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines', 'logos') if isinstance(d.get(k), bool)})
     if d.get('v') == 2:
         out['v'] = 2
     if isinstance(d.get('layout'), list):  # web/design.js checks that the pieces fit together
@@ -371,6 +371,12 @@ def status_text(sport, st):
     return f'End of {t}' if 'END_PERIOD' in n else t
 
 
+def team_logo(t):
+    """'ncaa/500/61' from ESPN's picture address, or '' for anything unexpected. The page builds the address again."""
+    m = re.fullmatch(r'https://a\.espncdn\.com/i/teamlogos/([A-Za-z0-9/_-]{3,60})\.png', str(t['team'].get('logo') or ''))
+    return m.group(1) if m else ''
+
+
 def team_name(sport, t):
     return t['team'].get('location') if sport in ('cfb', 'cbb') else t['team'].get('shortDisplayName') or t['team'].get('displayName')
 
@@ -496,7 +502,7 @@ def poll_sports():
                     s = [int(t.get('score') or 0) for t in ts]
                     pages[KINDS[sport]].append({
                         'rank': v - (150 if state == 'post' else 0), 'title': title_for(notes, sport, (e.get('season') or {}).get('type') == 3), 'status': status_text(sport, e['status']),
-                        'teams': [{'name': team_name(sport, t), 'score': s[i], 'lead': s[i] > s[1 - i]} for i, t in enumerate(ts)]})
+                        'teams': [{'name': team_name(sport, t), 'logo': team_logo(t), 'score': s[i], 'lead': s[i] > s[1 - i]} for i, t in enumerate(ts)]})
             out = []
             for kind, games in pages.items():
                 games.sort(key=lambda x: -x['rank'])

@@ -39,7 +39,7 @@ object RelayRules {
     )
 
     /** Hosts the board page itself may call directly, as the shared contract allows. */
-    val ALLOWED_PAGE_HOSTS = setOf("api.adsbdb.com", "api.open-meteo.com")
+    val ALLOWED_PAGE_HOSTS = setOf("api.adsbdb.com", "api.open-meteo.com", "a.espncdn.com") // the last one is team logos
 
     const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/"
     const val MAX_QUERY = 200
@@ -351,6 +351,7 @@ object RelayRules {
             copy(team, to, "displayName")
             copy(team, to, "location")
             copy(team, to, "shortDisplayName")
+            copy(team, to, "logo")
             if (to.length() > 0) o.put("team", to)
         }
         return o

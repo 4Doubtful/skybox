@@ -43,7 +43,8 @@
         "displayName": "Real Betis",
         "location": "Real Betis",
         "shortDisplayName": "Betis",
-        "id": "244"
+        "id": "244",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png"
        }
       },
       {
@@ -54,7 +55,8 @@
         "displayName": "Como",
         "location": "Como",
         "shortDisplayName": "Como",
-        "id": "2572"
+        "id": "2572",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png"
        }
       }
      ]
@@ -118,7 +120,8 @@
         "displayName": "Slovan Bratislava",
         "location": "Slovan Bratislava",
         "shortDisplayName": "S Bratislava",
-        "id": "521"
+        "id": "521",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/521.png"
        }
       },
       {
@@ -129,7 +132,8 @@
         "displayName": "Shakhtar Donetsk",
         "location": "Shakhtar Donetsk",
         "shortDisplayName": "Shakhtar",
-        "id": "493"
+        "id": "493",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/493.png"
        }
       }
      ]
@@ -193,7 +197,8 @@
         "displayName": "Arsenal",
         "location": "Arsenal",
         "shortDisplayName": "Arsenal",
-        "id": "359"
+        "id": "359",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
        }
       },
       {
@@ -204,7 +209,8 @@
         "displayName": "Real Madrid",
         "location": "Real Madrid",
         "shortDisplayName": "Real Madrid",
-        "id": "86"
+        "id": "86",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"
        }
       }
      ]
@@ -268,7 +274,8 @@
         "displayName": "Borussia Dortmund",
         "location": "Borussia Dortmund",
         "shortDisplayName": "Dortmund",
-        "id": "124"
+        "id": "124",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
        }
       },
       {
@@ -279,7 +286,8 @@
         "displayName": "Internazionale",
         "location": "Internazionale",
         "shortDisplayName": "Inter Milan",
-        "id": "110"
+        "id": "110",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png"
        }
       }
      ]
@@ -343,7 +351,8 @@
         "displayName": "LASK Linz",
         "location": "LASK Linz",
         "shortDisplayName": "LASK Linz",
-        "id": "4411"
+        "id": "4411",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4411.png"
        }
       },
       {
@@ -354,7 +363,8 @@
         "displayName": "Fenerbahce",
         "location": "Fenerbahce",
         "shortDisplayName": "Fenerbahce",
-        "id": "436"
+        "id": "436",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png"
        }
       }
      ]

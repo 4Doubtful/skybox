@@ -43,7 +43,8 @@
         "displayName": "CF Montr\u00e9al",
         "location": "CF Montr\u00e9al",
         "shortDisplayName": "CF Montr\u00e9al",
-        "id": "9720"
+        "id": "9720",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9720.png"
        }
       },
       {
@@ -54,7 +55,8 @@
         "displayName": "Nashville SC",
         "location": "Nashville SC",
         "shortDisplayName": "Nashville",
-        "id": "18986"
+        "id": "18986",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18986.png"
        }
       }
      ]
@@ -118,7 +120,8 @@
         "displayName": "Columbus Crew",
         "location": "Columbus Crew",
         "shortDisplayName": "Columbus",
-        "id": "183"
+        "id": "183",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/183.png"
        }
       },
       {
@@ -129,7 +132,8 @@
         "displayName": "Toronto FC",
         "location": "Toronto FC",
         "shortDisplayName": "Toronto",
-        "id": "7318"
+        "id": "7318",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7318.png"
        }
       }
      ]
@@ -193,7 +197,8 @@
         "displayName": "Red Bull New York",
         "location": "Red Bull New York",
         "shortDisplayName": "Red Bull NY",
-        "id": "190"
+        "id": "190",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/190.png"
        }
       },
       {
@@ -204,7 +209,8 @@
         "displayName": "Inter Miami CF",
         "location": "Inter Miami CF",
         "shortDisplayName": "Miami",
-        "id": "20232"
+        "id": "20232",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20232.png"
        }
       }
      ]
@@ -268,7 +274,8 @@
         "displayName": "Atlanta United FC",
         "location": "Atlanta United FC",
         "shortDisplayName": "Atlanta",
-        "id": "18418"
+        "id": "18418",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18418.png"
        }
       },
       {
@@ -279,7 +286,8 @@
         "displayName": "Chicago Fire FC",
         "location": "Chicago Fire FC",
         "shortDisplayName": "Chicago",
-        "id": "182"
+        "id": "182",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/182.png"
        }
       }
      ]
@@ -343,7 +351,8 @@
         "displayName": "D.C. United",
         "location": "D.C. United",
         "shortDisplayName": "D.C. United",
-        "id": "193"
+        "id": "193",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/193.png"
        }
       },
       {
@@ -354,7 +363,8 @@
         "displayName": "FC Cincinnati",
         "location": "FC Cincinnati",
         "shortDisplayName": "Cincinnati",
-        "id": "18267"
+        "id": "18267",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18267.png"
        }
       }
      ]

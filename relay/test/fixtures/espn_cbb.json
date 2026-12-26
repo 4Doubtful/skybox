@@ -55,7 +55,8 @@
         "displayName": "Michigan State Spartans",
         "location": "Michigan State",
         "shortDisplayName": "Michigan St",
-        "id": "127"
+        "id": "127",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/127.png"
        }
       },
       {
@@ -69,7 +70,8 @@
         "displayName": "Gonzaga Bulldogs",
         "location": "Gonzaga",
         "shortDisplayName": "Gonzaga",
-        "id": "2250"
+        "id": "2250",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2250.png"
        }
       }
      ]
@@ -140,7 +142,8 @@
         "displayName": "UCLA Bruins",
         "location": "UCLA",
         "shortDisplayName": "UCLA",
-        "id": "26"
+        "id": "26",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png"
        }
       },
       {
@@ -154,7 +157,8 @@
         "displayName": "Quinnipiac Bobcats",
         "location": "Quinnipiac",
         "shortDisplayName": "Quinnipiac",
-        "id": "2514"
+        "id": "2514",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2514.png"
        }
       }
      ]
@@ -230,7 +234,8 @@
         "displayName": "Arizona Wildcats",
         "location": "Arizona",
         "shortDisplayName": "Arizona",
-        "id": "12"
+        "id": "12",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/12.png"
        }
       },
       {
@@ -244,7 +249,8 @@
         "displayName": "Arkansas Razorbacks",
         "location": "Arkansas",
         "shortDisplayName": "Arkansas",
-        "id": "8"
+        "id": "8",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/8.png"
        }
       }
      ]
@@ -320,7 +326,8 @@
         "displayName": "Ohio State Buckeyes",
         "location": "Ohio State",
         "shortDisplayName": "Ohio State",
-        "id": "194"
+        "id": "194",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
        }
       },
       {
@@ -334,7 +341,8 @@
         "displayName": "Kansas Jayhawks",
         "location": "Kansas",
         "shortDisplayName": "Kansas",
-        "id": "2305"
+        "id": "2305",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2305.png"
        }
       }
      ]
@@ -405,7 +413,8 @@
         "displayName": "St. John's Red Storm",
         "location": "St. John's",
         "shortDisplayName": "St John's",
-        "id": "2599"
+        "id": "2599",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2599.png"
        }
       },
       {
@@ -419,7 +428,8 @@
         "displayName": "DePaul Blue Demons",
         "location": "DePaul",
         "shortDisplayName": "DePaul",
-        "id": "305"
+        "id": "305",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/305.png"
        }
       }
      ]
