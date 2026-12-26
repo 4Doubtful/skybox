@@ -23,7 +23,7 @@ It fades between pages by itself. There is nothing to press, no account and no A
 |---|---|
 | ![Dark](docs/dark.png) | ![Ballpark](docs/ballpark.png) |
 
-The design page has six looks to start from, and lets you change the colors, font, text size, which pages show, their order and how long each stays up. It previews as you go and warns you when colors are hard to read.
+The design page has seven looks to start from, including a heads-up display with one big dial, and lets you change the colors, font, text size, which pages show, their order and how long each stays up. It previews as you go and warns you when colors are hard to read.
 
 Numbers can have their own font, size and color, and units can be feet and miles or meters and kilometers, °F or °C, 12- or 24-hour. Choose **Arrange my own** to put scores, planes, the clock, weather and news on one screen and drag them where you want.
 
@@ -94,4 +94,4 @@ These are free services, so please keep the polling polite.
 
 ## License
 
-Code is [MIT](LICENSE). The fonts are DM Serif Display, Zilla Slab, Jost, Inter, Atkinson Hyperlegible and a trimmed, renamed copy of Playfair Display, all under the SIL Open Font License (see [web/fonts](web/fonts)). This is a hobby project, not affiliated with or endorsed by any airline, aircraft maker, team, league or ESPN. Their names and liveries belong to them.
+Code is [MIT](LICENSE). The fonts are DM Serif Display, Zilla Slab, Jost, Inter, Atkinson Hyperlegible, Saira Semi Condensed and a trimmed, renamed copy of Playfair Display, all under the SIL Open Font License (see [web/fonts](web/fonts)). This is a hobby project, not affiliated with or endorsed by any airline, aircraft maker, team, league or ESPN. Their names and liveries belong to them.

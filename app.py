@@ -19,7 +19,7 @@ DEFAULT_SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl']
 NEWS = {'top': 'Top stories (NPR)', 'world': 'World (BBC)', 'sports': 'Sports (ESPN)', 'aviation': 'Aviation (AVweb)', 'local': 'Local (Google News)'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
        'sports': list(DEFAULT_SPORTS), 'teams': [], 'news': [], 'news_place': '', 'port': 8090, 'code': None, 'design': None}
-FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible'), ('sports', 'planes', 'news', 'clock')
+FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible', 'tech'), ('sports', 'planes', 'news', 'clock')
 PIECES = ('sports', 'planes', 'clock', 'weather', 'news')
 
 
@@ -28,7 +28,7 @@ def clean_design(d):
     if not isinstance(d, dict):
         return None
     out = {k: d[k].lower() for k in ('bg', 'ink', 'accent', 'num') if isinstance(d.get(k), str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d[k])}
-    for k, ok in (('font', FONTS), ('numFont', FONTS), ('size', ('normal', 'large')), ('numSize', ('small', 'normal', 'large')),
+    for k, ok in (('style', ('paper', 'hud')), ('font', FONTS), ('numFont', FONTS), ('size', ('normal', 'large')), ('numSize', ('small', 'normal', 'large')),
                   ('pics', ('off', 'small', 'normal')), ('gap', ('compact', 'normal', 'roomy'))):
         if isinstance(d.get(k), str) and d[k] in ok:
             out[k] = d[k]

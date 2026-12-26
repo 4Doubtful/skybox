@@ -29,6 +29,19 @@ body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe
 /* a self-arranged screen */
 .tile{overflow:hidden;background:var(--bg)}.tile .in{position:absolute;transform-origin:0 0;transition:opacity .5s;background:var(--bg);line-height:1.12}.tile .in.off{opacity:0}
 .tile .in>div{white-space:nowrap}.tile .in>div.wrap{white-space:normal}.tile .in img{display:block;width:100%}
+/* heads-up display: a dial on the left, details on the right, one status line along the bottom */
+body.hud:not(.port) #pg{background:linear-gradient(var(--bg) 664px,transparent 664px)}
+body.hud:not(.port) #clk{top:702px!important}body.hud:not(.port) #fix .hr{top:668px!important}
+.dial{position:relative;flex:none}.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .ring{fill:none;stroke:var(--ring);stroke-width:2}.dial .on{fill:none;stroke:var(--red);stroke-width:12}.dial .rest{fill:none;stroke:var(--soft);stroke-width:12}
+.dial text{fill:var(--soft);font-size:26px;text-anchor:middle;dominant-baseline:central}.dial .tag{paint-order:stroke;stroke:var(--bg);stroke-width:10px}
+.dial .blip{fill:var(--red)}.dial .halo{fill:none;stroke:var(--red);stroke-width:2;opacity:.6}.dial .num{fill:var(--bg);font-size:28px}
+.mid{position:absolute;inset:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;white-space:nowrap}
+.sweep{position:absolute;inset:12.5%;border-radius:50%;opacity:.22;background:conic-gradient(transparent 285deg,var(--red));animation:sweep 12s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.sweep{animation:none;display:none}}
+.side{left:664px;width:560px;top:56px;height:584px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}.side>*{flex:none}
+.side .hr,.hudt .hr{margin:22px 0}.holo{filter:url(#holo);mix-blend-mode:normal;display:block}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.trio b{display:block;font-weight:400;font-size:48px;width:max-content}.trio span.k{font-size:30px;color:var(--soft)}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -36,7 +49,7 @@ html.night{background:#000}body.night #night{display:block}
 #ctl [hidden]{display:none}
 #ctl a,#ctl button{font:600 16px/1 system-ui,sans-serif;padding:12px 16px;border-radius:10px;border:1.5px solid #b9ad97;background:#fcf7ec;color:#1b1814;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
-<body><div id=fix><div id=clk class=n style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
+<body><svg width=0 height=0 style="position:absolute" aria-hidden=true><filter id=holo color-interpolation-filters=sRGB><feColorMatrix type=matrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR id=hR type=table /><feFuncG id=hG type=table /><feFuncB id=hB type=table /></feComponentTransfer></filter></svg><div id=fix><div id=clk class=n style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
 <div id=pg class=off></div>
 <div id=night><div id=nclk class=n style="font-size:380px;margin-top:180px"></div><div id=nday style="font-size:64px;margin-top:36px"></div></div>
 <script>
@@ -50,7 +63,7 @@ const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',
 const hm=d=>(DES.clock24?d.getHours():d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
 const time=()=>S&&S.clock===false?'':hm(clockNow());
 // ---------- design ----------
-const SD=window.SkyboxDesign;let DES=SD.clean(null);
+const SD=window.SkyboxDesign;let DES=SD.clean(null);const HUD=()=>DES.style=='hud'&&!DES.layout;
 {const st=document.createElement('style');st.textContent=Object.entries(SD.FONTS).map(([k,f])=>`@font-face{font-family:F-${k};src:url(fonts/${f.file})}`).join('');document.head.append(st)}
 const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather&&!DES.layout)o.weather=null;if(!on('news')||!o.news)o.news=o.news&&DES.layout?o.news:[];
  if(DES.layout){o.planes=s.planes;o.last_plane=s.last_plane;o.sports=s.sports;o.next=s.next;o.weather=s.weather}
@@ -61,7 +74,9 @@ const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s}
 async function setDesign(d){d=SD.clean(d);if(JSON.stringify(d)===JSON.stringify(DES)&&setDesign.done)return;
  try{await Promise.all([d.font,d.numFont||d.font].map(f=>document.fonts.load(`50px F-${f}`)))}catch(e){}
  DES=d;setDesign.done=true;const v=SD.vars(d);for(const k in v)document.documentElement.style.setProperty(k,v[k]);
- document.body.style.fontFamily=`F-${d.font},F-bold`;document.documentElement.style.setProperty('--nf',d.numFont?`F-${d.numFont},F-bold`:'inherit');$('fix').style.display=d.layout?'none':'';document.querySelector('meta[name=theme-color]').content=d.bg;html=''}
+ document.body.style.fontFamily=`F-${d.font},F-bold`;document.documentElement.style.setProperty('--nf',d.numFont?`F-${d.numFont},F-bold`:'inherit');$('fix').style.display=d.layout?'none':'';document.body.classList.toggle('hud',HUD());
+ [1,3,5].forEach((i,n)=>{const at=c=>(parseInt(c.slice(i,i+2),16)/255).toFixed(3);$('h'+'RGB'[n]).setAttribute('tableValues',[SD.mix(d.bg,d.accent,.3),d.accent,d.ink].map(at).join(' '))}); // drawings in the page's own colours
+ document.querySelector('meta[name=theme-color]').content=d.bg;html=''}
 let demoNow=null,S=null,RAW=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
@@ -159,6 +174,51 @@ const TALL={
   return thead('Setup')+'<div class=sp></div>'+L(76,'Let’s get set up','c')+L(46,'On the same Wi-Fi, open','c soft','margin-top:60px')+L(60,esc(S.setup.url),'c red','margin-top:20px')+L(46,'and enter this code','c soft','margin-top:60px')+L(120,S.setup.code==null?'':esc(S.setup.code),'c','margin-top:20px')+'<div class=sp></div>'}
 };
 
+// ---------- heads-up display ----------
+// The dial always means something: where the planes are, how the points are shared, or how far into the hour it is.
+const TICKS=Array.from({length:60},(_,i)=>`<line x1=0 x2=0 y1=-286 y2=${i%5?-276:-268} transform="rotate(${i*6})" />`).join('');
+const dial=(z,inner,mid='',sweep='')=>`<div class=dial style="width:${z}px;height:${z}px">${sweep}<svg viewBox="-300 -300 600 600"><g class=ring>${TICKS}</g>${inner}</svg><div class=mid>${mid}</div></div>`;
+const arc=(cls,from,len)=>`<circle class=${cls} r=250 pathLength=100 stroke-dasharray="${len} 100" transform="rotate(${from*3.6-90})" />`;
+const ROSE=['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
+function radar(z){const far=Math.max(...S.planes.map(p=>p.mi)),top=[5,10,20,40].find(m=>far<=m*.9)||Math.ceil(far*1.1),put=[];
+ S.planes.forEach(p=>{const r=Math.max(26,p.mi/top*225);let a=Math.max(0,ROSE.indexOf(p.look))*45,x,y,n=0;
+  do{const b=(a+[0,18,-18][n%3])*Math.PI/180,R=r+48*Math.floor(n/3);x=R*Math.sin(b);y=-R*Math.cos(b)}while(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<46)&&++n<9); // we only know the direction to the nearest eighth, so close ones can move over a little
+  put.push([x,y])});
+ const many=put.length>1,label=DES.metric?Math.round(top*1.609)+' km':top+' miles';
+ return dial(z,[75,150,225].map(r=>`<circle class=ring r=${r} />`).join('')+'<path class=ring d="M-225 0H225M0-225V225" />'+
+  ['N','E','S','W'].map((c,i)=>`<text x=${[0,247,0,-247][i]} y=${[-247,0,247,0][i]}>${c}</text>`).join('')+`<text class=tag x=86 y=208>${label}</text><circle r=5 fill="var(--soft)" />`+
+  put.map(([x,y],i)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${many?`<circle class=blip r=20 /><text class=num y=1>${i+1}</text>`:'<circle class=halo r=24 /><circle class=blip r=11 />'}</g>`).join(''),'','<div class=sweep></div>')}
+function points(z,g){const [a,b]=g.teams.map(t=>+t.score||0),s=a+b?a/(a+b)*100:50,len=x=>Math.max(0,x-1.6),win=g.teams.find(t=>t.lead)||(a!=b&&g.teams[a>b?0:1]);
+ const share=(t,from,x)=>x>1.6?arc(win?t===win?'on':'rest':'on',from+.8,len(x)):'';
+ return dial(z,share(g.teams[1],0,100-s)+share(g.teams[0],100-s,s),
+  (win?(DES.logos&&win.logo?logo(win,'width:190px;height:190px;margin:0 0 10px'):`<div data-fit=340 style="font-size:64px">${esc(win.name)}</div>`)+`<div style="font-size:60px" class=red>by ${N(Math.abs(a-b))}</div>`:'<div style="font-size:90px">Tied</div>')+`<div data-fit=340 class=soft style="font-size:38px">${esc(g.status)}</div>`)}
+const hour=z=>dial(z,'<circle class=ring r=250 />'+arc('on',0,Math.max(.4,clockNow().getMinutes()/60*100)),`<div class=n data-fit=390 style="font-size:150px">${time()}</div>`);
+const plain=(z,txt)=>dial(z,'<circle class=ring r=250 />',`<div style="font-size:64px;white-space:normal">${esc(txt)}</div>`);
+const HS={ // the details beside the dial: w is how wide they can be
+ plane(s,w){const W=(z,t,c,st)=>`<div data-fit=${w} class="${c||''}" style="font-size:${z}px;width:max-content;${st||''}">${t}</div>`,p=S.planes[0];
+  if(S.planes.length==1)return W(40,`Look ${p.look.toLowerCase()}`,'red')+W(104,esc(p.name))+W(48,kindOf(p,p.flight),'','margin-top:4px')+(p.route?W(44,esc(p.route.join(' to ')),'soft','margin-top:4px'):'')+
+   pic(p,`width:${w}px;height:170px;margin:24px 0`).replace('<img','<img class=holo')+(p.art=='none'?'<div class=hr></div>':'')+
+   `<div class=trio>${stats(p).slice(0,3).map(([a,b])=>`<div><b data-fit=${Math.floor((w-32)/3)}>${a}</b><span class=k>${b}</span></div>`).join('')}</div>`;
+  return S.planes.map((p,i)=>(i?'<div class=hr></div>':'')+W(62,`<span class=red>${i+1}</span>&ensp;${esc(p.name)}`)+W(38,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:4px')+W(38,`${ft(p)}, look ${p.look.toLowerCase()}`,'','margin-top:4px')).join('')},
+ score(s,w){const row=(g,z,n,grp)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="align-items:center;height:${n*1.12}px"><span data-fit=${w-Math.round(n*(g.teams.some(t=>t.score>99)?1.75:1.35))} data-grp=${grp} style="font-size:${z}px">${tm(t)}</span><span class=n style="font-size:${big(g,n)}px">${t.score}</span></div>`).join('');
+  const G=s.games,L1=(z,t,c)=>`<div data-fit=${w} class="${c}" style="font-size:${z}px;width:max-content">${t}</div>`;
+  return L1(40,esc(G[0].title),'red')+row(G[0],G.length>1?66:84,G.length>1?104:170,'lead')+G.slice(1).map(g=>'<div class=hr></div>'+L1(32,esc(g.title==G[0].title?g.status:g.title+', '+g.status),'soft')+row(g,48,56,'side')).join('')},
+ list(s,w){return `<div data-fit=${w} class=red style="font-size:40px;width:max-content;margin-bottom:14px">${esc(s.title)}</div>`+s.leaders.map((l,i)=>(i?'<div class=hr></div>':'')+`<div class="g ${i?'':'red'}" style="align-items:center"><span data-fit=${w-190} data-grp=lead style="font-size:76px">${esc(l.name)}</span><span class=n style="font-size:76px">${esc(l.score)}</span></div>`).join('')},
+ news(s,w){return `<div class=red style="font-size:40px;margin-bottom:18px">News</div><div data-box=400 style="white-space:normal;line-height:1.14;font-size:76px">${esc(s.title)}</div><div data-fit=${w} class=soft style="font-size:38px;margin-top:24px;width:max-content">${esc(s.source)}</div>`},
+ clock(s,w){const d=clockNow(),l=S.last_plane,W=(z,t,c,st)=>`<div data-fit=${w} class="${c||''}" style="font-size:${z}px;width:max-content;${st||''}">${t}</div>`;
+  return W(96,d.toLocaleDateString('en-US',{weekday:'long'}))+W(64,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'','margin-top:4px')+(S.weather&&!S.offline?W(48,esc(S.weather),'red','margin-top:14px'):'')+
+   (S.offline?'<div class=hr></div>'+W(40,'No internet. Planes will be back.','soft'):l?'<div class=hr></div>'+W(34,'Last seen','soft')+W(44,short(l),'','margin-top:4px'):DES.pages.includes('planes')?'<div class=hr></div>'+W(44,'Quiet skies','soft'):'')}
+};
+const hudOf=(p,z)=>{const s=p.s;return p.k=='plane'?[radar(z),'plane']:p.k=='news'?[hour(z),'news']:p.k=='clock'?[hour(z),'clock']:s.leaders?[plain(z,s.status),'list']:[points(z,s.games[0]),'score']};
+function rail(k){let t='';const p=S.planes[0],l=S.sports[0],sport=k!='plane'&&k!='clock'&&k!='news';
+ if(DES.strip&&!S.offline){if(k!='plane'&&p)t=`<span class=red>${sky(p)}</span>&ensp;${short(p)}`;
+  else if(!sport&&l)t=l.games?scoreLine(l.games[0]):`<span class=red>${esc(l.title)}</span>&ensp;${esc(l.leaders[0].name)} leads at ${esc(l.leaders[0].score)}`;
+  else if(S.next)t=`<span class=red>${esc(S.next.teams)}</span>&ensp;${esc(S.next.when)}`}
+ const own=k=='clock'||k=='news',w=S.weather&&k!='clock'&&!S.offline?esc(S.weather):'',edge=own||!DES.corner?56:264;
+ return (t?T('left:56px;top:716px;font-size:40px',t,'',w?1224-edge-300:1168-edge+56):'')+(w?T(`right:${edge}px;top:718px;font-size:36px`,w,'soft r',250):'')}
+const hud=p=>{const [d,k]=hudOf(p,540);return `<div style="left:56px;top:78px">${d}</div><div class=side>${HS[k](p.s,560)}</div>`+rail(p.k)};
+const hudTall=p=>{const [d,k]=hudOf(p,p.s&&p.s.games&&p.s.games.length>1?540:640);return thead(p.k=='plane'?(S.planes.length>1?'Planes nearby':sky(S.planes[0])):p.k=='news'?S.weather||'':'')+`<div style="align-self:center;margin-bottom:44px">${d}</div><div class=hudt>${HS[k](p.s,668)}</div>`+tbot(p.k=='plane'||p.k=='clock'?p.k:'sports').replace('<img src="art/','<img class=holo src="art/')};
+
 // ---------- a self-arranged screen: pieces on a 6 by 4 grid ----------
 const since={}; // piece -> [how many it is on, since when]; a tap moves it on and starts its time again
 const turnOf=k=>{const [n,t]=since[k]||[0,0];return n+Math.floor((Date.now()-t)/1000/DES.secs[k])};
@@ -210,9 +270,10 @@ const pen=document.createElement('canvas').getContext('2d'),offs={};
 const off=(e,ch)=>{const c=getComputedStyle(e),k=c.fontFamily+ch;if(!(k in offs)){pen.font='100px '+c.fontFamily;const m=pen.measureText(ch);offs[k]=(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent-m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/200}return offs[k]*parseFloat(c.fontSize)};
 function level(root){root.querySelectorAll('.g').forEach(r=>{const n=r.querySelector('.n'),t=r.querySelector('[data-grp],.nm');if(n&&t&&r.style.alignItems=='center')n.style.transform=`translateY(${off(t,'H')-off(n,'0')}px)`})}
 let cur='',html='';
-function draw(p){cur=p.k;if(p.k=='mine')return mine();const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();level(pg);squeeze()}}
+function draw(p){cur=p.k;if(p.k=='mine')return mine();const H=HUD()&&p.k!='setup',h=H?port()?`<div class=tall>${hudTall(p)}</div>`:hud(p):port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);document.body.classList.toggle('hud',H);cur=p.k;$('clk').style.visibility=p.k=='clock'||(H&&p.k=='news')||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();level(pg);squeeze();const w=pg.querySelector('.sweep');if(w)w.style.animationDelay=-(Date.now()%12000)+'ms'}} // the sweep carries on when a number changes
 // short phones: shrink the whole page a little rather than lose its last lines
-function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
+function squeeze(){const e=pg.querySelector('.side');if(e){const H=[...e.children].reduce((a,c)=>{const s=getComputedStyle(c);return a+c.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom)},0);if(H>584){e.style.height=H+'px';e.style.transformOrigin='0 0';e.style.transform=`scale(${584/H})`}}
+ const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // A tap moves on: to the next page, or on a self-arranged screen to the next thing in the piece that was tapped.
 let tapped=false,wake=()=>{};

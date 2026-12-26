@@ -20,6 +20,12 @@ test('a design survives sharing, including in a link', () => {
   assert.deepEqual(SD.decode('https://example.com/design.html#' + SD.encode(d)), d);
 });
 
+test('the heads-up layout survives sharing, and older codes keep the classic pages', () => {
+  assert.equal(SD.decode(SD.encode(SD.template('hud'))).style, 'hud');
+  assert.equal(SD.clean({ v: 2, bg: '#14181f' }).style, 'paper');
+  assert.equal(SD.clean({ style: 'constructor' }).style, 'paper');
+});
+
 test('hostile or broken designs become plain safe ones', () => {
   const std = SD.clean(null);
   for (const bad of [undefined, 7, [], '<script>', 'sky1.!!!', 'sky1.AAAAAAAAAAAAAAAA']) assert.deepEqual(SD.clean(bad), std);

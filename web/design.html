@@ -77,9 +77,9 @@ function drawScenes(){$('scenes').replaceChildren(...Object.entries(SCENES).map(
  (()=>{const b=make('button',{type:'button',textContent:'On a phone',onclick(){phone=!phone;$('box').classList.toggle('phone',phone);drawScenes()}});b.setAttribute('aria-pressed',phone);return b})())}
 
 // ---------- controls ----------
-const same=(a,b)=>['bg','ink','accent','font'].every(k=>a[k]==b[k]);
+const same=(a,b)=>['bg','ink','accent','font','style'].every(k=>a[k]==b[k]);
 function draw(){
- $('tpls').replaceChildren(...Object.keys(SD.TEMPLATES).map(k=>{const t=SD.template(k),b=make('button',{type:'button',className:'tpl',onclick(){d=SD.clean({...d,bg:t.bg,ink:t.ink,accent:t.accent,font:t.font});change()}},SD.TEMPLATES[k].name,make('i'));
+ $('tpls').replaceChildren(...Object.keys(SD.TEMPLATES).map(k=>{const t=SD.template(k),b=make('button',{type:'button',className:'tpl',onclick(){d=SD.clean({...d,bg:t.bg,ink:t.ink,accent:t.accent,font:t.font,style:t.style,layout:t.style=='hud'?null:d.layout});change()}},SD.TEMPLATES[k].name,make('i'));
   b.style.cssText=`background:${t.bg};color:${t.ink};font-family:F-${t.font}`;b.lastChild.style.background=t.accent;b.setAttribute('aria-pressed',same(d,t));return b}));
  for(const k of['bg','ink','accent'])$('c-'+k).value=d[k];
  const r=SD.readable(d),bad=[!r.text&&'text',!r.accent&&'highlight',!r.numbers&&'number'].filter(Boolean);
@@ -93,7 +93,7 @@ function draw(){
   const rows=[make('div',{className:'line'},make('label',{htmlFor:'nf',textContent:'Font'}),f),make('div',{className:'line'},make('label',{htmlFor:'nz',textContent:'Size'}),z),make('div',{className:'line'},own,make('label',{htmlFor:'nown',textContent:'Their own color'}))];
   if(d.num)rows[2].append(make('input',{type:'color',id:'c-num',value:d.num,oninput(e){d.num=e.target.value;show();save()},onchange(){change()}}));$('nums').replaceChildren(...rows)}
  $('units').replaceChildren(...[['clock24','Time',['12-hour','24-hour']],['metric','Height, speed and distance',['Feet and miles','Meters and km']],['celsius','Temperature',['°F','°C']]].map(([k,n,o])=>{const e=make('select',{id:'u-'+k,onchange(){d[k]=e.value=='1';change()}},new Option(o[0],0),new Option(o[1],1));e.value=d[k]?1:0;return make('div',{className:'line'},make('label',{htmlFor:'u-'+k,textContent:n}),e)}));
- $('modes').replaceChildren(...[[false,'Pages that take turns'],[true,'Arrange my own']].map(([on,n])=>{const b=make('button',{type:'button',textContent:n,onclick(){if(on==!!d.layout)return;if(on)d.layout=kept||SD.template('newspaper')&&SD.clean({layout:SD.ARRANGEMENTS.score.layout}).layout;else{kept=d.layout;d.layout=null}sel='';change()}});b.setAttribute('aria-pressed',!!d.layout==on);return b}));
+ $('modes').replaceChildren(...[['paper','Classic pages'],['hud','Heads-up display'],['own','Arrange my own']].map(([m,n])=>{const now=d.layout?'own':d.style,on=m=='own';const b=make('button',{type:'button',textContent:n,onclick(){if(m==now)return;if(!on)d.style=m;if(on)d.layout=kept||SD.template('newspaper')&&SD.clean({layout:SD.ARRANGEMENTS.score.layout}).layout;else{kept=d.layout||kept;d.layout=null}sel='';change()}});b.setAttribute('aria-pressed',m==now);return b}));
  $('turning').hidden=!!d.layout;$('arranging').hidden=!d.layout;if(d.layout)drawGrid();
  const order=[...d.pages,...Object.keys(SD.PAGES).filter(k=>!d.pages.includes(k))];
  $('pages').replaceChildren(...order.map(k=>{const on=d.pages.includes(k),i=d.pages.indexOf(k),n=SD.PAGES[k];

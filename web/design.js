@@ -5,7 +5,8 @@
   var FONTS = {
     bold: { name: 'Bold serif', file: 'dmserif.ttf' }, elegant: { name: 'Elegant serif', file: 'elegant.woff2' },
     slab: { name: 'Slab', file: 'zilla.woff2' }, round: { name: 'Round', file: 'jost.woff2' },
-    clean: { name: 'Clean', file: 'inter.woff2' }, legible: { name: 'Extra easy to read', file: 'atkinson.woff2' }
+    clean: { name: 'Clean', file: 'inter.woff2' }, legible: { name: 'Extra easy to read', file: 'atkinson.woff2' },
+    tech: { name: 'Technical', file: 'saira.woff2' }
   };
   var PAGES = { sports: 'Scores', planes: 'Planes', news: 'News', clock: 'Clock' };
   // Pieces of a self-arranged screen: a grid 6 wide and 4 high, and how much of it each size takes.
@@ -20,8 +21,10 @@
     split: { name: 'Side by side', layout: [['sports', 0, 1, 'm'], ['planes', 3, 1, 'm'], ['clock', 0, 0, 's'], ['weather', 3, 0, 'm'], ['news', 0, 3, 'm']] },
     bedside: { name: 'Bedside', layout: [['clock', 0, 0, 'l'], ['planes', 0, 2, 'm'], ['weather', 3, 2, 'l']] }
   };
+  // paper: pages like a newspaper. hud: one big dial beside the details, like a heads-up display.
+  var STYLES = { paper: 'Classic pages', hud: 'Heads-up display' };
   var BASE = {
-    name: '', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
+    name: '', style: 'paper', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
     pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10 }, weather: true, corner: true, strip: true, logos: true,
     numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null
   };
@@ -31,7 +34,8 @@
     ballpark: { name: 'Ballpark', bg: '#143c2e', ink: '#f7f1df', accent: '#f4c95d', font: 'slab' },
     sky: { name: 'Blue sky', bg: '#dceaf5', ink: '#12304a', accent: '#b3261e', font: 'round' },
     white: { name: 'Clean white', bg: '#ffffff', ink: '#111111', accent: '#0b57d0', font: 'clean' },
-    team: { name: 'Team colors', bg: '#1a1a1c', ink: '#ffffff', accent: '#ff6b6b', font: 'slab' }
+    team: { name: 'Team colors', bg: '#1a1a1c', ink: '#ffffff', accent: '#ff6b6b', font: 'slab' },
+    hud: { name: 'Heads-up', style: 'hud', bg: '#08131b', ink: '#dcf1f7', accent: '#5ccfe6', font: 'tech' }
   };
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
@@ -42,6 +46,7 @@
     var out = { name: typeof d.name === 'string' ? d.name.replace(/\s+/g, ' ').trim().slice(0, 40) : '' };
     ['bg', 'ink', 'accent'].forEach(function (k) { out[k] = typeof d[k] === 'string' && /^#[0-9a-f]{6}$/i.test(d[k]) ? d[k].toLowerCase() : BASE[k]; });
     out.font = typeof d.font === 'string' && has(FONTS, d.font) ? d.font : BASE.font;
+    out.style = typeof d.style === 'string' && has(STYLES, d.style) ? d.style : BASE.style;
     out.size = d.size === 'large' ? 'large' : 'normal';
     var pages = Array.isArray(d.pages) ? d.pages.filter(function (p, i, a) { return typeof p === 'string' && has(PAGES, p) && a.indexOf(p) === i; }) : [];
     if (pages.length && d.v !== 2 && pages.indexOf('news') < 0) pages.push('news'); // designs from before news existed
@@ -134,8 +139,9 @@
     return {
       '--bg': d.bg, '--ink': d.ink, '--red': d.accent,
       '--soft': stock ? '#5a5145' : mix(d.ink, d.bg, 0.22), '--line': !d.lines ? 'transparent' : stock ? '#b9ad97' : mix(d.ink, d.bg, 0.65), '--num': d.num || 'inherit',
+      '--ring': mix(d.ink, d.bg, 0.72),
       '--blend': light(d.bg) > 0.35 ? 'multiply' : 'normal' // ink on paper for light pages, plain cutouts on dark ones
     };
   }
-  root.SkyboxDesign = { PIECES: PIECES, ARRANGEMENTS: ARRANGEMENTS, place: place, FONTS: FONTS, PAGES: PAGES, TEMPLATES: TEMPLATES, clean: clean, template: template, encode: encode, decode: decode, contrast: contrast, readable: readable, fix: fix, vars: vars };
+  root.SkyboxDesign = { PIECES: PIECES, ARRANGEMENTS: ARRANGEMENTS, place: place, FONTS: FONTS, PAGES: PAGES, STYLES: STYLES, TEMPLATES: TEMPLATES, clean: clean, template: template, encode: encode, decode: decode, contrast: contrast, readable: readable, fix: fix, mix: mix, vars: vars };
 })(typeof window !== 'undefined' ? window : globalThis);
