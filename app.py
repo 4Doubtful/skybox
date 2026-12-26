@@ -226,10 +226,10 @@ def route_ok(o, d, lat, lon, track):
 def describe(a, dist, brg):
     call = (a.get('flight') or '').strip()
     code, reg = (a.get('t') or '').upper(), a.get('r') or ''
-    name, shape = None, 'none'
+    name, shape, known = None, 'none', False
     for rx, n, s in TYPES:
         if rx.match(code):
-            name, shape = GULF.get(code, n), s
+            name, shape, known = GULF.get(code, n), s, True
             break
     m = re.match(r'([A-Z]{3})(\d+)([A-Z]*)$', call)
     airline, livery = AIRLINES.get(m[1], (None, '')) if m else (None, '')
@@ -251,8 +251,10 @@ def describe(a, dist, brg):
     if livery and os.path.exists(f'{HERE}/art/{shape}-{livery}.png'):
         art = f'{shape}-{livery}'
     who = 'Military' if military else airline or 'Private plane'
+    if who == 'Private plane' and shape == 'none' and not known:
+        art = 'unknown'  # the outline with a question mark; never for airlines, which it would not look like
     alt = a.get('alt_baro')
-    return {'id': a['hex'], 'name': name or 'Airplane', 'who': who, 'flight': f'{airline} {m[2]}' if airline and m else who,
+    return {'id': a['hex'], 'name': name or ('Private plane' if who == 'Private plane' else 'Airplane'), 'who': who, 'flight': f'{airline} {m[2]}' if airline and m else who,
             'route': route, 'art': art, 'alt': int(round(alt, -2)), 'mph': round((a.get('gs') or 0) * 1.15078),
             'mi': round(dist, 1) if dist < 1 else round(dist), 'look': COMPASS[round(brg / 45) % 8],
             'overhead': dist <= 3}

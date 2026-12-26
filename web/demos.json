@@ -1368,5 +1368,61 @@
   "night": false,
   "now": "2026-12-28T15:42:00",
   "news": []
+ },
+ "unknown": {
+  "planes": [
+   {
+    "id": "c",
+    "name": "Private plane",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "unknown",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  }
 }

@@ -20,7 +20,7 @@ img{mix-blend-mode:var(--blend);object-fit:contain}
 /* tall screens (phones) */
 .tall{inset:0;padding:calc(176px + env(safe-area-inset-top)) max(56px,env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(56px,env(safe-area-inset-right));display:flex;flex-direction:column;white-space:nowrap}
 .tall>*{flex:none}.tall .hr{margin:34px 0}.tall .sp{flex:1}.tall .bot{font-size:52px;line-height:1.25;text-align:center}
-.tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two span{font-size:40px;color:var(--soft)}
+.tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two>div>span{font-size:40px;color:var(--soft)}
 body.port #clk{top:calc(84px + env(safe-area-inset-top))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top))!important}
 body.port #nclk{font-size:290px!important;margin-top:520px!important}
 /* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
@@ -65,6 +65,7 @@ async function setDesign(d){d=SD.clean(d);if(JSON.stringify(d)===JSON.stringify(
 let demoNow=null,S=null,RAW=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
+const kindOf=(p,x)=>esc(x==p.name?'Type unknown':x); // never the same words twice
 const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
 // team logo and name. Logos come straight from ESPN; dark pages use the versions drawn for dark backgrounds.
 const isDark=()=>{const c=parseInt(DES.bg.slice(1),16);return (c>>16)*.3+(c>>8&255)*.59+(c&255)*.11<110};
@@ -79,7 +80,6 @@ const mi=p=>{if(!DES.metric)return N(p.mi)+(p.mi==1?' mile':' miles');const k=p.
 const mph=p=>DES.metric?N(Math.round(p.mph*1.609))+' km/h':N(p.mph)+' mph';
 const stats=p=>[[ft(p),'high'],[mph(p),'speed'],[mi(p),'away'],[esc(p.look),'where to look']];
 const big=(g,z)=>g.teams.some(t=>t.score>99)?z*.72:z; // three digits need a smaller size
-const STRUT='<span style="font-size:190px;width:0;visibility:hidden">0</span>'; // keeps rows on one baseline whatever the number size
 const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
 
 function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under sports, sports under planes
@@ -103,15 +103,15 @@ const R={
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1){const pv=p.who=='Private plane';
    return head(sky(p))+T('left:56px;top:136px;font-size:124px',esc(p.name),'',p.route||!pv?650:1168)+
-   T('right:56px;top:144px;font-size:50px',esc(p.flight),'r',470)+(p.route?T('right:56px;top:208px;font-size:50px',esc(p.route.join(' to ')),'r',470):'')+
-   (p.art=='none'?T('left:56px;right:56px;top:350px;font-size:110px',esc(p.route?'Heading to '+p.route[1]:'Look '+p.look.toLowerCase()),'c soft',1168):pic(p,'left:120px;top:278px;width:1040px;height:266px'))+hr(560)+
+   T('right:56px;top:144px;font-size:50px',kindOf(p,p.flight),'r',470)+(p.route?T('right:56px;top:208px;font-size:50px',esc(p.route.join(' to ')),'r',470):'')+
+   (p.art=='none'?T('left:56px;right:56px;top:350px;font-size:110px',esc(p.route?'Heading to '+p.route[1]:'Look '+p.look.toLowerCase()),'c soft',1168):pic(p,'left:120px;top:290px;width:1040px;height:254px'))+hr(560)+
    stats(p).map(([a,b],i)=>T(`left:${[56,376,680,940][i]}px;top:584px;font-size:60px`,a,'',i==3?284:290)+T(`left:${[56,376,680,940][i]}px;top:654px;font-size:36px`,b,'soft')).join('')+strip('plane')}
   if(n==2)return head('Two planes nearby')+S.planes.map((p,i)=>{const x=56+i*608;
    return pic(p,`left:${x}px;top:140px;width:560px;height:190px`)+T(`left:${x}px;top:352px;font-size:84px`,esc(p.name),'',560)+
-   T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
+   T(`left:${x}px;top:452px;font-size:50px`,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
    '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
-   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
+   return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
    T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r',345)+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r',345)+(i<2?hr(y+192):'')}).join('')+strip('plane')},
  football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),basketball:s=>team(s,'basketball'),hockey:s=>team(s,'hockey'),soccer:s=>team(s,'soccer'),
  news:s=>head('News')+`<div data-box=400 style="left:56px;width:1168px;top:160px;white-space:normal;line-height:1.14;font-size:104px">${esc(s.title)}</div>`+T('left:56px;top:600px;font-size:46px',esc(s.source),'soft',1168)+strip('sports'),
@@ -123,12 +123,12 @@ const R={
   T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
 function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title,kind);
- const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=350 data-grp=side>${tm(t)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:756px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',468);
- // one side game sits on the same lines as the main one: the hidden 190px digit gives both rows the same baseline
- const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${122+i*180}px">${STRUT}<span data-fit=335 data-grp=side style="font-size:70px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:756px;top:570px;font-size:56px',esc(g.status),'soft',468);
+ const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${y-6+i*84}px;height:84px;align-items:center;font-size:70px"><span data-fit=350 data-grp=side>${tm(t)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:756px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',468);
+ // one side game shares the main game's rows
+ const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${132+i*200}px;height:200px;align-items:center"><span data-fit=335 data-grp=side style="font-size:70px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:756px;top:570px;font-size:56px',esc(g.status),'soft',468);
  // one game: a full-width row for each team, with logos, names and scores in straight columns
  if(G.length==1)h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;right:56px;top:${128+i*222}px;height:212px;align-items:center">${badge(t,164)}<span data-fit=${DES.logos?640:840} data-grp=lead style="font-size:120px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(a,220)}px">${t.score}</span></div>`).join('')+'<div class=hr style="top:344px"></div>'+T(`left:${DES.logos?256:56}px;top:588px;font-size:60px`,esc(a.status),'soft',900);
- else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:640px;top:${122+i*180}px">${STRUT}<span data-fit=${(DES.numSize=='large'?365:395)-(big(a,1)<1?35:0)} data-grp=lead style="font-size:104px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+T('left:56px;top:570px;font-size:56px',esc(a.status),'',640)+'<div class=vr style="left:725px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
+ else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:640px;top:${132+i*200}px;height:200px;align-items:center"><span data-fit=${(DES.numSize=='large'?365:395)-(big(a,1)<1?35:0)} data-grp=lead style="font-size:104px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+T('left:56px;top:570px;font-size:56px',esc(a.status),'',640)+'<div class=vr style="left:725px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
   if(G[2])h+='<div class=hr style="left:756px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
 
@@ -141,14 +141,14 @@ function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';co
  else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
  return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
-const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${tm(t)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
+const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px;align-items:center"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${tm(t)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
 const tone=g=>g.teams.map((t,i)=>(i?HR:'')+`<div class="${t.lead?'red':''}" style="padding-top:${i?0:30}px">`+`<div data-fit=668 data-grp=one style="font-size:96px;width:max-content">${esc(t.name)}</div><div class=g style="align-items:center;height:230px;margin-top:10px">${badge(t,200)}<span class=n style="margin-left:auto;font-size:${big(g,240)}px">${t.score}</span></div></div>`).join('')+HR+L(60,esc(g.status),'soft');
 const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title,kind)+(G.length<2?tone(G[0]):G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join(''))+tbot('sports')};
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
-  if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,esc(p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
+  if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,kindOf(p,p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
    '<div class=two>'+stats(p).map(([a,b])=>`<div><b data-fit=324>${a}</b><span>${b}</span></div>`).join('')+'</div>'+tbot('plane');
-  return thead(n==2?'Two planes nearby':'Busy sky')+S.planes.map((p,i)=>(i?HR:'')+tpic(p,n==2?190:130)+L(n==2?84:72,esc(p.name))+L(46,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:10px')+L(46,ft(p)+', <span class=red>look '+p.look.toLowerCase()+'</span>','','margin-top:10px')).join('')+(n==2?tbot('plane'):'')},
+  return thead(n==2?'Two planes nearby':'Busy sky')+S.planes.map((p,i)=>(i?HR:'')+tpic(p,n==2?190:130)+L(n==2?84:72,esc(p.name))+L(46,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:10px')+L(46,ft(p)+', <span class=red>look '+p.look.toLowerCase()+'</span>','','margin-top:10px')).join('')+(n==2?tbot('plane'):'')},
  football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),basketball:s=>tteam(s,'basketball'),hockey:s=>tteam(s,'hockey'),soccer:s=>tteam(s,'soccer'),
  news:s=>thead('News')+`<div data-box=620 style="margin-top:40px;white-space:normal;line-height:1.14;font-size:92px">${esc(s.title)}</div>`+L(46,esc(s.source),'soft','margin-top:36px')+tbot('sports'),
  racing:s=>TALL.golf(s),
@@ -168,13 +168,13 @@ const PIECE={
  clock:s=>{const d=clockNow();return line(150,time(),'c n','line-height:1')+(s=='s'?'':line(38,d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c','margin-top:14px'))},
  weather:()=>{const m=/^(.*), (.*°)$/.exec(S.weather||'');return m?line(84,N(m[2])+' <span class=soft style="font-size:.5em">'+esc(m[1])+'</span>','c'):line(40,'No weather yet','c soft')},
  news:s=>{const x=beat(S.news||[],'news');return x?line(44,esc(x.title),'wrap')+line(30,esc(x.source),'soft','margin-top:8px'):line(36,'No news right now','c soft')},
- sports:s=>{const one=(g,kind)=>line(26,mark(kind,32)+esc(g.title),'red')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${tm(t)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
+ sports:s=>{const one=(g,kind)=>line(26,mark(kind,32)+esc(g.title),'red')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px;align-items:center"><span class=nm>${tm(t)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
   const all=S.sports.flatMap(p=>p.games?p.games.map(g=>[g,p.kind]):[[p,p.kind]]);
   const x=beat(all,'sports');if(!x)return S.next?line(26,'Next game','red')+line(44,esc(S.next.teams),'','margin-top:8px')+line(32,esc(S.next.when),'soft','margin-top:6px'):line(36,'No big games right now','c soft');
   const [g,kind]=x;if(g.leaders)return line(26,esc(g.title),'red')+line(28,esc(g.status),'soft')+g.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="font-size:46px;margin-top:8px"><span class=nm>${esc(l.name)}</span><span class=n style="margin-left:24px">${esc(l.score)}</span></div>`).join('');
   return one(g,kind)},
  planes:s=>{const p=beat(S.planes,'planes'),l=S.last_plane;if(!p)return line(44,'Quiet skies','c')+(l?line(28,'Last seen: '+short(l),'c soft','margin-top:8px'):'');
-  return line(26,sky(p),'red')+pic(p,`height:${s=='s'?84:110}px;margin:12px 0`)+line(56,esc(p.name))+line(30,esc(p.flight)+(p.route?' to '+esc(p.route[1]):''),'','margin-top:4px')+
+  return line(26,sky(p),'red')+pic(p,`height:${s=='s'?84:110}px;margin:12px 0`)+line(56,esc(p.name))+line(30,kindOf(p,p.flight)+(p.route?' to '+esc(p.route[1]):''),'','margin-top:4px')+
    line(30,s=='l'?stats(p).slice(0,3).map(a=>a[0]).join('&ensp;')+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>':ft(p)+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>','soft','margin-top:6px')}
 };
 // Finds the largest scale at which the piece fits its space. Long lines may shrink a little, but not to nothing.
@@ -190,7 +190,7 @@ function boxes(){const P=port(),bw=P?780:1280,bh=P?parseFloat(document.body.styl
 function mine(){const pad={compact:10,normal:20,roomy:34}[DES.gap];
  if(html!='mine'){html='mine';pg.innerHTML=boxes().map(b=>`<div class=tile data-k=${b.k} data-s=${b.s} style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px;${b.bt?'border-top:2px solid var(--line);':''}${b.bl?'border-left:2px solid var(--line);':''}"><div class=in></div></div>`).join('')}
  pg.querySelectorAll('.tile').forEach(t=>{const h=PIECE[t.dataset.k](t.dataset.s);if(t.last===h)return;const first=t.last===undefined,el=t.firstChild,swap=t.last&&t.last.replace(/\d+/g,'')!==h.replace(/\d+/g,'');t.last=h;
-  const put=()=>{if(t.last!==h||!t.isConnected)return;el.innerHTML=h;resize(el);fill(el,t.clientWidth-2*pad,t.clientHeight-2*pad);el.classList.remove('off')};
+  const put=()=>{if(t.last!==h||!t.isConnected)return;el.innerHTML=h;resize(el);fill(el,t.clientWidth-2*pad,t.clientHeight-2*pad);level(el);el.classList.remove('off')};
   if(first||!swap||q.has('page'))put();else{el.classList.add('off');setTimeout(put,520)}})}
 
 let newsAt=0;
@@ -205,8 +205,12 @@ function fit(){pg.querySelectorAll('[data-box]').forEach(e=>{let s=parseFloat(e.
 function resize(root){if(DES.size=='large'&&!DES.layout)root.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'});
  const f={small:.82,normal:1,large:1.12}[DES.numSize];if(f!=1)root.querySelectorAll('.n').forEach(e=>{e.style.fontSize=e.style.fontSize?parseFloat(e.style.fontSize)*f+'px':f+'em'});
  if(DES.pics=='small')root.querySelectorAll('img:not(.lg):not(.hd)').forEach(e=>{e.style.transform='scale(.75)'})}
+// Fonts place digits and capitals differently in their line, so nudge each score until its middle meets the middle of the name.
+const pen=document.createElement('canvas').getContext('2d'),offs={};
+const off=(e,ch)=>{const c=getComputedStyle(e),k=c.fontFamily+ch;if(!(k in offs)){pen.font='100px '+c.fontFamily;const m=pen.measureText(ch);offs[k]=(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent-m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/200}return offs[k]*parseFloat(c.fontSize)};
+function level(root){root.querySelectorAll('.g').forEach(r=>{const n=r.querySelector('.n'),t=r.querySelector('[data-grp],.nm');if(n&&t&&r.style.alignItems=='center')n.style.transform=`translateY(${off(t,'H')-off(n,'0')}px)`})}
 let cur='',html='';
-function draw(p){cur=p.k;if(p.k=='mine')return mine();const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();squeeze()}}
+function draw(p){cur=p.k;if(p.k=='mine')return mine();const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();level(pg);squeeze()}}
 // short phones: shrink the whole page a little rather than lose its last lines
 function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

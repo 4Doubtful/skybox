@@ -90,7 +90,7 @@
   var ART = new Set([
     'baseball', 'basketball', 'bizjet', 'fighter', 'football', 'heli', 'hockey', 'jumbo', 'lowprop', 'military',
     'narrow', 'narrow-american', 'narrow-delta', 'narrow-frontier', 'narrow-southwest', 'narrow-united',
-    'prop', 'regional', 'regional-delta', 'soccer', 'turboprop', 'wide', 'wide-delta', 'wide-fedex', 'wide-ups'
+    'prop', 'regional', 'regional-delta', 'soccer', 'turboprop', 'unknown', 'wide', 'wide-delta', 'wide-fedex', 'wide-ups'
   ]);
 
   var DEFAULT_TZ = 'America/New_York';
@@ -432,10 +432,10 @@
     function describe(a, dist, brg) {
       var call = String(a.flight == null ? '' : a.flight).trim();
       var code = String(a.t == null ? '' : a.t).toUpperCase();
-      var name = null, shape = 'none', i, row;
+      var name = null, shape = 'none', known = false, i, row;
       for (i = 0; i < TYPES.length; i++) {
         row = TYPES[i];
-        if (row[0].test(code)) { name = GULF[code] || row[1]; shape = row[2]; break; }
+        if (row[0].test(code)) { name = GULF[code] || row[1]; shape = row[2]; known = true; break; }
       }
       var m = /^([A-Z]{3})(\d+)([A-Z]*)$/.exec(call);
       var pair = m ? (AIRLINES[m[1]] || [null, '']) : [null, ''];
@@ -468,9 +468,10 @@
         var art = shape;
         if (livery && ART.has(shape + '-' + livery)) art = shape + '-' + livery;
         var who = military ? 'Military' : (airline || 'Private plane');
+        if (who === 'Private plane' && shape === 'none' && !known) art = 'unknown';
         var alt = a.alt_baro;
         return {
-          id: a.hex, name: name || 'Airplane', who: who,
+          id: a.hex, name: name || (who === 'Private plane' ? who : 'Airplane'), who: who,
           flight: (airline && m) ? (airline + ' ' + m[2]) : who,
           route: route, art: art, alt: pyRound(alt, -2),
           mph: pyRound((a.gs || 0) * 1.15078),
