@@ -13,7 +13,7 @@ html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;
 #pg>*{opacity:1}
 img{mix-blend-mode:var(--blend);object-fit:contain}
 .n{font-family:var(--nf);color:var(--num)}.red .n,.red.n,#night .n{color:inherit}.red{color:var(--red)!important}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
-.lg{height:1.3em;width:1.3em;margin-top:-.2em;margin-bottom:-.2em;vertical-align:-.1em;margin-right:.2em;mix-blend-mode:normal}.tile .in .lg{display:inline-block;width:1.3em}.hd{height:58px;width:auto;margin-top:-8px;vertical-align:-14px;margin-right:18px}
+.lg{height:1.3em;width:1.3em;margin-top:-.2em;margin-bottom:-.2em;vertical-align:-.1em;margin-right:.2em;mix-blend-mode:normal}.tile .in .lg{display:inline-block;width:1.3em}.tile .in .hd{display:inline-block;vertical-align:-.25em;margin:-4px 10px -4px 0}.hd{margin-top:-8px;vertical-align:-14px;margin-right:18px}
 .hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline}
 #night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
@@ -68,14 +68,16 @@ const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane
 const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
 // team logo and name. Logos come straight from ESPN; dark pages use the versions drawn for dark backgrounds.
 const isDark=()=>{const c=parseInt(DES.bg.slice(1),16);return (c>>16)*.3+(c>>8&255)*.59+(c&255)*.11<110};
-const tm=t=>(DES.logos&&t.logo?`<img class=lg alt="" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/${esc(isDark()?t.logo.replace('/500/','/500-dark/'):t.logo)}.png&w=200&h=200">`:'')+esc(t.name);
+const logo=(t,css='')=>(DES.logos&&t.logo?`<img class=lg alt="" style="${css}" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/${esc(isDark()?t.logo.replace('/500/','/500-dark/'):t.logo)}.png&w=${css?400:200}&h=${css?400:200}">`:'');
+const tm=t=>logo(t)+esc(t.name);
+// a big logo in its own column; the space stays when a team has none, so the names still line up
+const badge=(t,z)=>DES.logos?`<span style="flex:none;width:${z}px;height:${z}px;margin-right:36px">${logo(t,`display:block;width:${z}px;height:${z}px;margin:0`)}</span>`:'';
 addEventListener('error',e=>{const i=e.target;if(!i.classList||!i.classList.contains('lg'))return;if(i.src.includes('/500-dark/'))i.src=i.src.replace('/500-dark/','/500/');else i.style.visibility='hidden'},true);
 const N=x=>`<span class=n>${x}</span>`;
 const ft=p=>DES.metric?N((Math.round(p.alt*.03048)*10).toLocaleString('en-US'))+' m':N(p.alt.toLocaleString('en-US'))+' ft';
 const mi=p=>{if(!DES.metric)return N(p.mi)+(p.mi==1?' mile':' miles');const k=p.mi*1.609;return N(k<2?k.toFixed(1):Math.round(k))+' km'};
 const mph=p=>DES.metric?N(Math.round(p.mph*1.609))+' km/h':N(p.mph)+' mph';
 const stats=p=>[[ft(p),'high'],[mph(p),'speed'],[mi(p),'away'],[esc(p.look),'where to look']];
-const ball=(kind,css)=>DES.pics=='off'?'':`<img src="art/${kind}.png" style="${css}">`;
 const big=(g,z)=>g.teams.some(t=>t.score>99)?z*.72:z; // three digits need a smaller size
 const STRUT='<span style="font-size:190px;width:0;visibility:hidden">0</span>'; // keeps rows on one baseline whatever the number size
 const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
@@ -91,7 +93,8 @@ function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under spor
   if(!t)return '';
   return hr(y)+T(`left:56px;width:1168px;top:${y+24}px;font-size:48px`,`<span data-fit=1168 style="display:inline-block">${t}</span>`,'c');
 }
-const mark=kind=>kind&&DES.pics!='off'?`<img class=hd alt="" src="art/${kind}.png">`:''; // a small ball that says which sport this is
+const SHAPE={football:1.99,baseball:1.8,basketball:0.98,hockey:1.45,soccer:0.99}; // width for each height, known before the picture loads
+const mark=(kind,z=58)=>kind&&DES.pics!='off'?`<img class=hd alt="" style="height:${z}px;width:${Math.round(z*SHAPE[kind])}px" src="art/${kind}.png">`:''; // a small ball that says which sport this is
 const head=(t,kind)=>T('left:56px;top:40px;font-size:50px',mark(kind)+esc(t),'red',880);
 
 const R={
@@ -119,11 +122,12 @@ const R={
   T('left:0;right:0;top:490px;font-size:78px',d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c')+
   T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
-function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title,G.length>1&&kind);
+function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title,kind);
  const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=350 data-grp=side>${tm(t)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:756px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',468);
  // one side game sits on the same lines as the main one: the hidden 190px digit gives both rows the same baseline
  const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:756px;right:56px;top:${122+i*180}px">${STRUT}<span data-fit=335 data-grp=side style="font-size:70px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:756px;top:570px;font-size:56px',esc(g.status),'soft',468);
- if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${tm(t)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c n '+(t.lead?'red':''))).join('')+ball(kind,'left:500px;top:262px;width:280px;height:250px')+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
+ // one game: a full-width row for each team, with logos, names and scores in straight columns
+ if(G.length==1)h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;right:56px;top:${128+i*222}px;height:212px;align-items:center">${badge(t,164)}<span data-fit=${DES.logos?640:840} data-grp=lead style="font-size:120px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(a,220)}px">${t.score}</span></div>`).join('')+'<div class=hr style="top:344px"></div>'+T(`left:${DES.logos?256:56}px;top:588px;font-size:60px`,esc(a.status),'soft',900);
  else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:640px;top:${122+i*180}px">${STRUT}<span data-fit=${(DES.numSize=='large'?365:395)-(big(a,1)<1?35:0)} data-grp=lead style="font-size:104px;margin-right:auto">${tm(t)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+T('left:56px;top:570px;font-size:56px',esc(a.status),'',640)+'<div class=vr style="left:725px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
   if(G[2])h+='<div class=hr style="left:756px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
@@ -138,7 +142,8 @@ function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';co
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
  return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
 const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${tm(t)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
-const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title,G.length>1&&kind)+(G.length<2?ball(kind,'width:668px;height:280px;margin:20px 0'):'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
+const tone=g=>g.teams.map((t,i)=>(i?HR:'')+`<div class="${t.lead?'red':''}" style="padding-top:${i?0:30}px">`+`<div data-fit=668 data-grp=one style="font-size:96px;width:max-content">${esc(t.name)}</div><div class=g style="align-items:center;height:230px;margin-top:10px">${badge(t,200)}<span class=n style="margin-left:auto;font-size:${big(g,240)}px">${t.score}</span></div></div>`).join('')+HR+L(60,esc(g.status),'soft');
+const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title,kind)+(G.length<2?tone(G[0]):G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join(''))+tbot('sports')};
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,esc(p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
@@ -163,11 +168,11 @@ const PIECE={
  clock:s=>{const d=clockNow();return line(150,time(),'c n','line-height:1')+(s=='s'?'':line(38,d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c','margin-top:14px'))},
  weather:()=>{const m=/^(.*), (.*°)$/.exec(S.weather||'');return m?line(84,N(m[2])+' <span class=soft style="font-size:.5em">'+esc(m[1])+'</span>','c'):line(40,'No weather yet','c soft')},
  news:s=>{const x=beat(S.news||[],'news');return x?line(44,esc(x.title),'wrap')+line(30,esc(x.source),'soft','margin-top:8px'):line(36,'No news right now','c soft')},
- sports:s=>{const one=(g,kind,pic)=>line(26,esc(g.title),'red')+(pic?ball(kind,'height:110px;margin:10px 0 0'):'')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${tm(t)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
+ sports:s=>{const one=(g,kind)=>line(26,mark(kind,32)+esc(g.title),'red')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${tm(t)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
   const all=S.sports.flatMap(p=>p.games?p.games.map(g=>[g,p.kind]):[[p,p.kind]]);
   const x=beat(all,'sports');if(!x)return S.next?line(26,'Next game','red')+line(44,esc(S.next.teams),'','margin-top:8px')+line(32,esc(S.next.when),'soft','margin-top:6px'):line(36,'No big games right now','c soft');
   const [g,kind]=x;if(g.leaders)return line(26,esc(g.title),'red')+line(28,esc(g.status),'soft')+g.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="font-size:46px;margin-top:8px"><span class=nm>${esc(l.name)}</span><span class=n style="margin-left:24px">${esc(l.score)}</span></div>`).join('');
-  return one(g,kind,s=='l')},
+  return one(g,kind)},
  planes:s=>{const p=beat(S.planes,'planes'),l=S.last_plane;if(!p)return line(44,'Quiet skies','c')+(l?line(28,'Last seen: '+short(l),'c soft','margin-top:8px'):'');
   return line(26,sky(p),'red')+pic(p,`height:${s=='s'?84:110}px;margin:12px 0`)+line(56,esc(p.name))+line(30,esc(p.flight)+(p.route?' to '+esc(p.route[1]):''),'','margin-top:4px')+
    line(30,s=='l'?stats(p).slice(0,3).map(a=>a[0]).join('&ensp;')+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>':ft(p)+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>','soft','margin-top:6px')}
