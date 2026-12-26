@@ -34,9 +34,9 @@ function parseRetryAfter(value) {
   return null;
 }
 
-// Fetch JSON from a fixed allow-listed upstream host only. Never follows
+// Fetch text from a fixed allow-listed upstream host only. Never follows
 // redirects, always sends the project User-Agent, and always has a timeout.
-export async function fetchJson(urlString, options = {}) {
+export async function fetchText(urlString, options = {}) {
   const {
     fetchImpl = fetch,
     timeoutMs = UPSTREAM_TIMEOUT_MS,
@@ -54,7 +54,7 @@ export async function fetchJson(urlString, options = {}) {
   }
 
   const headers = {
-    Accept: 'application/json',
+    Accept: options.accept || 'application/json',
     'User-Agent': USER_AGENT,
     ...extraHeaders,
   };
@@ -90,6 +90,11 @@ export async function fetchJson(urlString, options = {}) {
     throw new UpstreamFormatError('upstream response could not be read');
   }
   if (!text) throw new UpstreamFormatError('upstream response was empty');
+  return text;
+}
+
+export async function fetchJson(urlString, options = {}) {
+  const text = await fetchText(urlString, options);
   try {
     return JSON.parse(text);
   } catch {

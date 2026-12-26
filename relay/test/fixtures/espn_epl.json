@@ -1,0 +1,381 @@
+{
+ "events": [
+  {
+   "id": "401878737",
+   "date": "2026-12-26T12:30Z",
+   "name": "Leeds United at Aston Villa",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+4'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Universo",
+        "USA Net"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "Aston Villa",
+        "location": "Aston Villa",
+        "shortDisplayName": "Aston Villa",
+        "id": "362"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Leeds United",
+        "location": "Leeds United",
+        "shortDisplayName": "Leeds",
+        "id": "357"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+4'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401879197",
+   "date": "2026-12-26T15:00Z",
+   "name": "Sunderland at Everton",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+3'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "USA Net",
+        "Universo"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Everton",
+        "location": "Everton",
+        "shortDisplayName": "Everton",
+        "id": "368"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "order": 1,
+       "team": {
+        "displayName": "Sunderland",
+        "location": "Sunderland",
+        "shortDisplayName": "Sunderland",
+        "id": "366"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+3'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401878734",
+   "date": "2026-12-26T15:00Z",
+   "name": "Brighton & Hove Albion at Fulham",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+5'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Peacock"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Fulham",
+        "location": "Fulham",
+        "shortDisplayName": "Fulham",
+        "id": "370"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "4",
+       "order": 1,
+       "team": {
+        "displayName": "Brighton & Hove Albion",
+        "location": "Brighton & Hove Albion",
+        "shortDisplayName": "Brighton",
+        "id": "331"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+5'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401879196",
+   "date": "2026-12-26T15:00Z",
+   "name": "Brentford at Ipswich Town",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+8'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Peacock"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Ipswich Town",
+        "location": "Ipswich Town",
+        "shortDisplayName": "Ipswich",
+        "id": "373"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Brentford",
+        "location": "Brentford",
+        "shortDisplayName": "Brentford",
+        "id": "337"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+8'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401878731",
+   "date": "2026-12-26T15:00Z",
+   "name": "AFC Bournemouth at Tottenham Hotspur",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+6'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Peacock"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "1",
+       "order": 0,
+       "team": {
+        "displayName": "Tottenham Hotspur",
+        "location": "Tottenham Hotspur",
+        "shortDisplayName": "Spurs",
+        "id": "367"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "AFC Bournemouth",
+        "location": "AFC Bournemouth",
+        "shortDisplayName": "Bournemouth",
+        "id": "349"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+6'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  }
+ ]
+}

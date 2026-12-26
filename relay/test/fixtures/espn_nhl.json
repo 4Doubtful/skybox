@@ -1,0 +1,472 @@
+{
+ "events": [
+  {
+   "id": "401892994",
+   "date": "2026-12-26T23:00Z",
+   "name": "Tampa Bay Lightning at Florida Panthers",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 6:00 PM EST",
+       "shortDetail": "12/26 - 6:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "Scripps Sports"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "The Spot - MTN"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Florida Panthers",
+        "location": "Florida",
+        "shortDisplayName": "Panthers",
+        "id": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Tampa Bay Lightning",
+        "location": "Tampa Bay",
+        "shortDisplayName": "Lightning",
+        "id": "20"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 6:00 PM EST",
+     "shortDetail": "12/26 - 6:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401892995",
+   "date": "2026-12-27T00:00Z",
+   "name": "New York Islanders at Boston Bruins",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 7:00 PM EST",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "MSGSN"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "NESN"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Boston Bruins",
+        "location": "Boston",
+        "shortDisplayName": "Bruins",
+        "id": "1"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "New York Islanders",
+        "location": "New York",
+        "shortDisplayName": "Islanders",
+        "id": "12"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 7:00 PM EST",
+     "shortDetail": "12/26 - 7:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401892996",
+   "date": "2026-12-27T00:00Z",
+   "name": "New Jersey Devils at Buffalo Sabres",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 7:00 PM EST",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "MSG"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "MSGB"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Buffalo Sabres",
+        "location": "Buffalo",
+        "shortDisplayName": "Sabres",
+        "id": "2"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "New Jersey Devils",
+        "location": "New Jersey",
+        "shortDisplayName": "Devils",
+        "id": "11"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 7:00 PM EST",
+     "shortDetail": "12/26 - 7:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401892997",
+   "date": "2026-12-27T00:00Z",
+   "name": "Toronto Maple Leafs at Montreal Canadiens",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 7:00 PM EST",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Montreal Canadiens",
+        "location": "Montreal",
+        "shortDisplayName": "Canadiens",
+        "id": "10"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Toronto Maple Leafs",
+        "location": "Toronto",
+        "shortDisplayName": "Maple Leafs",
+        "id": "21"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 7:00 PM EST",
+     "shortDetail": "12/26 - 7:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401892999",
+   "date": "2026-12-27T00:00Z",
+   "name": "Pittsburgh Penguins at Carolina Hurricanes",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 7:00 PM EST",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "CARNHL",
+        "WRAL-TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Carolina Hurricanes",
+        "location": "Carolina",
+        "shortDisplayName": "Hurricanes",
+        "id": "7"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Pittsburgh Penguins",
+        "location": "Pittsburgh",
+        "shortDisplayName": "Penguins",
+        "id": "16"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 7:00 PM EST",
+     "shortDetail": "12/26 - 7:00 PM EST"
+    }
+   }
+  }
+ ]
+}

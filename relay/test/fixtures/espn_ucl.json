@@ -1,0 +1,379 @@
+{
+ "events": [
+  {
+   "id": "401915283",
+   "date": "2026-12-09T17:45Z",
+   "name": "Como at Real Betis",
+   "season": {
+    "year": 2026,
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+8'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Real Betis",
+        "location": "Real Betis",
+        "shortDisplayName": "Betis",
+        "id": "244"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Como",
+        "location": "Como",
+        "shortDisplayName": "Como",
+        "id": "2572"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+8'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401915282",
+   "date": "2026-12-09T17:45Z",
+   "name": "Shakhtar Donetsk at Slovan Bratislava",
+   "season": {
+    "year": 2026,
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+2'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Slovan Bratislava",
+        "location": "Slovan Bratislava",
+        "shortDisplayName": "S Bratislava",
+        "id": "521"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "3",
+       "order": 1,
+       "team": {
+        "displayName": "Shakhtar Donetsk",
+        "location": "Shakhtar Donetsk",
+        "shortDisplayName": "Shakhtar",
+        "id": "493"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+2'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401915367",
+   "date": "2026-12-09T20:00Z",
+   "name": "Real Madrid at Arsenal",
+   "season": {
+    "year": 2026,
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+4'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "Arsenal",
+        "location": "Arsenal",
+        "shortDisplayName": "Arsenal",
+        "id": "359"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "4",
+       "order": 1,
+       "team": {
+        "displayName": "Real Madrid",
+        "location": "Real Madrid",
+        "shortDisplayName": "Real Madrid",
+        "id": "86"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+4'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401915368",
+   "date": "2026-12-09T20:00Z",
+   "name": "Internazionale at Borussia Dortmund",
+   "season": {
+    "year": 2026,
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+6'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "Borussia Dortmund",
+        "location": "Borussia Dortmund",
+        "shortDisplayName": "Dortmund",
+        "id": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "1",
+       "order": 1,
+       "team": {
+        "displayName": "Internazionale",
+        "location": "Internazionale",
+        "shortDisplayName": "Inter Milan",
+        "id": "110"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+6'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "401915281",
+   "date": "2026-12-09T20:00Z",
+   "name": "Fenerbahce at LASK Linz",
+   "season": {
+    "year": 2026,
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+3'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "LASK Linz",
+        "location": "LASK Linz",
+        "shortDisplayName": "LASK Linz",
+        "id": "4411"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "order": 1,
+       "team": {
+        "displayName": "Fenerbahce",
+        "location": "Fenerbahce",
+        "shortDisplayName": "Fenerbahce",
+        "id": "436"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+3'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  }
+ ]
+}

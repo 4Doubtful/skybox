@@ -3,6 +3,7 @@ import {
   ESPN_BASE,
   GEOCODE_LIMIT_PER_MINUTE,
   MAX_GEOCODE_BODY,
+  NEWS_FEEDS,
   SCORE_SPORTS,
   STALE,
   TEAM_SPORTS,
@@ -12,9 +13,10 @@ import { createCache } from './cache.js';
 import { HttpError } from './errors.js';
 import { geocode as lookupAddress } from './geocode.js';
 import { createMemoryLimiter, createSpacer, hashKey } from './limits.js';
-import { trimEspn, trimPlanes, trimTeams } from './trim.js';
-import { UpstreamFormatError, UpstreamHttpError, UpstreamTimeoutError, fetchJson } from './upstream.js';
+import { trimEspn, trimNews, trimPlanes, trimTeams } from './trim.js';
+import { UpstreamFormatError, UpstreamHttpError, UpstreamTimeoutError, fetchJson, fetchText } from './upstream.js';
 import {
+  parseNewsParams,
   parsePlanesParams,
   parseScoresParams,
   parseTeamsParams,
@@ -46,7 +48,7 @@ function errorResponse(err) {
 }
 
 function scoresTtl(sport, date, nowMs) {
-  if (sport === 'golf' || !date) return TTL.scoresToday;
+  if (!date) return TTL.scoresToday;
   const d = new Date(nowMs);
   const utcToday = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   const day = Date.UTC(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, Number(date.slice(6, 8)));
@@ -119,7 +121,7 @@ export function createWorker(deps = {}) {
   async function handleScores(url, env, ctx) {
     const { sport, date } = parseScoresParams(url.searchParams);
     const cfg = SCORE_SPORTS[sport];
-    const cacheKey = sport === 'golf' ? 'scores:golf' : `scores:${sport}:${date}`;
+    const cacheKey = !date ? `scores:${sport}` : `scores:${sport}:${date}`;
     const waitUntil = ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined;
     try {
       const result = await cache.getOrFetch(cacheKey, {
@@ -128,14 +130,10 @@ export function createWorker(deps = {}) {
         waitUntil,
         producer: async () => {
           let upstream;
-          if (sport === 'golf') {
+          if (cfg.field) {
             upstream = `${ESPN_BASE}${cfg.path}/scoreboard`;
           } else {
-            const params = new URLSearchParams({ dates: date });
-            if (cfg.cfb) {
-              params.set('groups', '80');
-              params.set('limit', '200');
-            }
+            const params = new URLSearchParams({ dates: date, ...cfg.extra });
             upstream = `${ESPN_BASE}${cfg.path}/scoreboard?${params.toString()}`;
           }
           const raw = await fetchJson(upstream, { env, fetchImpl });
@@ -186,6 +184,30 @@ export function createWorker(deps = {}) {
         return jsonResponse({ error: 'Teams timed out. Try again shortly.' }, 504);
       }
       return jsonResponse({ error: 'Teams are not available right now.' }, 502);
+    }
+  }
+
+  async function handleNews(url, env, ctx) {
+    const { feed, place } = parseNewsParams(url.searchParams);
+    try {
+      const result = await cache.getOrFetch(`news:${feed}:${place.toLowerCase()}`, {
+        ttlMs: TTL.news,
+        staleMs: STALE.news,
+        waitUntil: ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined,
+        producer: async () => {
+          const upstream = NEWS_FEEDS[feed] + (feed === 'local' ? encodeURIComponent(`${place} when:1d`) : '');
+          const xml = await fetchText(upstream, { env, fetchImpl, accept: 'application/rss+xml, application/xml, text/xml' });
+          try {
+            return trimNews(xml);
+          } catch {
+            throw new UpstreamFormatError();
+          }
+        },
+      });
+      return jsonResponse(result.value, 200, { 'X-Relay-Cache': result.state });
+    } catch (err) {
+      if (err instanceof HttpError) return errorResponse(err);
+      return jsonResponse({ error: 'News is not available right now.' }, err instanceof UpstreamTimeoutError ? 504 : 502);
     }
   }
 
@@ -272,6 +294,10 @@ export function createWorker(deps = {}) {
     if (path === '/v1/teams') {
       if (request.method !== 'GET') return jsonResponse({ error: 'Method not allowed.' }, 405, { Allow: 'GET, OPTIONS' });
       return handleTeams(url, env, ctx);
+    }
+    if (path === '/v1/news') {
+      if (request.method !== 'GET') return jsonResponse({ error: 'Method not allowed.' }, 405, { Allow: 'GET, OPTIONS' });
+      return handleNews(url, env, ctx);
     }
     if (path === '/v1/geocode') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS_HEADERS } });

@@ -14,17 +14,32 @@
 (function (global) {
   'use strict';
 
-  var SPORTS = {cfb: 'College football', nfl: 'NFL', mlb: 'Baseball', golf: 'Golf'};
-  var FEEDS = {cfb: 'football/college-football', nfl: 'football/nfl', mlb: 'baseball/mlb'};
+  var SPORTS = {cfb: 'College football', nfl: 'NFL', mlb: 'Baseball', golf: 'Golf', nba: 'NBA', cbb: 'College basketball',
+    nhl: 'Hockey (NHL)', mls: 'Soccer: MLS', epl: 'Soccer: Premier League', ucl: 'Soccer: Champions League', nascar: 'NASCAR', f1: 'Formula 1'};
+  var DEFAULT_SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl'];
+  var KINDS = {cfb: 'football', nfl: 'football', mlb: 'baseball', nba: 'basketball', cbb: 'basketball', nhl: 'hockey', mls: 'soccer', epl: 'soccer', ucl: 'soccer'};
+  var FEEDS = KINDS; // the sports made of two-team games
+  var FIELDS = ['golf', 'nascar', 'f1']; // one event with many players, shown as a top three
+  // sport -> (period when it gets tense, close margin, how much that adds)
+  var TENSE = {mlb: [8, 2, 200], cfb: [4, 8, 200], nfl: [4, 8, 200], nba: [4, 6, 150], cbb: [2, 6, 150], nhl: [3, 1, 100],
+    mls: [2, 1, 60], epl: [2, 1, 60], ucl: [2, 1, 60]};
+  var NEWS = {top: 'Top stories (NPR)', world: 'World (BBC)', sports: 'Sports (ESPN)', aviation: 'Aviation (AVweb)', local: 'Local (Google News)'};
+  var NEWS_SOURCES = {top: 'NPR', world: 'BBC', sports: 'ESPN', aviation: 'AVweb', local: 'Google News'};
   var COMPASS = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'];
   var ORD = {1: '1st', 2: '2nd', 3: '3rd'};
   var NATIONAL = ['ABC', 'NBC', 'CBS', 'Fox', 'FOX', 'ESPN', 'TNT', 'TBS', 'Prime Video', 'Netflix', 'Apple TV+', 'Apple TV'];
   var MAJORS = /Masters|PGA Championship|U\.?S\.? Open|^The Open|Players|Ryder|Presidents|TOUR Championship/i;
+  var RACES = /Daytona 500|Coca-Cola 600|Championship|Monaco|Indianapolis/i;
   var GULF = {'GLEX': 'Global Express', 'GL5T': 'Global 5000', 'GL7T': 'Global 7500'};
   var TITLE_RULES = [
-    ['Super Bowl', 'Super Bowl'], ['World Series', 'World Series'], ['National Championship', 'National Championship'],
-    ['Playoff', 'College Football Playoff'], ['NLCS|ALCS|NLDS|ALDS|Wild Card', 'Baseball playoffs']
+    ['nfl', 'Super Bowl', 'Super Bowl'], ['mlb', 'World Series', 'World Series'], ['mlb', 'NLCS|ALCS|NLDS|ALDS|Wild Card', 'Baseball playoffs'],
+    ['cfb', 'National Championship', 'National Championship'], ['cfb', 'Playoff', 'College Football Playoff'],
+    ['nba', 'NBA Finals', 'NBA Finals'], ['nhl', 'Stanley Cup Final', 'Stanley Cup Final'],
+    ['cbb', 'National Championship', 'National Championship'], ['cbb', 'Basketball Championship', 'NCAA Tournament']
   ];
+  var LEAGUES = {cfb: 'College football', nfl: 'Pro football', mlb: 'Baseball', nba: 'NBA', cbb: 'College basketball', nhl: 'NHL hockey',
+    mls: 'MLS', epl: 'Premier League', ucl: 'Champions League'};
+  var PLAYOFFS = {nfl: 'NFL playoffs', nba: 'NBA playoffs', nhl: 'NHL playoffs', mlb: 'Baseball playoffs'};
 
   // type code prefix -> (friendly name, art shape). First match wins. Same order as app.py.
   var TYPE_ROWS = [
@@ -73,9 +88,9 @@
   // The drawings that exist in web/art (no filesystem in a browser). Keep in step with the folder;
   // a test in tests/js checks this list against the files.
   var ART = new Set([
-    'baseball', 'bizjet', 'fighter', 'football', 'heli', 'jumbo', 'lowprop', 'military',
+    'baseball', 'basketball', 'bizjet', 'fighter', 'football', 'heli', 'hockey', 'jumbo', 'lowprop', 'military',
     'narrow', 'narrow-american', 'narrow-delta', 'narrow-frontier', 'narrow-southwest', 'narrow-united',
-    'prop', 'regional', 'regional-delta', 'turboprop', 'wide', 'wide-delta', 'wide-fedex', 'wide-ups'
+    'prop', 'regional', 'regional-delta', 'soccer', 'turboprop', 'wide', 'wide-delta', 'wide-fedex', 'wide-ups'
   ]);
 
   var DEFAULT_TZ = 'America/New_York';
@@ -199,14 +214,14 @@
     var tv = new Set();
     (c.broadcasts || []).forEach(function (b) { (b.names || []).forEach(function (n) { tv.add(n); }); });
     var post = !!(ev.season && ev.season.type === 3);
+    var slug = (ev.season && ev.season.slug) || '', national = intersects(tv, NATIONAL), ranked = 0;
     var v = 0, i, t, cur;
-    if (sport === 'cfb') {
-      var ranked = 0;
       for (i = 0; i < teams.length; i++) {
         t = teams[i];
         cur = t.curatedRank && t.curatedRank.current != null ? t.curatedRank.current : 99;
         if (cur <= 25) ranked++;
       }
+    if (sport === 'cfb') {
       v = [0, 220, 420][Math.min(ranked, 2)];
       if (notes.indexOf('Playoff') >= 0 || notes.indexOf('National Championship') >= 0) v = 800;
       else if (post || notes.indexOf('Bowl') >= 0) v += 250;
@@ -215,7 +230,19 @@
       v = notes.indexOf('Super Bowl') >= 0 ? 1500 : post ? 800 : 230;
       if (solo) v += 180; // the only game on is the national one
     } else if (sport === 'mlb') {
-      v = notes.indexOf('World Series') >= 0 ? 1200 : post ? 700 : (intersects(tv, NATIONAL) ? 210 : 0);
+      v = notes.indexOf('World Series') >= 0 ? 1200 : post ? 700 : (national ? 210 : 0);
+    } else if (sport === 'nba') {
+      v = notes.indexOf('NBA Finals') >= 0 ? 1100 : post ? 600 : national ? 205 : 0;
+    } else if (sport === 'cbb') {
+      v = notes.indexOf('National Championship') >= 0 ? 1100 : notes.indexOf('Basketball Championship') >= 0 ? 650 : [0, 200, 400][Math.min(ranked, 2)];
+    } else if (sport === 'nhl') {
+      v = notes.indexOf('Stanley Cup Final') >= 0 ? 1000 : post ? 550 : national ? 200 : 0;
+    } else if (sport === 'ucl') {
+      v = slug === 'final' ? 1000 : slug === '' || slug === 'league-phase' ? 260 : 450;
+    } else if (sport === 'epl') {
+      v = 190;
+    } else if (sport === 'mls') {
+      v = slug === '' || slug === 'regular-season' ? 120 : 400;
     }
     var favs = favTeams || [];
     for (i = 0; i < favs.length; i++) {
@@ -224,12 +251,11 @@
         break;
       }
     }
-    if (v && intersects(tv, NATIONAL)) v += 40;
+    if (v && sport !== 'mls' && intersects(tv, NATIONAL)) v += 40;
     var st = ev.status;
     if (v && st.type.state === 'in') {
       var diff = Math.abs(intScore(teams[0].score) - intScore(teams[1].score));
-      var period = st.period || 0;
-      if ((sport === 'mlb' && period >= 8 && diff <= 2) || (sport !== 'mlb' && period >= 4 && diff <= 8)) v += 200;
+      if ((st.period || 0) >= TENSE[sport][0] && diff <= TENSE[sport][1]) v += TENSE[sport][2];
     }
     return [v, notes];
   }
@@ -239,29 +265,60 @@
     var n = st.type.name || '';
     if (n.indexOf('DELAY') >= 0) return 'Delayed';
     if (n.indexOf('HALFTIME') >= 0) return 'Halftime';
+    if (n.indexOf('SHOOTOUT') >= 0) return 'Shootout';
     if (sport === 'mlb') {
       return String(st.type.shortDetail || '').replace(/Bot /g, 'Bottom ').replace(/Mid /g, 'Middle ');
     }
     var p = st.period || 0;
-    if (p > 4) return 'Overtime';
-    if (n.indexOf('END_PERIOD') >= 0) return 'End of ' + (ORD[p] || '4th') + ' quarter';
-    return (ORD[p] || '4th') + ' quarter';
+    if (KINDS[sport] === 'soccer') {
+      var min = /^\d+'/.exec(String(st.type.shortDetail || ''));
+      return min ? min[0] : p > 2 ? 'Extra time' : p === 2 ? '2nd half' : '1st half';
+    }
+    var part = sport === 'cbb' ? 'half' : sport === 'nhl' ? 'period' : 'quarter', last = sport === 'cbb' ? 2 : sport === 'nhl' ? 3 : 4;
+    if (p > last) return 'Overtime';
+    var text = (ORD[p] || (p > 3 ? '4th' : '1st')) + ' ' + part;
+    return n.indexOf('END_PERIOD') >= 0 ? 'End of ' + text : text;
   }
 
   function teamName(sport, t) {
-    return sport === 'cfb' ? t.team.location : (t.team.shortDisplayName || t.team.displayName);
+    return sport === 'cfb' || sport === 'cbb' ? t.team.location : (t.team.shortDisplayName || t.team.displayName);
   }
 
-  function titleFor(notes, sport) {
+  function titleFor(notes, sport, post) {
     for (var i = 0; i < TITLE_RULES.length; i++) {
-      if (new RegExp(TITLE_RULES[i][0]).test(notes)) return TITLE_RULES[i][1];
+      if (TITLE_RULES[i][0] === sport && new RegExp(TITLE_RULES[i][1]).test(notes)) return TITLE_RULES[i][2];
     }
-    return {cfb: 'College football', nfl: 'Pro football', mlb: 'Baseball'}[sport];
+    return (post && PLAYOFFS[sport]) || LEAGUES[sport];
   }
 
   function parseDt(s) {
     var d = new Date(String(s));
     return isNaN(d.getTime()) ? null : d;
+  }
+
+  function raceComp(e) {
+    return e.competitions.filter(function (c) { return c.type && c.type.abbreviation === 'Race'; })[0] || e.competitions[e.competitions.length - 1];
+  }
+  function fieldState(sport, e) {
+    if (sport === 'golf') return e.status.type.state;
+    var c = raceComp(e);
+    return c && c.status && c.status.type ? c.status.type.state : '';
+  }
+
+  /** feeds = [[key, items]]. Fresh headlines, taking turns between the chosen sources. Same rules as app.py. */
+  function pickNews(feeds, now) {
+    var rows = feeds.map(function (f) {
+      return f[1].map(function (x) {
+        var title = String(x.title), source = NEWS_SOURCES[f[0]], cut = title.lastIndexOf(' - ');
+        if (f[0] === 'local' && cut >= 0) { source = title.slice(cut + 3); title = title.slice(0, cut); }
+        return {title: title, source: source, at: x.at};
+      }).filter(function (x) { return now - x.at <= 36 * 3600 && x.title.length >= 15 && x.title.length <= 140; }).slice(0, 6);
+    });
+    var out = [], used = new Set();
+    for (var i = 0; i < 6; i++) rows.forEach(function (r) {
+      if (r[i] && !used.has(r[i].title)) { used.add(r[i].title); out.push({title: r[i].title, source: r[i].source}); }
+    });
+    return out.slice(0, 12);
   }
 
   function compTeams(e) {
@@ -290,9 +347,11 @@
       night_start: clampInt(s.night_start, 0, 23, 23),
       night_end: clampInt(s.night_end, 0, 23, 7),
       tz: validTz(s.tz) ? s.tz : deviceTz(),
-      sports: [], teams: []
+      sports: [], teams: [],
+      news: Array.isArray(s.news) ? Object.keys(NEWS).filter(function (k) { return s.news.indexOf(k) >= 0; }) : [],
+      news_place: typeof s.news_place === 'string' ? s.news_place.replace(/\s+/g, ' ').trim().slice(0, 60) : ''
     };
-    var want = Array.isArray(s.sports) ? s.sports : Object.keys(SPORTS);
+    var want = Array.isArray(s.sports) ? s.sports : DEFAULT_SPORTS;
     Object.keys(SPORTS).forEach(function (k) { if (want.indexOf(k) >= 0) cfg.sports.push(k); });
     var teams = Array.isArray(s.teams) ? s.teams : [];
     cfg.teams = teams.map(function (t) { return String(t).slice(0, 60); })
@@ -341,13 +400,13 @@
     var openMeteo = trimSlash(opts.openMeteo || 'https://api.open-meteo.com');
     var cfg = normalizeSettings(settings);
     var started = nowFn();
-    var S = {planes: [], sports: [], next: null, weather: null, last_plane: null};
-    var ok = {planes: 0, sports: 0, weather: 0};
+    var S = {planes: [], sports: [], next: null, weather: null, last_plane: null, news: []};
+    var ok = {planes: 0, sports: 0, weather: 0, news: 0}, kept = {};
     var seen = new Set();
     var liveSeen = new Set(), finals = new Map();
     var upcoming = [], upAt = 0;
     var halted = false;
-    var weatherNextAt = 0;
+    var weatherNextAt = 0, newsNextAt = 0;
     var routes = new Map(), aircraft = new Map();
 
     function now() { return nowFn(); }
@@ -453,12 +512,12 @@
 
     function fetchScores(sport, date) {
       var u = relay + '/v1/scores?sport=' + encodeURIComponent(sport);
-      if (sport !== 'golf') u += '&date=' + date;
+      if (FIELDS.indexOf(sport) < 0) u += '&date=' + date;
       return requestJson(fetchFn, u, null, timeoutMs()).then(function (j) {
         return ((j && j.events) || []).filter(function (e) {
           try {
             var ts = e.competitions[0].competitors;
-            return !!e.status.type.state && (sport === 'golf' || (!!e.id && !!e.date && ts.length === 2 && !!ts[0].team && !!ts[1].team));
+            return !!e.status.type.state && (FIELDS.indexOf(sport) >= 0 || (!!e.id && !!e.date && ts.length === 2 && !!ts[0].team && !!ts[1].team));
           } catch (x) { return false; }
         });
       });
@@ -470,11 +529,27 @@
       var n0 = now();
       var nowD = new Date(n0 * 1000);
       var today = localDateStr(new Date(n0 * 1000 - 4 * 3600 * 1000), cfg.tz);
-      var pages = {football: [], baseball: []};
+      var pages = {football: [], baseball: [], basketball: [], hockey: [], soccer: []};
+
+      // Ask a league again only when it can have changed: now if a game is on, near the first start, or in 15 minutes.
+      function fetchDue(sport) {
+        var k = kept[sport];
+        if (k && k.day === today && now() < k.again) return Promise.resolve(k.evs);
+        return fetchScores(sport, today).then(function (evs) {
+          var again = now() + 900, field = FIELDS.indexOf(sport) >= 0;
+          evs.forEach(function (e) {
+            var state = field ? fieldState(sport, e) : e.status.type.state, at = parseDt(e.date);
+            if (state === 'in') again = 0;
+            else if (!field && state === 'pre' && at) again = Math.min(again, at.getTime() / 1000);
+          });
+          kept[sport] = {day: today, evs: evs, again: again};
+          return evs;
+        });
+      }
       var anyLive = false;
 
       function oneFeed(sport) {
-        return fetchScores(sport, today).then(function (evs) {
+        return fetchDue(sport).then(function (evs) {
           var playing = 0, i;
           for (i = 0; i < evs.length; i++) if (evs[i] && evs[i].status && evs[i].status.type && evs[i].status.type.state === 'in') playing++;
           evs.forEach(function (e) {
@@ -487,9 +562,9 @@
             if (!v || (state === 'post' && now() - (finals.get(e.id) || 0) > 1800)) return;
             var ts = compTeams(e);
             var s = ts.map(function (t) { return intScore(t.score); });
-            pages[sport === 'mlb' ? 'baseball' : 'football'].push({
+            pages[KINDS[sport]].push({
               rank: v - (state === 'post' ? 150 : 0),
-              title: titleFor(notes, sport),
+              title: titleFor(notes, sport, !!(e.season && e.season.type === 3)),
               status: statusText(sport, e.status),
               teams: ts.map(function (t, idx) {
                 return {name: teamName(sport, t), score: s[idx], lead: s[idx] > s[1 - idx]};
@@ -505,38 +580,32 @@
 
       return chain.then(function () {
         var out = [];
-        ['football', 'baseball'].forEach(function (kind) {
+        Object.keys(pages).forEach(function (kind) {
           var games = pages[kind];
           games.sort(function (a, b) { return b.rank - a.rank; });
           if (games.length) out.push({kind: kind, rank: games[0].rank, games: games.slice(0, 3)});
         });
-        if (cfg.sports.indexOf('golf') < 0) return out;
-        return fetchScores('golf').catch(function () { miss(); return []; }).then(function (evs) {
-          evs.forEach(function (e) {
-            if (!e || !e.status || !e.status.type) return;
-            var st = e.status.type.state, major = MAJORS.test(e.name || '');
-            var comp = e.competitions[0];
-            var rnd = (comp.status && comp.status.period) || 0;
-            if (st !== 'in' || !(major || rnd >= 3)) return;
-            anyLive = true;
-            var lead = comp.competitors.slice().sort(function (a, b) {
-              return (a.order == null ? 999 : a.order) - (b.order == null ? 999 : b.order);
-            }).slice(0, 3).filter(function (c) { return c.athlete; }).map(function (c) {
-              var full = String(c.athlete.displayName == null ? '' : c.athlete.displayName);
-              var sp = full.indexOf(' ');
-              return {name: sp < 0 ? full : full.slice(sp + 1), score: typeof c.score === 'string' ? c.score : 'E'};
-            });
-            if (lead.length) {
-              out.push({
-                kind: 'golf', rank: major ? 650 : 230,
-                title: String(e.name || '').replace(/^Masters Tournament$/, 'The Masters'),
-                status: rnd >= 4 ? 'Final round' : 'Round ' + rnd,
-                leaders: lead
+        var chain3 = Promise.resolve();
+        FIELDS.filter(function (k) { return cfg.sports.indexOf(k) >= 0; }).forEach(function (sport) {
+          chain3 = chain3.then(function () { return fetchDue(sport); }).catch(function () { miss(); return []; }).then(function (evs) {
+            evs.forEach(function (e) {
+              var golf = sport === 'golf', major = (golf ? MAJORS : RACES).test(e.name || '');
+              var comp = golf ? e.competitions[0] : raceComp(e), rnd = (comp.status && comp.status.period) || 0;
+              if (fieldState(sport, e) !== 'in' || (golf && !(major || rnd >= 3))) return;
+              anyLive = true;
+              var lead = comp.competitors.slice().sort(function (a, b) { return (a.order || 999) - (b.order || 999); }).slice(0, 3)
+                .filter(function (c) { return c.athlete; }).map(function (c, n) {
+                  var full = String(c.athlete.displayName == null ? '' : c.athlete.displayName), sp = full.indexOf(' ');
+                  return {name: sp < 0 ? full : full.slice(sp + 1), score: golf ? (typeof c.score === 'string' ? c.score : 'E') : String(n + 1)};
+                });
+              if (lead.length) out.push({
+                kind: golf ? 'golf' : 'racing', rank: major ? 650 : 230, title: String(e.name || '').replace(/^Masters Tournament$/, 'The Masters'),
+                status: golf ? (rnd >= 4 ? 'Final round' : 'Round ' + rnd) : rnd ? 'Lap ' + rnd : 'Starting', leaders: lead
               });
-            }
+            });
           });
-          return out;
         });
+        return chain3.then(function () { return out; });
       }).then(function (out) {
         if (failed && failed === cfg.sports.length) throw new Error('No sports feed could be reached');
         out.sort(function (a, b) { return b.rank - a.rank; });
@@ -593,7 +662,7 @@
           soon.forEach(function (g, i) {
             if (keys[i] === first && (!best || g.v > best.v)) best = g;
           });
-          nxt = {teams: best.teams, when: whenText(best.dt, cfg.tz, nowDate)};
+          nxt = {teams: best.teams, when: whenText(best.dt, cfg.tz, nowDate), at: Math.floor(best.dt.getTime() / 1000)};
         }
         if (halted) return false;
         S.sports = out;
@@ -624,6 +693,22 @@
       });
     }
 
+    function pollNews() {
+      if (halted) return Promise.resolve(false);
+      var keys = cfg.news.filter(function (k) { return k !== 'local' || cfg.news_place; }), feeds = [], failed = 0;
+      return Promise.all(keys.map(function (k, i) {
+        var u = relay + '/v1/news?feed=' + k + (k === 'local' ? '&place=' + encodeURIComponent(cfg.news_place) : '');
+        return requestJson(fetchFn, u, null, timeoutMs()).then(function (j) { feeds[i] = [k, j.items || []]; }, function () { failed++; });
+      })).then(function () {
+        if (halted) return false;
+        feeds = feeds.filter(Boolean);
+        if (feeds.length || !failed) S.news = pickNews(feeds, now());
+        if (feeds.length) ok.news = now();
+        newsNextAt = now() + (failed ? 120 : 900);
+        return !failed;
+      });
+    }
+
     function isNight() {
       var h = localParts(new Date(now() * 1000), cfg.tz).h;
       return nightHour(h, cfg.night_start, cfg.night_end);
@@ -639,7 +724,7 @@
       var t = now(), h = localParts(new Date(t * 1000), cfg.tz).h;
       var out = {
         planes: S.planes.slice(), sports: S.sports.slice(), next: S.next, weather: S.weather,
-        last_plane: S.last_plane, offline: false, night: false, tz: cfg.tz
+        last_plane: S.last_plane, news: t - ok.news > 7200 ? [] : S.news.slice(), offline: false, night: false, tz: cfg.tz
       };
       if (t - ok.planes > 90) out.planes = [];
       if (t - ok.sports > 660) out.sports = []; // idle polls are 5 minutes apart
@@ -664,7 +749,8 @@
         seen.clear();
         weatherNextAt = 0;
       }
-      S.sports = []; S.next = null;
+      S.sports = []; S.next = null; kept = {};
+      if (JSON.stringify([old.news, old.news_place]) !== JSON.stringify([next.news, next.news_place])) { S.news = []; newsNextAt = 0; }
       upAt = 0; // refresh scores and rescan for the next big game at once
       return {moved: moved, settings: cfg};
     }
@@ -679,6 +765,8 @@
       pollPlanes: pollPlanes,
       pollSports: pollSports,
       pollWeather: pollWeather,
+      pollNews: pollNews,
+      newsDue: function () { return cfg.news.length > 0 && now() >= newsNextAt; },
       snapshot: snapshot,
       update: update,
       describe: describe,
@@ -709,9 +797,9 @@
     var clearI = opts.clearInterval || clearInterval;
     var stopped = false;
     var hidden = doc ? (doc.visibilityState === 'hidden' || !!doc.hidden) : false;
-    var timers = {planes: null, sports: null, weather: null};
-    var busy = {planes: false, sports: false, weather: false};
-    var rerun = {planes: false, sports: false, weather: false};
+    var timers = {planes: null, sports: null, weather: null, news: null};
+    var busy = {planes: false, sports: false, weather: false, news: false};
+    var rerun = {planes: false, sports: false, weather: false, news: false};
     var hourTimer = null;
 
     function wanted(name) {
@@ -731,6 +819,8 @@
       if (name === 'planes') p = session.pollPlanes().then(function () { return DELAY.planes; });
       else if (name === 'sports') {
         p = session.pollSports().then(function (live) { return live ? DELAY.sportsLive : DELAY.sportsIdle; });
+      } else if (name === 'news') {
+        p = session.pollNews().then(function (good) { return good ? 900000 : 120000; });
       } else {
         p = session.pollWeather().then(function (good) { return good ? DELAY.weather : DELAY.weatherErr; });
       }
@@ -767,19 +857,22 @@
       if (wanted('weather')) {
         if (!busy.weather && timers.weather == null && session.weatherDue()) runFeed('weather');
       } else clearFeedTimer('weather');
+      if (wanted('news')) {
+        if (!busy.news && timers.news == null && session.newsDue()) runFeed('news');
+      } else clearFeedTimer('news');
       scheduleHourCheck();
     }
     function onVis() {
       hidden = doc.visibilityState === 'hidden' || !!doc.hidden;
       if (hidden) {
         resting = true;
-        clearFeedTimer('planes'); clearFeedTimer('sports'); clearFeedTimer('weather');
+        clearFeedTimer('planes'); clearFeedTimer('sports'); clearFeedTimer('weather'); clearFeedTimer('news');
       } else {
         check();
       }
     }
     function pauseAll() {
-      clearFeedTimer('planes'); clearFeedTimer('sports'); clearFeedTimer('weather');
+      clearFeedTimer('planes'); clearFeedTimer('sports'); clearFeedTimer('weather'); clearFeedTimer('news');
     }
     if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', onVis);
 
@@ -796,6 +889,7 @@
           if (busy.weather) rerun.weather = true;
         }
         if (busy.sports) rerun.sports = true;
+        if (session.newsDue()) { clearFeedTimer('news'); if (busy.news) rerun.news = true; }
         if (!hidden) check();
         scheduleHourCheck();
         return r;
@@ -854,9 +948,10 @@
     start: start,
     geocode: geocode,
     teams: teams,
+    SPORTS: SPORTS, TEAM_SPORTS: Object.keys(KINDS), DEFAULT_SPORTS: DEFAULT_SPORTS, NEWS: NEWS,
     // exposed for tests and for anyone porting further
     _test: {
-      SPORTS: SPORTS, FEEDS: FEEDS, COMPASS: COMPASS, NATIONAL: NATIONAL, MAJORS: MAJORS, GULF: GULF,
+      SPORTS: SPORTS, FEEDS: FEEDS, NEWS: NEWS, pickNews: pickNews, COMPASS: COMPASS, NATIONAL: NATIONAL, MAJORS: MAJORS, GULF: GULF,
       AIRLINES: AIRLINES, TYPES: TYPES, ART: ART, DELAY: DELAY,
       miles: miles, bearing: bearing, routeOk: routeOk, city: city, pyRound: pyRound, evenRound: evenRound,
       scoreGame: scoreGame, statusText: statusText, titleFor: titleFor, teamName: teamName, whenText: whenText,

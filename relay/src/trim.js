@@ -47,7 +47,9 @@ function trimEventStatus(status) {
 
 function trimCompetitionStatus(status) {
   if (!status || typeof status !== 'object') return undefined;
-  return pick(status, ['period']);
+  const out = pick(status, ['period']);
+  if (status.type && has(status.type, 'state')) out.type = { state: status.type.state };
+  return out;
 }
 
 function trimTeam(team) {
@@ -106,14 +108,18 @@ export function trimEspn(raw, sport) {
   const events = [];
   for (const ev of raw.events) {
     if (!ev || typeof ev !== 'object' || !Array.isArray(ev.competitions)) continue;
-    const comp = trimCompetition(ev.competitions[0]);
+    const field = sport === 'golf' || sport === 'nascar' || sport === 'f1';
+    const race = field && sport !== 'golf' && (ev.competitions.find((c) => c?.type?.abbreviation === 'Race') || ev.competitions.at(-1));
+    const comp = trimCompetition(race || ev.competitions[0]);
+    // only the leaders are shown, so the rest of a long field stays here
+    if (field && comp?.competitors) comp.competitors = comp.competitors.sort((a, b) => (a.order || 999) - (b.order || 999)).slice(0, 5);
     if (!comp) continue;
     const e = {};
     if (has(ev, 'id')) e.id = ev.id;
-    if (sport === 'golf' && has(ev, 'name')) e.name = ev.name;
+    if (field && has(ev, 'name')) e.name = ev.name;
     if (has(ev, 'date')) e.date = ev.date;
     if (ev.season && typeof ev.season === 'object' && has(ev.season, 'type')) {
-      e.season = { type: ev.season.type };
+      e.season = pick(ev.season, ['type', 'slug']);
     }
     const status = trimEventStatus(ev.status);
     if (status) e.status = status;
@@ -121,6 +127,30 @@ export function trimEspn(raw, sport) {
     events.push(e);
   }
   return { events };
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', eacute: '\u00e9' };
+function decode(s) {
+  return s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]+);/gi, (all, code) => {
+    if (code[0] !== '#') return ENTITIES[code] ?? all;
+    const n = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
+  });
+}
+
+// Headlines and times, nothing else. Pages must still show titles as plain text.
+export function trimNews(xml) {
+  if (typeof xml !== 'string' || !xml.includes('<item')) throw new TypeError('expected an RSS feed');
+  const items = [];
+  for (const [item] of [...xml.matchAll(/<item\b[\s\S]*?<\/item>/g)].slice(0, 40)) {
+    const t = /<title>([\s\S]*?)<\/title>/.exec(item);
+    const d = /<pubDate>([\s\S]*?)<\/pubDate>/.exec(item);
+    if (!t || !d) continue;
+    const at = Math.floor(Date.parse(d[1].trim()) / 1000);
+    const title = decode(t[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    if (Number.isFinite(at)) items.push({ title, at });
+  }
+  return { items };
 }
 
 export function trimTeams(raw) {

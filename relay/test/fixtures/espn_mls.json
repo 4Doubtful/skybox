@@ -1,0 +1,379 @@
+{
+ "events": [
+  {
+   "id": "761903",
+   "date": "2026-10-24T17:30Z",
+   "name": "Nashville SC at CF Montr\u00e9al",
+   "season": {
+    "year": 2026,
+    "type": 13846,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+6'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "CF Montr\u00e9al",
+        "location": "CF Montr\u00e9al",
+        "shortDisplayName": "CF Montr\u00e9al",
+        "id": "9720"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "order": 1,
+       "team": {
+        "displayName": "Nashville SC",
+        "location": "Nashville SC",
+        "shortDisplayName": "Nashville",
+        "id": "18986"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+6'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "761890",
+   "date": "2026-10-24T19:30Z",
+   "name": "Toronto FC at Columbus Crew",
+   "season": {
+    "year": 2026,
+    "type": 13846,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+8'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "4",
+       "order": 0,
+       "team": {
+        "displayName": "Columbus Crew",
+        "location": "Columbus Crew",
+        "shortDisplayName": "Columbus",
+        "id": "183"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "order": 1,
+       "team": {
+        "displayName": "Toronto FC",
+        "location": "Toronto FC",
+        "shortDisplayName": "Toronto",
+        "id": "7318"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+8'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "761891",
+   "date": "2026-10-24T21:30Z",
+   "name": "Inter Miami CF at Red Bull New York",
+   "season": {
+    "year": 2026,
+    "type": 13846,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 5400.0,
+      "displayClock": "90'+5'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "Red Bull New York",
+        "location": "Red Bull New York",
+        "shortDisplayName": "Red Bull NY",
+        "id": "190"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Inter Miami CF",
+        "location": "Inter Miami CF",
+        "shortDisplayName": "Miami",
+        "id": "20232"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 5400.0,
+    "displayClock": "90'+5'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "761893",
+   "date": "2026-10-24T23:30Z",
+   "name": "Chicago Fire FC at Atlanta United FC",
+   "season": {
+    "year": 2026,
+    "type": 13846,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 2160.0,
+      "displayClock": "36'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "2",
+       "order": 0,
+       "team": {
+        "displayName": "Atlanta United FC",
+        "location": "Atlanta United FC",
+        "shortDisplayName": "Atlanta",
+        "id": "18418"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "3",
+       "order": 1,
+       "team": {
+        "displayName": "Chicago Fire FC",
+        "location": "Chicago Fire FC",
+        "shortDisplayName": "Chicago",
+        "id": "182"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 2160.0,
+    "displayClock": "36'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  },
+  {
+   "id": "761895",
+   "date": "2026-10-24T23:30Z",
+   "name": "FC Cincinnati at D.C. United",
+   "season": {
+    "year": 2026,
+    "type": 13846,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "clock": 2100.0,
+      "displayClock": "35'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "D.C. United",
+        "location": "D.C. United",
+        "shortDisplayName": "D.C. United",
+        "id": "193"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "order": 1,
+       "team": {
+        "displayName": "FC Cincinnati",
+        "location": "FC Cincinnati",
+        "shortDisplayName": "Cincinnati",
+        "id": "18267"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 2100.0,
+    "displayClock": "35'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   }
+  }
+ ]
+}

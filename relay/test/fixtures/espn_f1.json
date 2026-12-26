@@ -1,0 +1,605 @@
+{
+ "events": [
+  {
+   "id": "600057451",
+   "date": "2026-12-04T09:30Z",
+   "name": "Etihad Airways Abu Dhabi Grand Prix",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "FP1"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 25,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "Charles Leclerc",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "Lewis Hamilton",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Ayumu Iwasa",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Frederik Vesti",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Lando Norris",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Oliver Bearman",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Pierre Gasly",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Carlos Sainz",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Arvid Lindblad",
+        "id": null
+       }
+      }
+     ]
+    },
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "FP2"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 30,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Lando Norris",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "George Russell",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "Charles Leclerc",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Isack Hadjar",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Lewis Hamilton",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Pierre Gasly",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Nico H\u00fclkenberg",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Gabriel Bortoleto",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Franco Colapinto",
+        "id": null
+       }
+      }
+     ]
+    },
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "FP3"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 17,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Lando Norris",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "George Russell",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Isack Hadjar",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Lewis Hamilton",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Charles Leclerc",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Arvid Lindblad",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Gabriel Bortoleto",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Liam Lawson",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Nico H\u00fclkenberg",
+        "id": null
+       }
+      }
+     ]
+    },
+    {
+     "type": {
+      "id": "2",
+      "abbreviation": "Qual"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 15,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Isack Hadjar",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "George Russell",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Lewis Hamilton",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Lando Norris",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Charles Leclerc",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Arvid Lindblad",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Liam Lawson",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Pierre Gasly",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Nico H\u00fclkenberg",
+        "id": null
+       }
+      }
+     ]
+    },
+    {
+     "type": {
+      "id": "3",
+      "abbreviation": "Race"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 58,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Apple TV"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Max Verstappen",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "Oscar Piastri",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "Kimi Antonelli",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "George Russell",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Lando Norris",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Lewis Hamilton",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Charles Leclerc",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Isack Hadjar",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Pierre Gasly",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Oliver Bearman",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Franco Colapinto",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Nico H\u00fclkenberg",
+        "id": null
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 25,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ]
+}

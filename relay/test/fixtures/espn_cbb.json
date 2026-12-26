@@ -1,0 +1,444 @@
+{
+ "events": [
+  {
+   "id": "401921675",
+   "date": "2026-12-19T22:00Z",
+   "name": "Gonzaga Bulldogs at Michigan State Spartans",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 2,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Acrisure Series"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "CBS"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "76",
+       "order": 0,
+       "curatedRank": {
+        "current": 4
+       },
+       "team": {
+        "displayName": "Michigan State Spartans",
+        "location": "Michigan State",
+        "shortDisplayName": "Michigan St",
+        "id": "127"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "74",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Gonzaga Bulldogs",
+        "location": "Gonzaga",
+        "shortDisplayName": "Gonzaga",
+        "id": "2250"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  },
+  {
+   "id": "401924862",
+   "date": "2026-12-19T21:30Z",
+   "name": "Quinnipiac Bobcats at UCLA Bruins",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 2,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "NBCSN"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "114",
+       "order": 0,
+       "curatedRank": {
+        "current": 9
+       },
+       "team": {
+        "displayName": "UCLA Bruins",
+        "location": "UCLA",
+        "shortDisplayName": "UCLA",
+        "id": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "46",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Quinnipiac Bobcats",
+        "location": "Quinnipiac",
+        "shortDisplayName": "Quinnipiac",
+        "id": "2514"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  },
+  {
+   "id": "401909747",
+   "date": "2026-12-19T23:30Z",
+   "name": "Arkansas Razorbacks at Arizona Wildcats",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "6",
+      "abbreviation": "TRNMNT"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 2,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Desert Diamond Hall of Fame Series - Phoenix"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "81",
+       "order": 0,
+       "curatedRank": {
+        "current": 11
+       },
+       "team": {
+        "displayName": "Arizona Wildcats",
+        "location": "Arizona",
+        "shortDisplayName": "Arizona",
+        "id": "12"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "72",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Arkansas Razorbacks",
+        "location": "Arkansas",
+        "shortDisplayName": "Arkansas",
+        "id": "8"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  },
+  {
+   "id": "401909793",
+   "date": "2026-12-19T17:00Z",
+   "name": "Kansas Jayhawks at Ohio State Buckeyes",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 2,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "CBS Sports Classic"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "CBS"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "82",
+       "order": 0,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "Ohio State Buckeyes",
+        "location": "Ohio State",
+        "shortDisplayName": "Ohio State",
+        "id": "194"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "90",
+       "order": 1,
+       "curatedRank": {
+        "current": 12
+       },
+       "team": {
+        "displayName": "Kansas Jayhawks",
+        "location": "Kansas",
+        "shortDisplayName": "Kansas",
+        "id": "2305"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  },
+  {
+   "id": "401920466",
+   "date": "2026-12-20T01:30Z",
+   "name": "DePaul Blue Demons at St. John's Red Storm",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0:00",
+      "period": 2,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Peacock"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "72",
+       "order": 0,
+       "curatedRank": {
+        "current": 14
+       },
+       "team": {
+        "displayName": "St. John's Red Storm",
+        "location": "St. John's",
+        "shortDisplayName": "St John's",
+        "id": "2599"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "61",
+       "order": 1,
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "displayName": "DePaul Blue Demons",
+        "location": "DePaul",
+        "shortDisplayName": "DePaul",
+        "id": "305"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0:00",
+    "period": 2,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ]
+}

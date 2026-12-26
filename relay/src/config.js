@@ -8,6 +8,11 @@ export const UPSTREAM_HOSTS = new Set([
   'site.api.espn.com',
   'geocoding.geo.census.gov',
   'nominatim.openstreetmap.org',
+  'feeds.npr.org',
+  'feeds.bbci.co.uk',
+  'www.espn.com',
+  'avweb.com',
+  'news.google.com',
 ]);
 
 export const UPSTREAM_TIMEOUT_MS = 8000;
@@ -25,6 +30,7 @@ export const TTL = {
   scoresPast: 2 * 60_000,
   teams: 24 * 60 * 60_000,
   geocode: 24 * 60 * 60_000,
+  news: 10 * 60_000,
 };
 
 // How long an expired copy may be used when the upstream fails.
@@ -33,20 +39,36 @@ export const STALE = {
   planes: 0,
   scores: 10 * 60_000,
   teams: 60 * 60_000,
+  news: 60 * 60_000,
   geocode: 0,
 };
 
+// extra: added to the scoreboard query. field: one event with many players, no date needed.
 export const SCORE_SPORTS = {
-  cfb: { path: 'football/college-football', cfb: true },
+  cfb: { path: 'football/college-football', extra: { groups: '80', limit: '200' } },
   nfl: { path: 'football/nfl' },
   mlb: { path: 'baseball/mlb' },
-  golf: { path: 'golf/pga', golf: true },
+  nba: { path: 'basketball/nba' },
+  cbb: { path: 'basketball/mens-college-basketball', extra: { groups: '50', limit: '300' } },
+  nhl: { path: 'hockey/nhl' },
+  mls: { path: 'soccer/usa.1' },
+  epl: { path: 'soccer/eng.1' },
+  ucl: { path: 'soccer/uefa.champions' },
+  golf: { path: 'golf/pga', field: true },
+  nascar: { path: 'racing/nascar-premier', field: true },
+  f1: { path: 'racing/f1', field: true },
 };
 
-export const TEAM_SPORTS = {
-  cfb: 'football/college-football',
-  nfl: 'football/nfl',
-  mlb: 'baseball/mlb',
+export const TEAM_SPORTS = Object.fromEntries(
+  Object.entries(SCORE_SPORTS).filter(([, s]) => !s.field).map(([k, s]) => [k, s.path]),
+);
+
+export const NEWS_FEEDS = {
+  top: 'https://feeds.npr.org/1001/rss.xml',
+  world: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+  sports: 'https://www.espn.com/espn/rss/news',
+  aviation: 'https://avweb.com/feed/',
+  local: 'https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=',
 };
 
 export const MAX_GEOCODE_BODY = 4096;

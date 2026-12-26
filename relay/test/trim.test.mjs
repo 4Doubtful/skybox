@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLANE_FIELDS, trimEspn, trimPlanes, trimTeams } from '../src/trim.js';
+import { readFileSync } from 'node:fs';
+import { PLANE_FIELDS, trimEspn, trimNews, trimPlanes, trimTeams } from '../src/trim.js';
 import { fixture } from './helpers.mjs';
 
 const allowedEvent = new Set(['id', 'name', 'date', 'season', 'status', 'competitions']);
@@ -65,7 +66,7 @@ function checkTrimmedEvent(event, sport) {
 }
 
 test('ESPN team sports keep the fields app.py reads and drop the rest', () => {
-  for (const sport of ['cfb', 'nfl', 'mlb']) {
+  for (const sport of ['cfb', 'nfl', 'mlb', 'nba', 'cbb', 'nhl', 'mls', 'epl', 'ucl']) {
     const raw = fixture(`espn_${sport}.json`);
     const trimmed = trimEspn(raw, sport);
     assert.deepEqual(Object.keys(trimmed), ['events']);
@@ -135,7 +136,7 @@ test('ESPN trimming tolerates missing optional parts', () => {
   assert.deepEqual(trimmed.events[0], {
     id: '1',
     date: '2026-12-23T22:30Z',
-    season: { type: 2 },
+    season: { type: 2, slug: 'regular-season' },
     status: { period: 1, type: { state: 'pre', name: 'STATUS_SCHEDULED' } },
     competitions: [{ competitors: [{ homeAway: 'home', team: { displayName: 'A' } }] }],
   });
@@ -156,4 +157,21 @@ test('teams are unique display names sorted alphabetically', () => {
   ] }] }] });
   assert.deepEqual(dup, { teams: ['Alpha', 'Zeta'] });
   assert.throws(() => trimTeams({}), TypeError);
+});
+
+test('racing keeps the race itself and only the leaders', () => {
+  const f1 = trimEspn(fixture('espn_f1.json'), 'f1').events[0];
+  assert.equal(f1.competitions.length, 1);
+  assert.equal(f1.competitions[0].competitors.length, 5);
+  assert.equal(f1.competitions[0].status.type.state, 'post');
+  assert.equal(f1.competitions[0].competitors[0].athlete.displayName, 'Max Verstappen'); // winner of the race, not of practice
+  assert.ok(trimEspn(fixture('espn_nascar.json'), 'nascar').events[0].name.includes('NASCAR'));
+});
+
+test('news keeps clean headlines and times only', () => {
+  const { items } = trimNews(readFileSync(new URL('./fixtures/news.xml', import.meta.url), 'utf8'));
+  assert.deepEqual(items.map((i) => i.title), ['Storm & snow close roads in the north', 'Team\u2019s late goal wins it \u2014 again - WSB-TV'.replace('\u2019', "'"),
+    'Caf\u00e9 reopens after "long" wait alert(1)', 'Too short', 'An old headline from many days ago, not news now']);
+  assert.deepEqual(Object.keys(items[0]), ['title', 'at']);
+  assert.throws(() => trimNews('<html>blocked</html>'), TypeError);
 });

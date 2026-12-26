@@ -1,5 +1,5 @@
 import { HttpError } from './errors.js';
-import { SCORE_SPORTS, TEAM_SPORTS } from './config.js';
+import { NEWS_FEEDS, SCORE_SPORTS, TEAM_SPORTS } from './config.js';
 
 const LAT_RE = /^-?\d{1,2}(?:\.\d{1,6})?$/;
 const LON_RE = /^-?\d{1,3}(?:\.\d{1,6})?$/;
@@ -74,12 +74,12 @@ export function parseScoresParams(params) {
   checkParams(params, ['sport', 'date'], ['sport']);
   const sport = params.get('sport');
   if (!Object.hasOwn(SCORE_SPORTS, sport)) {
-    throw new HttpError(400, 'sport must be cfb, nfl, mlb or golf.');
+    throw new HttpError(400, `sport must be one of ${Object.keys(SCORE_SPORTS).join(', ')}.`);
   }
-  const isGolf = sport === 'golf';
+  const isField = Boolean(SCORE_SPORTS[sport].field);
   let date = params.get('date');
-  if (isGolf) {
-    // Golf ignores the date. Validate it only when it is present.
+  if (isField) {
+    // Golf and racing ignore the date. Validate it only when it is present.
     if (date !== null) validateDate(date);
     date = null;
   } else {
@@ -93,9 +93,19 @@ export function parseTeamsParams(params) {
   checkParams(params, ['sport'], ['sport']);
   const sport = params.get('sport');
   if (!Object.hasOwn(TEAM_SPORTS, sport)) {
-    throw new HttpError(400, 'sport must be cfb, nfl or mlb.');
+    throw new HttpError(400, `sport must be one of ${Object.keys(TEAM_SPORTS).join(', ')}.`);
   }
   return { sport };
+}
+
+export function parseNewsParams(params) {
+  checkParams(params, ['feed', 'place'], ['feed']);
+  const feed = params.get('feed');
+  if (!Object.hasOwn(NEWS_FEEDS, feed)) throw new HttpError(400, `feed must be one of ${Object.keys(NEWS_FEEDS).join(', ')}.`);
+  if (feed !== 'local') return { feed, place: '' };
+  const place = (params.get('place') || '').trim().replace(/\s+/g, ' ');
+  if (place.length < 2 || place.length > 60 || CONTROL_RE.test(place)) throw new HttpError(400, 'place must be a town name.');
+  return { feed, place };
 }
 
 export function validateGeocodeBody(body) {

@@ -4,16 +4,21 @@
 Settings live in ~/.config/skybox/config.json and are written by the setup page.
 The street address is never stored, only rounded coordinates.
 """
-import hmac, json, math, os, re, secrets, socket, sys, threading, time, urllib.parse, urllib.request
+import hmac, html, json, math, os, re, secrets, socket, sys, threading, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 CFG_PATH = os.environ.get('BOARD_CONFIG', os.path.expanduser('~/.config/skybox/config.json'))
-SPORTS = {'cfb': 'College football', 'nfl': 'NFL', 'mlb': 'Baseball', 'golf': 'Golf'}
+SPORTS = {'cfb': 'College football', 'nfl': 'NFL', 'mlb': 'Baseball', 'golf': 'Golf', 'nba': 'NBA', 'cbb': 'College basketball',
+          'nhl': 'Hockey (NHL)', 'mls': 'Soccer: MLS', 'epl': 'Soccer: Premier League', 'ucl': 'Soccer: Champions League',
+          'nascar': 'NASCAR', 'f1': 'Formula 1'}
+DEFAULT_SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl']
+NEWS = {'top': 'Top stories (NPR)', 'world': 'World (BBC)', 'sports': 'Sports (ESPN)', 'aviation': 'Aviation (AVweb)', 'local': 'Local (Google News)'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
-       'sports': list(SPORTS), 'teams': [], 'port': 8090, 'code': None, 'design': None}
+       'sports': list(DEFAULT_SPORTS), 'teams': [], 'news': [], 'news_place': '', 'port': 8090, 'code': None, 'design': None}
 FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible'), ('sports', 'planes', 'clock')
 
 
@@ -62,6 +67,8 @@ VALID = {
     'tz': lambda x: bool(ZoneInfo(x)), 'code': lambda x: x is None or isinstance(x, str) and bool(x),
     'sports': lambda x: isinstance(x, list) and all(s in SPORTS for s in x),
     'teams': lambda x: isinstance(x, list) and all(isinstance(s, str) for s in x),
+    'news': lambda x: isinstance(x, list) and all(isinstance(s, str) and s in NEWS for s in x),
+    'news_place': lambda x: isinstance(x, str) and len(x) <= 60,
     'design': lambda x: x is None or clean_design(x) == x}
 
 
@@ -104,9 +111,16 @@ def local_now():
 
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/'
 LOCK = threading.Lock()
-STATE = {'planes': [], 'sports': [], 'next': None, 'weather': None, 'last_plane': None}
+STATE = {'planes': [], 'sports': [], 'next': None, 'weather': None, 'last_plane': None, 'news': []}
 WAKE = threading.Event()  # set when settings change, so the sports feed refreshes at once
-OK_AT = {'planes': 0, 'sports': 0, 'weather': 0}
+OK_AT = {'planes': 0, 'sports': 0, 'weather': 0, 'news': 0}
+NEWS_WAKE = threading.Event()
+
+
+def get_text(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'skybox/1.0 (+https://github.com/4Doubtful/skybox)'})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return r.read(3_000_000).decode('utf-8', 'replace')
 
 
 def get(url):
@@ -269,9 +283,17 @@ def poll_planes():
 
 
 # ---------- sports ----------
-FEEDS = {'cfb': 'football/college-football', 'nfl': 'football/nfl', 'mlb': 'baseball/mlb'}
+FEEDS = {'cfb': 'football/college-football', 'nfl': 'football/nfl', 'mlb': 'baseball/mlb', 'nba': 'basketball/nba',
+         'cbb': 'basketball/mens-college-basketball', 'nhl': 'hockey/nhl', 'mls': 'soccer/usa.1', 'epl': 'soccer/eng.1', 'ucl': 'soccer/uefa.champions'}
+FIELDS = {'golf': 'golf/pga', 'nascar': 'racing/nascar-premier', 'f1': 'racing/f1'}  # one event with many players, shown as a top three
+KINDS = {'cfb': 'football', 'nfl': 'football', 'mlb': 'baseball', 'nba': 'basketball', 'cbb': 'basketball', 'nhl': 'hockey',
+         'mls': 'soccer', 'epl': 'soccer', 'ucl': 'soccer'}
 NATIONAL = {'ABC', 'NBC', 'CBS', 'Fox', 'FOX', 'ESPN', 'TNT', 'TBS', 'Prime Video', 'Netflix', 'Apple TV+', 'Apple TV'}
 MAJORS = re.compile(r'Masters|PGA Championship|U\.?S\.? Open|^The Open|Players|Ryder|Presidents|TOUR Championship', re.I)
+RACES = re.compile(r'Daytona 500|Coca-Cola 600|Championship|Monaco|Indianapolis', re.I)
+# sport -> (period when it gets tense, close margin, how much that adds)
+TENSE = {'mlb': (8, 2, 200), 'cfb': (4, 8, 200), 'nfl': (4, 8, 200), 'nba': (4, 6, 150), 'cbb': (2, 6, 150), 'nhl': (3, 1, 100),
+         'mls': (2, 1, 60), 'epl': (2, 1, 60), 'ucl': (2, 1, 60)}
 
 
 def score_game(sport, ev, solo=False):
@@ -281,10 +303,11 @@ def score_game(sport, ev, solo=False):
     notes = ' '.join(n.get('headline', '') for n in c.get('notes', []))
     names = {t['team'].get('displayName') for t in teams}
     tv = {n for b in c.get('broadcasts', []) for n in b.get('names', [])}
-    post = (ev.get('season') or {}).get('type') == 3
+    season = ev.get('season') or {}
+    post, slug = season.get('type') == 3, season.get('slug') or ''
+    ranked = sum((t.get('curatedRank') or {}).get('current', 99) <= 25 for t in teams)
     v = 0
     if sport == 'cfb':
-        ranked = sum((t.get('curatedRank') or {}).get('current', 99) <= 25 for t in teams)
         v = [0, 220, 420][ranked]
         if 'Playoff' in notes or 'National Championship' in notes: v = 800
         elif post or 'Bowl' in notes: v += 250
@@ -294,16 +317,28 @@ def score_game(sport, ev, solo=False):
         if solo: v += 180  # the only game on is the national one
     elif sport == 'mlb':
         v = 1200 if 'World Series' in notes else 700 if post else 210 if tv & NATIONAL else 0
+    elif sport == 'nba':
+        v = 1100 if 'NBA Finals' in notes else 600 if post else 205 if tv & NATIONAL else 0
+    elif sport == 'cbb':
+        v = 1100 if 'National Championship' in notes else 650 if 'Basketball Championship' in notes else [0, 200, 400][ranked]
+    elif sport == 'nhl':
+        v = 1000 if 'Stanley Cup Final' in notes else 550 if post else 200 if tv & NATIONAL else 0
+    elif sport == 'ucl':
+        v = 1000 if slug == 'final' else 260 if slug in ('', 'league-phase') else 450
+    elif sport == 'epl':
+        v = 190
+    elif sport == 'mls':
+        v = 120 if slug in ('', 'regular-season') else 400
     for i, fav in enumerate(CFG['teams']):
         if fav in names:
             v = max(v, 2000) if i == 0 else v + 300
             break
-    if v and tv & NATIONAL: v += 40
+    if v and sport != 'mls' and tv & NATIONAL: v += 40
     st = ev['status']
     if v and st['type']['state'] == 'in':
-        diff = abs(int(teams[0].get('score') or 0) - int(teams[1].get('score') or 0))
-        if (sport == 'mlb' and st['period'] >= 8 and diff <= 2) or (sport != 'mlb' and st['period'] >= 4 and diff <= 8):
-            v += 200
+        late, margin, bonus = TENSE[sport]
+        if (st.get('period') or 0) >= late and abs(int(teams[0].get('score') or 0) - int(teams[1].get('score') or 0)) <= margin:
+            v += bonus
     return v, notes
 
 
@@ -313,27 +348,39 @@ ORD = {1: '1st', 2: '2nd', 3: '3rd'}
 def status_text(sport, st):
     if st['type']['state'] == 'post':
         return 'Final'
-    n = st['type'].get('name', '')
+    n, kind = st['type'].get('name', ''), KINDS[sport]
     if 'DELAY' in n: return 'Delayed'
     if 'HALFTIME' in n: return 'Halftime'
+    if 'SHOOTOUT' in n: return 'Shootout'
     if sport == 'mlb':
         return (st['type'].get('shortDetail') or '').replace('Bot ', 'Bottom ').replace('Mid ', 'Middle ')
-    p = st.get('period', 0)
-    if p > 4: return 'Overtime'
-    if 'END_PERIOD' in n: return f'End of {ORD.get(p, "4th")} quarter'
-    return f'{ORD.get(p, "4th")} quarter'
+    p = st.get('period') or 0
+    if kind == 'soccer':
+        m = re.match(r"\d+'", st['type'].get('shortDetail') or '')
+        return m.group(0) if m else 'Extra time' if p > 2 else '2nd half' if p == 2 else '1st half'
+    part, last = ('half', 2) if sport == 'cbb' else ('period', 3) if sport == 'nhl' else ('quarter', 4)
+    if p > last: return 'Overtime'
+    t = f'{ORD.get(p, "4th" if p > 3 else "1st")} {part}'
+    return f'End of {t}' if 'END_PERIOD' in n else t
 
 
 def team_name(sport, t):
-    return t['team'].get('location') if sport == 'cfb' else t['team'].get('shortDisplayName') or t['team'].get('displayName')
+    return t['team'].get('location') if sport in ('cfb', 'cbb') else t['team'].get('shortDisplayName') or t['team'].get('displayName')
 
 
-def title_for(notes, sport):
-    for pat, name in (('Super Bowl', 'Super Bowl'), ('World Series', 'World Series'), ('National Championship', 'National Championship'),
-                      ('Playoff', 'College Football Playoff'), ('NLCS|ALCS|NLDS|ALDS|Wild Card', 'Baseball playoffs')):
-        if re.search(pat, notes):
+TITLES = [('nfl', 'Super Bowl', 'Super Bowl'), ('mlb', 'World Series', 'World Series'), ('mlb', 'NLCS|ALCS|NLDS|ALDS|Wild Card', 'Baseball playoffs'),
+          ('cfb', 'National Championship', 'National Championship'), ('cfb', 'Playoff', 'College Football Playoff'),
+          ('nba', 'NBA Finals', 'NBA Finals'), ('nhl', 'Stanley Cup Final', 'Stanley Cup Final'),
+          ('cbb', 'National Championship', 'National Championship'), ('cbb', 'Basketball Championship', 'NCAA Tournament')]
+LEAGUES = {'cfb': 'College football', 'nfl': 'Pro football', 'mlb': 'Baseball', 'nba': 'NBA', 'cbb': 'College basketball', 'nhl': 'NHL hockey',
+           'mls': 'MLS', 'epl': 'Premier League', 'ucl': 'Champions League'}
+
+
+def title_for(notes, sport, post=False):
+    for s, pat, name in TITLES:
+        if s == sport and re.search(pat, notes):
             return name
-    return {'cfb': 'College football', 'nfl': 'Pro football', 'mlb': 'Baseball'}[sport]
+    return {'nfl': 'NFL playoffs', 'nba': 'NBA playoffs', 'nhl': 'NHL playoffs', 'mlb': 'Baseball playoffs'}.get(sport, LEAGUES[sport]) if post else LEAGUES[sport]
 
 
 def when_text(dt):
@@ -348,7 +395,7 @@ def parse_dt(s):
 
 
 def scoreboard(sport, day):
-    return f'{ESPN}{FEEDS[sport]}/scoreboard?dates={day:%Y%m%d}' + ('&groups=80&limit=200' if sport == 'cfb' else '')
+    return f'{ESPN}{FEEDS[sport]}/scoreboard?dates={day:%Y%m%d}' + {'cfb': '&groups=80&limit=200', 'cbb': '&groups=50&limit=300'}.get(sport, '')
 
 
 def usable(d):
@@ -365,43 +412,62 @@ def usable(d):
     return out
 
 
-def golf_pages():
-    """Returns (pages, anything live)."""
+def field_pages(sport):
+    """Golf and racing: one event with a top three. Returns (pages, anything live)."""
     out, live = [], False
-    for e in get(ESPN + 'golf/pga/scoreboard').get('events') or []:
+    for e in get(f'{ESPN}{FIELDS[sport]}/scoreboard').get('events') or []:
         try:
-            st, major = e['status']['type']['state'], bool(MAJORS.search(e['name']))
-            comp = e['competitions'][0]
-            rnd = (comp.get('status') or {}).get('period', 0)
-            if st != 'in' or not (major or rnd >= 3):
+            comps = e['competitions']
+            comp = comps[0] if sport == 'golf' else next((c for c in comps if (c.get('type') or {}).get('abbreviation') == 'Race'), comps[-1])
+            rnd = (comp.get('status') or {}).get('period') or 0
+            if sport == 'golf':
+                state, major = e['status']['type']['state'], bool(MAJORS.search(e['name']))
+                if not (major or rnd >= 3):
+                    continue
+            else:
+                state, major = comp['status']['type']['state'], bool(RACES.search(e['name']))
+            if state != 'in':
                 continue
-            lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1], 'score': c.get('score') if isinstance(c.get('score'), str) else 'E'}
-                    for c in sorted(comp['competitors'], key=lambda c: c.get('order', 999))[:3] if c.get('athlete')]
+            top = [c for c in sorted(comp['competitors'], key=lambda c: c.get('order') or 999)[:3] if c.get('athlete')]
+            lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1],
+                     'score': (c.get('score') if isinstance(c.get('score'), str) else 'E') if sport == 'golf' else f'{i + 1}'} for i, c in enumerate(top)]
         except (KeyError, IndexError, TypeError):
             continue
         live = True
         if lead:
-            out.append({'kind': 'golf', 'rank': 650 if major else 230, 'title': re.sub(r'^Masters Tournament$', 'The Masters', e['name']),
-                        'status': 'Final round' if rnd >= 4 else f'Round {rnd}', 'leaders': lead})
+            out.append({'kind': 'golf' if sport == 'golf' else 'racing', 'rank': 650 if major else 230, 'title': re.sub(r'^Masters Tournament$', 'The Masters', e['name']),
+                        'status': ('Final round' if rnd >= 4 else f'Round {rnd}') if sport == 'golf' else f'Lap {rnd}' if rnd else 'Starting', 'leaders': lead})
     return out, live
 
 
+def next_look(evs, now):
+    """When this league is worth asking about again: now if a game is on, near the first start, or in 15 minutes."""
+    if any(e['status']['type']['state'] == 'in' for e in evs):
+        return now
+    starts = [parse_dt(e['date']).timestamp() for e in evs if e['status']['type']['state'] == 'pre']
+    return max(now, min(starts + [now + 900]))
+
+
 def poll_sports():
-    live_seen, finals, upcoming, up_at = set(), {}, [], 0
+    live_seen, finals, upcoming, up_at, kept = set(), {}, [], 0, {}
     while True:
         any_live = False
         if WAKE.is_set():
             WAKE.clear()
             up_at = 0
+            kept.clear()
         try:
             feeds = {k: p for k, p in FEEDS.items() if k in CFG['sports']}
             now = local_now()
             today = now - timedelta(hours=4)  # late games still belong to last night's date
-            pages = {'football': [], 'baseball': []}
+            pages = {k: [] for k in ('football', 'baseball', 'basketball', 'hockey', 'soccer')}
             failed = 0
-            for sport, path in feeds.items():
+            for sport in feeds:
                 try:
-                    evs = usable(get(scoreboard(sport, today)))
+                    day, evs, again = kept.get(sport, (None, None, 0))
+                    if day != today.date() or time.time() >= again:
+                        evs = usable(get(scoreboard(sport, today)))
+                        kept[sport] = (today.date(), evs, next_look(evs, time.time()))
                 except Exception as e:
                     print('sports:', sport, repr(e), file=sys.stderr)
                     failed += 1
@@ -421,21 +487,26 @@ def poll_sports():
                         continue
                     ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
                     s = [int(t.get('score') or 0) for t in ts]
-                    pages['baseball' if sport == 'mlb' else 'football'].append({
-                        'rank': v - (150 if state == 'post' else 0), 'title': title_for(notes, sport), 'status': status_text(sport, e['status']),
+                    pages[KINDS[sport]].append({
+                        'rank': v - (150 if state == 'post' else 0), 'title': title_for(notes, sport, (e.get('season') or {}).get('type') == 3), 'status': status_text(sport, e['status']),
                         'teams': [{'name': team_name(sport, t), 'score': s[i], 'lead': s[i] > s[1 - i]} for i, t in enumerate(ts)]})
             out = []
             for kind, games in pages.items():
                 games.sort(key=lambda x: -x['rank'])
                 if games:
                     out.append({'kind': kind, 'rank': games[0]['rank'], 'games': games[:3]})
-            if 'golf' in CFG['sports']:
+            for sport in FIELDS:
+                if sport not in CFG['sports']:
+                    continue
                 try:
-                    golf, live = golf_pages()
-                    out += golf
+                    found, live, again = kept.get(sport, ([], False, 0))
+                    if time.time() >= again:
+                        found, live = field_pages(sport)
+                        kept[sport] = (found, live, time.time() + (0 if live else 900))
+                    out += found
                     any_live = any_live or live
                 except Exception as e:
-                    print('sports: golf', repr(e), file=sys.stderr)
+                    print('sports:', sport, repr(e), file=sys.stderr)
                     failed += 1
             if failed and failed == len(CFG['sports']):
                 raise OSError('no sports feed could be reached')
@@ -450,6 +521,8 @@ def poll_sports():
                                 if v >= 260 and e['status']['type']['state'] == 'pre':
                                     ts = sorted(e['competitions'][0]['competitors'], key=lambda t: t.get('homeAway') == 'home')
                                     found.append({'dt': parse_dt(e['date']), 'v': v, 'teams': ' vs '.join(team_name(sport, t) or 'TBD' for t in ts)})
+                        if any(g['dt'] > now for g in found):
+                            break  # only the first day with a game is ever shown
                     upcoming, up_at = found, time.time()
                 except Exception as e:  # live scores still go out; try the calendar again in ten minutes
                     print('sports: calendar', repr(e), file=sys.stderr)
@@ -459,7 +532,7 @@ def poll_sports():
             if soon:
                 first = min(g['dt'].date() for g in soon)
                 g = max((g for g in soon if g['dt'].date() == first), key=lambda g: g['v'])
-                nxt = {'teams': g['teams'], 'when': when_text(g['dt'])}
+                nxt = {'teams': g['teams'], 'when': when_text(g['dt']), 'at': int(g['dt'].timestamp())}
             with LOCK:
                 STATE['sports'], STATE['next'], OK_AT['sports'] = out, nxt, time.time()
         except Exception as e:
@@ -490,6 +563,73 @@ def poll_weather():
             time.sleep(60)
 
 
+# ---------- news ----------
+NEWS_FEEDS = {'top': ('NPR', 'https://feeds.npr.org/1001/rss.xml'), 'world': ('BBC', 'https://feeds.bbci.co.uk/news/world/rss.xml'),
+              'sports': ('ESPN', 'https://www.espn.com/espn/rss/news'), 'aviation': ('AVweb', 'https://avweb.com/feed/'), 'local': ('Google News', '')}
+
+
+def news_url(feed, place):
+    if feed != 'local':
+        return NEWS_FEEDS[feed][1]
+    return 'https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=' + urllib.parse.quote(place + ' when:1d')
+
+
+def read_rss(xml):
+    """Headlines and times, nothing else. Titles are only ever shown as plain text."""
+    out = []
+    for item in re.findall(r'<item\b.*?</item>', xml, re.S)[:40]:
+        t, d = re.search(r'<title>(.*?)</title>', item, re.S), re.search(r'<pubDate>(.*?)</pubDate>', item, re.S)
+        if not t or not d:
+            continue
+        title = html.unescape(re.sub(r'<!\[CDATA\[(.*?)\]\]>', r'\1', t.group(1), flags=re.S))
+        try:
+            out.append({'title': re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', '', title)).strip(), 'at': int(parsedate_to_datetime(d.group(1).strip()).timestamp())})
+        except (ValueError, TypeError):
+            pass
+    return out
+
+
+def pick_news(feeds, now):
+    """feeds = [(key, items)]. Fresh headlines, taking turns between the chosen sources."""
+    rows = []
+    for key, items in feeds:
+        row = []
+        for x in items:
+            title, source = x['title'], NEWS_FEEDS[key][0]
+            if key == 'local' and ' - ' in title:
+                title, source = title.rsplit(' - ', 1)
+            if now - x['at'] <= 36 * 3600 and 15 <= len(title) <= 140:
+                row.append({'title': title, 'source': source})
+        rows.append(row[:6])
+    out, seen = [], set()
+    for i in range(6):
+        for row in rows:
+            if i < len(row) and row[i]['title'] not in seen:
+                seen.add(row[i]['title'])
+                out.append(row[i])
+    return out[:12]
+
+
+def poll_news():
+    while True:
+        NEWS_WAKE.clear()
+        feeds, failed = [], 0
+        for key in CFG['news']:
+            if key == 'local' and not CFG['news_place']:
+                continue
+            try:
+                feeds.append((key, read_rss(get_text(news_url(key, CFG['news_place'])))))
+            except Exception as e:
+                print('news:', key, repr(e), file=sys.stderr)
+                failed += 1
+        with LOCK:
+            if feeds or not failed:
+                STATE['news'] = pick_news(feeds, time.time())
+            if feeds:
+                OK_AT['news'] = time.time()
+        NEWS_WAKE.wait(120 if failed else 900)
+
+
 def clock_ok():
     """A Pi 4 has no battery clock. After a power cut its time is wrong until the network sets it."""
     return not os.path.isdir('/run/systemd/timesync') or os.path.exists('/run/systemd/timesync/synchronized')
@@ -504,6 +644,7 @@ def snapshot():
         if now - OK_AT['planes'] > 60: s['planes'] = []
         if now - OK_AT['sports'] > 300: s['sports'] = []
         if now - OK_AT['weather'] > 7200: s['weather'] = None
+        if now - OK_AT['news'] > 7200: s['news'] = []
         s['offline'] = now - max(OK_AT.values()) > 180 and now - START > 60
     s['tz'], s['clock'], s['design'] = CFG['tz'], clock_ok(), CFG['design']
     if CFG['lat'] is None:
@@ -552,8 +693,8 @@ def team_list(sport):
 
 
 def public_settings():
-    return {'configured': CFG['lat'] is not None, 'sport_names': SPORTS,
-            **{k: CFG[k] for k in ('sports', 'teams', 'radius_mi', 'night_start', 'night_end', 'design')}}
+    return {'configured': CFG['lat'] is not None, 'sport_names': SPORTS, 'team_sports': list(FEEDS), 'news_names': NEWS,
+            **{k: CFG[k] for k in ('sports', 'teams', 'radius_mi', 'night_start', 'night_end', 'design', 'news', 'news_place')}}
 
 
 def apply_settings(d):
@@ -571,6 +712,9 @@ def apply_settings(d):
         raise ValueError('Please enter an address.')
     new['sports'] = [s for s in SPORTS if s in (d.get('sports') or [])]
     new['teams'] = [str(x)[:60] for x in (d.get('teams') or []) if str(x).strip()][:8]
+    if 'news' in d:
+        new['news'] = [n for n in NEWS if n in (d.get('news') or [])]
+        new['news_place'] = re.sub(r'\s+', ' ', str(d.get('news_place') or '')).strip()[:60]
     for k, lo, hi in (('radius_mi', 2, 40), ('night_start', 0, 23), ('night_end', 0, 23)):
         if k in d:
             new[k] = min(hi, max(lo, int(d[k])))
@@ -581,6 +725,7 @@ def apply_settings(d):
             STATE.update(planes=[], last_plane=None, weather=None)
         STATE.update(sports=[], next=None)
     WAKE.set()
+    NEWS_WAKE.set()
     return found
 
 
@@ -680,6 +825,6 @@ if __name__ == '__main__':
     load_config()
     if '--code' in sys.argv:
         sys.exit(print(f"http://{lan_ip()}:{CFG['port']}/setup  code {CFG['code']}"))
-    for f in (poll_planes, poll_sports, poll_weather):
+    for f in (poll_planes, poll_sports, poll_weather, poll_news):
         threading.Thread(target=f, daemon=True).start()
     ThreadingHTTPServer(('0.0.0.0', CFG['port']), H).serve_forever()

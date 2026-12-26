@@ -1,0 +1,137 @@
+{
+ "events": [
+  {
+   "id": "202611080042",
+   "date": "2026-11-08T20:00Z",
+   "name": "NASCAR Cup Series at Miami",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "status": {
+      "period": 267,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "NBC",
+        "HBO Max"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "order": 1,
+       "athlete": {
+        "displayName": "Ryan Blaney",
+        "id": null
+       }
+      },
+      {
+       "order": 2,
+       "athlete": {
+        "displayName": "Tyler Reddick",
+        "id": null
+       }
+      },
+      {
+       "order": 3,
+       "athlete": {
+        "displayName": "William Byron",
+        "id": null
+       }
+      },
+      {
+       "order": 4,
+       "athlete": {
+        "displayName": "Christopher Bell",
+        "id": null
+       }
+      },
+      {
+       "order": 5,
+       "athlete": {
+        "displayName": "Bubba Wallace",
+        "id": null
+       }
+      },
+      {
+       "order": 6,
+       "athlete": {
+        "displayName": "Denny Hamlin",
+        "id": null
+       }
+      },
+      {
+       "order": 7,
+       "athlete": {
+        "displayName": "Austin Cindric",
+        "id": null
+       }
+      },
+      {
+       "order": 8,
+       "athlete": {
+        "displayName": "Daniel Suarez",
+        "id": null
+       }
+      },
+      {
+       "order": 9,
+       "athlete": {
+        "displayName": "Noah Gragson",
+        "id": null
+       }
+      },
+      {
+       "order": 10,
+       "athlete": {
+        "displayName": "Michael McDowell",
+        "id": null
+       }
+      },
+      {
+       "order": 11,
+       "athlete": {
+        "displayName": "Ty Gibbs",
+        "id": null
+       }
+      },
+      {
+       "order": 12,
+       "athlete": {
+        "displayName": "Kyle Larson",
+        "id": null
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "period": 267,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ]
+}

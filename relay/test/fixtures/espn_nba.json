@@ -1,0 +1,423 @@
+{
+ "events": [
+  {
+   "id": "401910187",
+   "date": "2026-12-26T18:00Z",
+   "name": "Portland Trail Blazers at Washington Wizards",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 258.0,
+      "displayClock": "4:18",
+      "period": 4,
+      "type": {
+       "id": "2",
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "description": "In Progress",
+       "detail": "4:18 - 4th Quarter",
+       "shortDetail": "4:18 - 4th"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass",
+        "KUNP 16",
+        "BlazerVision"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "MNMT"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "112",
+       "order": 0,
+       "team": {
+        "displayName": "Washington Wizards",
+        "location": "Washington",
+        "shortDisplayName": "Wizards",
+        "id": "27"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "99",
+       "order": 1,
+       "team": {
+        "displayName": "Portland Trail Blazers",
+        "location": "Portland",
+        "shortDisplayName": "Trail Blazers",
+        "id": "22"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 258.0,
+    "displayClock": "4:18",
+    "period": 4,
+    "type": {
+     "id": "2",
+     "name": "STATUS_IN_PROGRESS",
+     "state": "in",
+     "completed": false,
+     "description": "In Progress",
+     "detail": "4:18 - 4th Quarter",
+     "shortDetail": "4:18 - 4th"
+    }
+   }
+  },
+  {
+   "id": "401910188",
+   "date": "2026-12-26T20:30Z",
+   "name": "Charlotte Hornets at Atlanta Hawks",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 3:30 PM EST",
+       "shortDetail": "12/26 - 3:30 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Atlanta Hawks",
+        "location": "Atlanta",
+        "shortDisplayName": "Hawks",
+        "id": "1"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Charlotte Hornets",
+        "location": "Charlotte",
+        "shortDisplayName": "Hornets",
+        "id": "30"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 3:30 PM EST",
+     "shortDetail": "12/26 - 3:30 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401910189",
+   "date": "2026-12-26T22:00Z",
+   "name": "Indiana Pacers at Utah Jazz",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 5:00 PM EST",
+       "shortDetail": "12/26 - 5:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass",
+        "DAZN IND"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "KJZZ-TV",
+        "Jazz+"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Utah Jazz",
+        "location": "Utah",
+        "shortDisplayName": "Jazz",
+        "id": "26"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Indiana Pacers",
+        "location": "Indiana",
+        "shortDisplayName": "Pacers",
+        "id": "11"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 5:00 PM EST",
+     "shortDetail": "12/26 - 5:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401910190",
+   "date": "2026-12-26T23:00Z",
+   "name": "New Orleans Pelicans at Brooklyn Nets",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 6:00 PM EST",
+       "shortDetail": "12/26 - 6:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass",
+        "GCSEN",
+        "Pelicans.com"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "DAZN (YES)"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Brooklyn Nets",
+        "location": "Brooklyn",
+        "shortDisplayName": "Nets",
+        "id": "17"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "New Orleans Pelicans",
+        "location": "New Orleans",
+        "shortDisplayName": "Pelicans",
+        "id": "3"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 6:00 PM EST",
+     "shortDetail": "12/26 - 6:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401910191",
+   "date": "2026-12-27T00:00Z",
+   "name": "Toronto Raptors at Orlando Magic",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 26th at 7:00 PM EST",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "order": 0,
+       "team": {
+        "displayName": "Orlando Magic",
+        "location": "Orlando",
+        "shortDisplayName": "Magic",
+        "id": "19"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "order": 1,
+       "team": {
+        "displayName": "Toronto Raptors",
+        "location": "Toronto",
+        "shortDisplayName": "Raptors",
+        "id": "28"
+       }
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sat, December 26th at 7:00 PM EST",
+     "shortDetail": "12/26 - 7:00 PM EST"
+    }
+   }
+  }
+ ]
+}
