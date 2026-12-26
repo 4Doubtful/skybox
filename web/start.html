@@ -19,7 +19,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <button type=button id=here style="width:100%;margin-top:10px">Use my location instead</button>
 <p style="margin-top:12px">Your address is only used to find the spot. The spot and your choices stay in this browser.</p>
 <label>Show planes within<select id=radius_mi><option value=3>3 miles<option value=5>5 miles<option value=8 selected>8 miles<option value=12>12 miles<option value=20>20 miles<option value=30>30 miles</select></label>
-<label class=ck style="margin-top:12px"><input type=checkbox id=radar>Also show a radar of every flight within 100 miles</label>
+<label>Radar of every flight nearby<select id=radar><option value=0>Off<option value=5>Within 5 miles<option value=10>Within 10 miles<option value=25>Within 25 miles<option value=50>Within 50 miles<option value=100>Within 100 miles</select></label>
 <h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <div style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
@@ -49,7 +49,7 @@ $('news_place').value=S.news_place||'';place();
 for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]??d}
 if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
 const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
-$('radar').checked=SkyboxDesign.clean(design).pages.includes('radar');
+{const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:0}
 needAddress();drawTeams();loadTeams();showLink();
 $('ts').onchange=loadTeams;$('add').onclick=()=>{const t=$('tn').value;if(t&&!teams.includes(t)&&teams.length<8){teams.push(t);drawTeams()}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);say('Link copied.')}catch(e){$('link').select();say('Select the link and copy it.')}};
@@ -57,7 +57,7 @@ if(!navigator.geolocation)$('here').hidden=true;
 $('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
  if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
- {const x=SkyboxDesign.clean(design);if(x.pages.includes('radar')!=$('radar').checked){x.pages=x.pages.filter(p=>p!='radar');if($('radar').checked)x.pages.push('radar');design=SkyboxDesign.clean(x)}}
+ {const x=SkyboxDesign.clean(design);const far=+$('radar').value;if((x.pages.includes('radar')?x.radarMi:0)!=far){if(!far)x.pages=x.pages.filter(p=>p!='radar');else{x.radarMi=far;if(!x.pages.includes('radar'))x.pages.push('radar')}design=SkyboxDesign.clean(x)}}
  localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value.trim(),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
  location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};
 </script>

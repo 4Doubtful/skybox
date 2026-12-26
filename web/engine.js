@@ -332,8 +332,6 @@
     });
   }
 
-  var RADAR_MI = 100; // how far the radar page looks
-
   // ---------- settings ----------
   function numOrNull(x) {
     if (x == null || x === '') return null;
@@ -346,12 +344,17 @@
     n = Math.trunc(n);
     return Math.min(hi, Math.max(lo, n));
   }
+  function radarMiles(s) {
+    if (s.design === undefined || !global.SkyboxDesign) return typeof s.radar === 'number' ? s.radar : 0;
+    var d = global.SkyboxDesign.clean(s.design);
+    return d.pages.indexOf('radar') >= 0 ? d.radarMi : 0;
+  }
   function normalizeSettings(s) {
     s = s || {};
     var cfg = {
       lat: numOrNull(s.lat), lon: numOrNull(s.lon),
       radius_mi: clampInt(s.radius_mi, 2, 40, 8),
-      radar: s.design !== undefined && global.SkyboxDesign ? global.SkyboxDesign.clean(s.design).pages.indexOf('radar') >= 0 : s.radar === true,
+      radar: radarMiles(s), // 0 when the radar page is off
       night_start: clampInt(s.night_start, 0, 23, 23),
       night_end: clampInt(s.night_end, 0, 23, 7),
       tz: validTz(s.tz) ? s.tz : deviceTz(),
@@ -496,7 +499,8 @@
     function pollPlanes() {
       if (halted || !hasLocation(cfg)) return Promise.resolve();
       var r = cfg.radius_mi;
-      var wide = cfg.radar, nm = wide ? Math.ceil(RADAR_MI / 1.15) + 1 : Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3));
+      var wide = cfg.radar, reach = Math.min(100, wide + 6); // a little past the edge, so planes can fly in between updates
+      var nm = Math.max(Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3)), wide ? Math.ceil(reach / 1.15) + 1 : 0);
       var url = relay + '/v1/planes?lat=' + pyRound(cfg.lat, 2) + '&lon=' + pyRound(cfg.lon, 2) + '&nm=' + nm;
       return requestJson(fetchFn, url, null, timeoutMs()).then(function (j) {
         var raw = (j && j.ac) || [];
@@ -509,7 +513,7 @@
           if ((a.seen_pos == null ? 99 : a.seen_pos) > 30) continue;
           if (!a.hex) continue;
           d = miles(cfg.lat, cfg.lon, a.lat, a.lon);
-          if (wide && d <= RADAR_MI) dots.push([d, a]);
+          if (wide && d <= reach) dots.push([d, a]);
           if (!(d <= r + (seen.has(a.hex) ? 2 : 0))) continue;
           cand.push([d, a]);
         }
@@ -526,7 +530,7 @@
           seen.clear();
           planes.forEach(function (p) { seen.add(p.id); });
           ok.planes = now();
-          S.radar = wide ? {at: Math.floor(now()), dots: dots} : null;
+          S.radar = wide ? {at: Math.floor(now()), mi: wide, dots: dots} : null;
         });
       });
     }

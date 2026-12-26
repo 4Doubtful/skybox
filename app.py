@@ -21,6 +21,7 @@ CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end':
        'sports': list(DEFAULT_SPORTS), 'teams': [], 'news': [], 'news_place': '', 'port': 8090, 'code': None, 'design': None}
 FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible', 'tech'), ('sports', 'planes', 'news', 'clock', 'radar')
 PIECES = ('sports', 'planes', 'clock', 'weather', 'news')
+RADAR = (5, 10, 25, 50, 100)  # how far the radar page can look, in miles
 
 
 def clean_design(d):
@@ -40,6 +41,8 @@ def clean_design(d):
     if isinstance(d.get('secs'), dict):
         out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 120}
     out.update({k: d[k] for k in ('weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines', 'logos') if isinstance(d.get(k), bool)})
+    if type(d.get('radarMi')) is int and d['radarMi'] in RADAR:
+        out['radarMi'] = d['radarMi']
     if d.get('v') == 2:
         out['v'] = 2
     if isinstance(d.get('layout'), list):  # web/design.js checks that the pieces fit together
@@ -260,11 +263,10 @@ def describe(a, dist, brg):
             'overhead': dist <= 3}
 
 
-RADAR_MI = 100
-
-
-def radar_on():
-    return 'radar' in ((CFG['design'] or {}).get('pages') or [])
+def radar_mi():
+    """How far the radar page looks, or 0 when it is off."""
+    d = CFG['design'] or {}
+    return d.get('radarMi', 25) if 'radar' in (d.get('pages') or []) else 0
 
 
 def radar_dot(a, d):
@@ -283,15 +285,16 @@ def poll_planes():
             time.sleep(1)
             continue
         try:
-            r, wide = CFG['radius_mi'], radar_on()
-            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil((RADAR_MI if wide else r) / 1.15) + (1 if wide else 3))}")['ac']
+            r, wide = CFG['radius_mi'], radar_mi()
+            reach = min(100, wide + 6)  # a little past the edge, so planes can fly in between updates
+            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil(r / 1.15) + 3, math.ceil(reach / 1.15) + 1 if wide else 0)}")['ac']
             out, dots = [], []
             for a in raw:
                 if not isinstance(a.get('alt_baro'), (int, float)) or a['alt_baro'] < 300 or a.get('lat') is None \
                         or a.get('seen_pos', 99) > 30 or not a.get('hex'):
                     continue
                 d = miles(CFG['lat'], CFG['lon'], a['lat'], a['lon'])
-                if wide and d <= RADAR_MI:
+                if wide and d <= reach:
                     dots.append((d, a))
                 # planes already on screen get a little extra room so they do not flicker at the edge
                 if d <= r + (2 if a['hex'] in seen else 0):
@@ -304,11 +307,11 @@ def poll_planes():
                 STATE['planes'] = planes
                 if planes:
                     STATE['last_plane'] = planes[0]
-                STATE['radar'] = {'at': int(time.time()), 'dots': [radar_dot(a, d) for d, a in dots[:400]]} if wide else None
+                STATE['radar'] = {'at': int(time.time()), 'mi': wide, 'dots': [radar_dot(a, d) for d, a in dots[:400]]} if wide else None
                 OK_AT['planes'] = time.time()
         except Exception as e:
             print('planes:', e, file=sys.stderr)
-        time.sleep(20 if radar_on() else 10)  # the wide request is ten times bigger
+        time.sleep(20 if radar_mi() > 25 else 10)  # the wide requests are much bigger
 
 
 # ---------- sports ----------

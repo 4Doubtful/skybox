@@ -23,10 +23,11 @@
   };
   // paper: pages like a newspaper. hud: one big dial beside the details, like a heads-up display.
   var STYLES = { paper: 'Classic pages', hud: 'Heads-up display' };
+  var RADAR = [5, 10, 25, 50, 100]; // how far the radar can look, in miles
   var BASE = {
     name: '', style: 'paper', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
     pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10, radar: 24 }, weather: true, corner: true, strip: true, logos: true,
-    numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null
+    numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null, radarMi: 25
   };
   var TEMPLATES = {
     newspaper: { name: 'Newspaper' },
@@ -57,6 +58,7 @@
     out.num = typeof d.num === 'string' && /^#[0-9a-f]{6}$/i.test(d.num) ? d.num.toLowerCase() : '';
     [['numSize', ['small', 'normal', 'large']], ['pics', ['off', 'small', 'normal']], ['gap', ['compact', 'normal', 'roomy']]].forEach(function (p) { out[p[0]] = p[1].indexOf(d[p[0]]) >= 0 ? d[p[0]] : 'normal'; });
     out.layout = cleanLayout(d.layout);
+    out.radarMi = RADAR.indexOf(d.radarMi) >= 0 ? d.radarMi : BASE.radarMi;
     out.v = 2;
     ['weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines', 'logos'].forEach(function (k) { out[k] = typeof d[k] === 'boolean' ? d[k] : BASE[k]; });
     return out;
@@ -143,5 +145,5 @@
       '--blend': light(d.bg) > 0.35 ? 'multiply' : 'normal' // ink on paper for light pages, plain cutouts on dark ones
     };
   }
-  root.SkyboxDesign = { PIECES: PIECES, ARRANGEMENTS: ARRANGEMENTS, place: place, FONTS: FONTS, PAGES: PAGES, STYLES: STYLES, TEMPLATES: TEMPLATES, clean: clean, template: template, encode: encode, decode: decode, contrast: contrast, readable: readable, fix: fix, mix: mix, vars: vars };
+  root.SkyboxDesign = { PIECES: PIECES, ARRANGEMENTS: ARRANGEMENTS, place: place, FONTS: FONTS, PAGES: PAGES, STYLES: STYLES, RADAR: RADAR, TEMPLATES: TEMPLATES, clean: clean, template: template, encode: encode, decode: decode, contrast: contrast, readable: readable, fix: fix, mix: mix, vars: vars };
 })(typeof window !== 'undefined' ? window : globalThis);

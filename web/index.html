@@ -94,7 +94,7 @@ const N=x=>`<span class=n>${x}</span>`;
 const ft=p=>DES.metric?N((Math.round(p.alt*.03048)*10).toLocaleString('en-US'))+' m':N(p.alt.toLocaleString('en-US'))+' ft';
 const mi=p=>{if(!DES.metric)return N(p.mi)+(p.mi==1?' mile':' miles');const k=p.mi*1.609;return N(k<2?k.toFixed(1):Math.round(k))+' km'};
 const mph=p=>DES.metric?N(Math.round(p.mph*1.609))+' km/h':N(p.mph)+' mph';
-const stats=p=>[[ft(p),'high'],[mph(p),'speed'],[mi(p),'away'],[esc(p.look),'where to look']];
+const stats=p=>[[ft(p),'Height'],[mph(p),'Speed'],[mi(p),'Distance'],[esc(p.look),'Look']];
 const big=(g,z)=>g.teams.some(t=>t.score>99)?z*.72:z; // three digits need a smaller size
 const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${tm(t)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
 
@@ -121,7 +121,7 @@ const R={
    return head(sky(p))+T('left:56px;top:136px;font-size:124px',esc(p.name),'',p.route||!pv?650:1168)+
    T('right:56px;top:144px;font-size:50px',kindOf(p,p.flight),'r',470)+(p.route?T('right:56px;top:208px;font-size:50px',esc(p.route.join(' to ')),'r',470):'')+
    (p.art=='none'?T('left:56px;right:56px;top:350px;font-size:110px',esc(p.route?'Heading to '+p.route[1]:'Look '+p.look.toLowerCase()),'c soft',1168):pic(p,'left:120px;top:290px;width:1040px;height:254px'))+hr(560)+
-   stats(p).map(([a,b],i)=>T(`left:${[56,376,680,940][i]}px;top:584px;font-size:60px`,a,'',i==3?284:290)+T(`left:${[56,376,680,940][i]}px;top:654px;font-size:36px`,b,'soft')).join('')+strip('plane')}
+   stats(p).map(([a,b],i)=>{const x=56+292*i+(i?28:0);return (i?`<div class=vr style="left:${56+292*i}px;top:582px;height:102px"></div>`:'')+T(`left:${x}px;top:578px;font-size:34px`,b,'soft')+`<div data-fit=${i?246:268} data-grp=stat style="left:${x}px;top:624px;font-size:58px">${a}</div>`}).join('')+strip('plane')}
   if(n==2)return head('Two planes nearby')+S.planes.map((p,i)=>{const x=56+i*608;
    return pic(p,`left:${x}px;top:140px;width:560px;height:190px`)+T(`left:${x}px;top:352px;font-size:84px`,esc(p.name),'',560)+
    T(`left:${x}px;top:452px;font-size:50px`,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
@@ -163,7 +163,7 @@ const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,kindOf(p,p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
-   '<div class=two>'+stats(p).map(([a,b])=>`<div><b data-fit=324>${a}</b><span>${b}</span></div>`).join('')+'</div>'+tbot('plane');
+   '<div class=two>'+stats(p).map(([a,b])=>`<div><span>${b}</span><b data-fit=310 data-grp=stat style="font-size:72px;width:max-content">${a}</b></div>`).join('')+'</div>'+tbot('plane');
   return thead(n==2?'Two planes nearby':'Busy sky')+S.planes.map((p,i)=>(i?HR:'')+tpic(p,n==2?190:130)+L(n==2?84:72,esc(p.name))+L(46,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:10px')+L(46,ft(p)+', <span class=red>look '+p.look.toLowerCase()+'</span>','','margin-top:10px')).join('')+(n==2?tbot('plane'):'')},
  football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),basketball:s=>tteam(s,'basketball'),hockey:s=>tteam(s,'hockey'),soccer:s=>tteam(s,'soccer'),
  news:s=>thead('News')+`<div data-box=620 style="margin-top:40px;white-space:normal;line-height:1.14;font-size:92px">${esc(s.title)}</div>`+L(46,esc(s.source),'soft','margin-top:36px')+tbot('sports'),
@@ -199,7 +199,7 @@ const HS={ // the details beside the dial: w is how wide they can be
  plane(s,w){const W=(z,t,c,st)=>`<div data-fit=${w} class="${c||''}" style="font-size:${z}px;width:max-content;${st||''}">${t}</div>`,p=S.planes[0];
   if(S.planes.length==1)return W(40,`Look ${p.look.toLowerCase()}`,'red')+W(104,esc(p.name))+W(48,kindOf(p,p.flight),'','margin-top:4px')+(p.route?W(44,esc(p.route.join(' to ')),'soft','margin-top:4px'):'')+
    pic(p,`width:${w}px;height:170px;margin:24px 0`).replace('<img','<img class=holo')+(p.art=='none'?'<div class=hr></div>':'')+
-   `<div class=trio>${stats(p).slice(0,3).map(([a,b])=>`<div><b data-fit=${Math.floor((w-32)/3)}>${a}</b><span class=k>${b}</span></div>`).join('')}</div>`;
+   `<div class=trio>${stats(p).slice(0,3).map(([a,b])=>`<div><span class=k>${b}</span><b data-fit=${Math.floor((w-32)/3)-6} data-grp=stat style="font-size:48px">${a}</b></div>`).join('')}</div>`;
   return S.planes.map((p,i)=>(i?'<div class=hr></div>':'')+W(62,`<span class=red>${i+1}</span>&ensp;${esc(p.name)}`)+W(38,kindOf(p,p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:4px')+W(38,`${ft(p)}, look ${p.look.toLowerCase()}`,'','margin-top:4px')).join('')},
  score(s,w){const row=(g,z,n,grp)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="align-items:center;height:${n*1.12}px"><span data-fit=${w-Math.round(n*(g.teams.some(t=>t.score>99)?1.75:1.35))} data-grp=${grp} style="font-size:${z}px">${tm(t)}</span><span class=n style="font-size:${big(g,n)}px">${t.score}</span></div>`).join('');
   const G=s.games,L1=(z,t,c)=>`<div data-fit=${w} class="${c}" style="font-size:${z}px;width:max-content">${t}</div>`;
@@ -220,8 +220,8 @@ function rail(k){let t='';const p=S.planes[0],l=S.sports[0],sport=k!='plane'&&k!
 const hud=p=>{const [d,k]=hudOf(p,540);return `<div style="left:56px;top:78px">${d}</div><div class=side>${HS[k](p.s,560)}</div>`+rail(p.k)};
 const hudTall=p=>{const [d,k]=hudOf(p,p.s&&p.s.games&&p.s.games.length>1?540:640);return thead(p.k=='plane'?(S.planes.length>1?'Planes nearby':sky(S.planes[0])):p.k=='news'?S.weather||'':'')+`<div style="align-self:center;margin-bottom:44px">${d}</div><div class=hudt>${HS[k](p.s,668)}</div>`+tbot(p.k=='plane'||p.k=='clock'?p.k:'sports').replace('<img src="art/','<img class=holo src="art/')};
 
-// ---------- radar: every flight within 100 miles ----------
-// Works like a real scope: a dot lights up as the sweep passes it, then fades until the next turn. The short line is where it will be in a minute.
+// ---------- radar: every flight within the chosen distance ----------
+// Works like a real scope: a dot lights up as the sweep passes it, then fades until the next turn. The short line points where it is heading, longer when faster.
 const closest=()=>{const p=(S.near||[])[0]; // even when the planes page is off
  return p?[esc(p.name),mi(p)+' away']:null};
 R.radar=()=>`<canvas id=scope style="left:260px;top:20px;width:760px;height:760px"></canvas>`+T('left:56px;top:40px;font-size:50px','Radar','red')+
@@ -233,14 +233,14 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
  const ink=V('--ink'),red=V('--red'),soft=V('--soft'),ring=SD.mix(DES.ink,DES.bg,.72),TURN=9000,fam=getComputedStyle(document.body).fontFamily;
  const words=[...pg.querySelectorAll(port()?'.g .n,.g .soft,.g [data-fit]':'#pg>div')].slice(port()?0:1);let said='';
  const frame=t=>{if(run!=scopeRun||!c.isConnected)return;setTimeout(()=>requestAnimationFrame(frame),calm?1500:80);
-  const r=S&&S.radar,z=c.offsetWidth,px=Math.min(2000,Math.round(z*K()*(devicePixelRatio||1)));if(c.width!=px)c.width=c.height=px;
-  if(r&&r.at!=scopeAt){scopeAt=r.at;scopeGot=t;tags=null}
-  const dots=r?r.dots:[],near=closest(),say=JSON.stringify([dots.length,near]);
-  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=dots.length;l.innerHTML=(dots.length==1?'flight within<br>':'flights within<br>')+(DES.metric?'160 km':'100 miles');a.textContent=near?'Closest':'';const z0=port()?52:44;b.style.fontSize=z0+'px';b.innerHTML=near?near[0]:'';d.innerHTML=near?near[1]:'';b.style.fontSize=z0*Math.min(1,b.dataset.fit/Math.max(1,b.scrollWidth,b.offsetWidth))+'px'}
-  const q=px/760,M=354/100;g.setTransform(q,0,0,q,px/2,px/2);g.clearRect(-380,-380,760,760);g.lineWidth=1.5;g.strokeStyle=ring;g.textAlign='center';g.textBaseline='middle';
-  for(const k of[25,50,75,100]){g.beginPath();g.arc(0,0,k*M,0,7);g.stroke()}g.beginPath();g.moveTo(-354,0);g.lineTo(354,0);g.moveTo(0,-354);g.lineTo(0,354);g.stroke();
+  const r=S&&S.radar,far=r&&r.mi||DES.radarMi,z=c.offsetWidth,px=Math.min(2000,Math.round(z*K()*(devicePixelRatio||1)));if(c.width!=px)c.width=c.height=px;
+  if(r&&r.at+'/'+far!=scopeAt){scopeAt=r.at+'/'+far;scopeGot=t;tags=null}
+  const dots=r?r.dots.filter(d=>Math.hypot(d[0],d[1])<=far+6):[],count=dots.filter(d=>Math.hypot(d[0],d[1])<=far).length,near=closest(),say=JSON.stringify([count,near,far]);
+  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=count;l.innerHTML=(count==1?'flight within<br>':'flights within<br>')+(DES.metric?far*1.6+' km':far+' miles');a.textContent=near?'Closest':'';const z0=port()?52:44;b.style.fontSize=z0+'px';b.innerHTML=near?near[0]:'';d.innerHTML=near?near[1]:'';b.style.fontSize=z0*Math.min(1,b.dataset.fit/Math.max(1,b.scrollWidth,b.offsetWidth))+'px'}
+  const q=px/760,M=354/far;g.setTransform(q,0,0,q,px/2,px/2);g.clearRect(-380,-380,760,760);g.lineWidth=1.5;g.strokeStyle=ring;g.textAlign='center';g.textBaseline='middle';
+  for(const k of[1,2,3,4]){g.beginPath();g.arc(0,0,k*88.5,0,7);g.stroke()}g.beginPath();g.moveTo(-354,0);g.lineTo(354,0);g.moveTo(0,-354);g.lineTo(0,354);g.stroke();
   g.font=`22px ${fam}`;const plate=(s,x,y)=>{const w=g.measureText(s).width;g.fillStyle=DES.bg;g.fillRect(x-w/2-5,y-13,w+10,26);g.fillStyle=soft;g.fillText(s,x,y)};
-  plate('N',0,-340);plate('E',340,0);plate('S',0,340);plate('W',-340,0);plate(DES.metric?'80 km':'50 miles',50*M*.383,50*M*.924);
+  plate('N',0,-340);plate('E',340,0);plate('S',0,340);plate('W',-340,0);plate(DES.metric?far*.8+' km':far/2+' miles',67.8,163.5);
   const now=t%TURN/TURN,A=now*2*Math.PI; // the sweep's angle, clockwise from north
   if(!calm&&g.createConicGradient){const s=g.createConicGradient(A-Math.PI/2,0,0),tone=x=>red+Math.round(x*255).toString(16).padStart(2,'0');s.addColorStop(0,tone(0));s.addColorStop(.78,tone(0));s.addColorStop(1,tone(.3));g.fillStyle=s;g.beginPath();g.arc(0,0,354,0,7);g.fill();
    g.strokeStyle=red;g.globalAlpha=.7;g.beginPath();g.moveTo(0,0);g.lineTo(354*Math.sin(A),-354*Math.cos(A));g.stroke();g.globalAlpha=1}
@@ -252,7 +252,7 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
      box.push(b);tags[i]=l-x;break}return Object.keys(tags).length>=12})}
   dots.forEach((d,i)=>{const [x0,y0]=at(d,0),turn=calm?0:((A-Math.atan2(x0,-y0))/(2*Math.PI)%1+1)%1,[x,y]=at(d,turn*TURN);if(Math.hypot(x,y)>354)return;
    const mine=i<(S.near||[]).length,lit=calm?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
-   if(d[2]!=null){const v=d[3]/60*M,a=d[2]*Math.PI/180;g.beginPath();g.moveTo(x,y);g.lineTo(x+v*Math.sin(a),y-v*Math.cos(a));g.stroke()}
+   if(d[2]!=null){const v=d[3]*.059,a=d[2]*Math.PI/180;g.beginPath();g.moveTo(x,y);g.lineTo(x+v*Math.sin(a),y-v*Math.cos(a));g.stroke()}
    g.beginPath();g.arc(x,y,mine?6:3.6,0,7);g.fill();if(tags[i]!=null){g.textAlign='left';g.globalAlpha=Math.max(.7,lit);g.fillStyle=mine?red:ink;g.fillText(d[4],x+tags[i],y+1)}});
   g.globalAlpha=1;g.fillStyle=red;g.beginPath();g.arc(0,0,4,0,7);g.fill()};
  requestAnimationFrame(frame)}
