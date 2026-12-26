@@ -1,18 +1,17 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f5eee0"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=default><meta name=mobile-web-app-capable content=yes><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="icons/apple-touch-icon.png"><link rel=icon href="icons/icon-192.png"><title>Skybox</title>
 <!-- Live board. ?demo=name uses demos.json. ?page=n freezes a page.
      Data source, first match wins: ?demo=, window.BOARD_HOST, window.BOARD_RELAY (hosted), else state.json from app.py. -->
-<script src="host.js"></script><script src="config.js"></script><script src="engine.js"></script>
+<script src="host.js"></script><script src="config.js"></script><script src="engine.js"></script><script src="design.js"></script>
 <style>
-@font-face{font-family:D;src:url(fonts/dmserif.ttf)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:root{--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145}
-html{background:#f5eee0;cursor:none}
+:root{--bg:#f5eee0;--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145;--blend:multiply}
+html{background:var(--bg);cursor:none}
 html.hosted{cursor:default}
-html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:#f5eee0;color:var(--ink);font-family:D;font-synthesis:none}
+html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:var(--bg);color:var(--ink);font-family:F-bold;font-variant-numeric:lining-nums;font-synthesis:none}
 #pg,#fix{position:absolute;inset:0}#pg{transition:opacity .8s ease-in-out}#pg.off{opacity:0}
 #pg>*,#fix>*{position:absolute;white-space:nowrap;line-height:1}
 #pg>*{opacity:1}
-img{mix-blend-mode:multiply;object-fit:contain}
+img{mix-blend-mode:var(--blend);object-fit:contain}
 .red{color:var(--red)}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
 .hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline}
@@ -24,8 +23,8 @@ img{mix-blend-mode:multiply;object-fit:contain}
 body.port #clk{top:calc(84px + env(safe-area-inset-top))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top))!important}
 body.port #nclk{font-size:290px!important;margin-top:520px!important}
 /* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
-#pg{background:linear-gradient(transparent 114px,#f5eee0 114px)}
-body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),#f5eee0 0)}
+#pg{background:linear-gradient(transparent 114px,var(--bg) 114px)}
+body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),var(--bg) 0)}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -45,14 +44,22 @@ const hr=y=>`<div class=hr style="top:${y}px"></div>`;
 // clock follows the board's own time zone, whatever the device is set to
 const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
 const time=()=>{if(S&&S.clock===false)return '';const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
-let demoNow=null,S=null,idx=0,lastPlane='',fails=0,engine=null;
+// ---------- design ----------
+const SD=window.SkyboxDesign;let DES=SD.clean(null);
+{const st=document.createElement('style');st.textContent=Object.entries(SD.FONTS).map(([k,f])=>`@font-face{font-family:F-${k};src:url(fonts/${f.file})}`).join('');document.head.append(st)}
+const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather)o.weather=null;return o};
+async function setDesign(d){d=SD.clean(d);if(JSON.stringify(d)===JSON.stringify(DES)&&setDesign.done)return;
+ try{await document.fonts.load(`50px F-${d.font}`)}catch(e){}
+ DES=d;setDesign.done=true;const v=SD.vars(d);for(const k in v)document.documentElement.style.setProperty(k,v[k]);
+ document.body.style.fontFamily=`F-${d.font},F-bold`;document.querySelector('meta[name=theme-color]').content=d.bg;html=''}
+let demoNow=null,S=null,RAW=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
 const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
 const ft=p=>p.alt.toLocaleString('en-US')+' ft',mi=p=>p.mi+(p.mi==1?' mile':' miles');
 const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
 
-function strip(kind){ // bottom strip: planes under sports, sports under planes
+function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under sports, sports under planes
   if(kind=='sports'&&S.planes.length){const p=S.planes[0];return hr(676)+pic(p,'left:56px;top:694px;width:250px;height:88px')+
     T(`left:${p.art=='none'?56:340}px;top:710px;font-size:54px`,`<span class=red>${sky(p)}</span>&ensp;${short(p)}`,'',p.art=='none'?1168:880)}
   const y=kind=='sports'?676:706;let t='';
@@ -60,6 +67,7 @@ function strip(kind){ // bottom strip: planes under sports, sports under planes
   if(lead)t=lead.games?scoreLine(lead.games[0]):`<span class=red>${esc(lead.title)}</span>&ensp;${esc(lead.leaders[0].name)} leads at ${esc(lead.leaders[0].score)}`;
   else if(S.next)t=`<span class=red>${esc(S.next.teams)}</span>&ensp;${esc(S.next.when)}`;
   else if(S.weather)t=esc(S.weather);
+  if(!t)return '';
   return hr(y)+T(`left:56px;width:1168px;top:${y+24}px;font-size:48px`,`<span data-fit=1168 style="display:inline-block">${t}</span>`,'c');
 }
 const head=t=>T('left:56px;top:40px;font-size:50px',esc(t),'red',880);
@@ -79,13 +87,13 @@ const R={
    '<div class=vr style="left:639px;top:140px;height:530px"></div>'+strip('plane');
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
    return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
-   T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r')+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r')+(i<2?hr(y+192):'')}).join('')+strip('plane')},
+   T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r',345)+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r',345)+(i<2?hr(y+192):'')}).join('')+strip('plane')},
  football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
  golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
  clock(){const d=clockNow(),l=S.last_plane;
   return T('left:56px;top:40px;font-size:50px',S.offline?'':esc(S.weather||''),'red')+T('left:0;right:0;top:150px;font-size:330px',time(),'c')+
   T('left:0;right:0;top:490px;font-size:78px',d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c')+
-  T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:'Quiet skies','c soft')+(S.offline?'':strip('clock'))}
+  T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
 function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title);
  const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280>${esc(t.name)}</span><span>${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
@@ -98,7 +106,7 @@ function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.ma
 const L=(size,txt,cls='',st='')=>`<div data-fit=668 class="${cls}" style="font-size:${size}px;${st}">${txt}</div>`,HR='<div class=hr></div>';
 const thead=t=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:92px;font-size:50px">${esc(t)}</div>`;
 const tpic=(p,ht)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="width:668px;height:${ht}px;margin:26px 0">`;
-function tbot(kind){let a='',b='';const p=S.planes[0],s=S.sports[0];
+function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';const p=S.planes[0],s=S.sports[0];
  if(kind=='sports'&&p){a=`<span class=red>${sky(p)}</span>`;b=short(p)}
  else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
@@ -113,27 +121,29 @@ const TALL={
  football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),
  golf:s=>thead(s.title)+L(72,esc(s.status),'soft','margin:30px 0 20px')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="margin-top:44px;font-size:${i?84:100}px"><span data-fit=480>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+tbot('sports'),
  clock(){const d=clockNow(),l=S.last_plane;return thead(S.offline?'':S.weather||'')+'<div class=sp></div>'+L(300,time(),'c')+L(76,d.toLocaleDateString('en-US',{weekday:'long'}),'c','margin-top:34px')+L(76,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'c','margin-top:12px')+
-  L(46,S.offline?'No internet. Planes will be back.':l?'Last seen: '+short(l):'Quiet skies','c soft','margin-top:56px')+(S.offline?'<div class=sp></div>':tbot('clock'))},
+  L(46,S.offline?'No internet. Planes will be back.':l?'Last seen: '+short(l):DES.pages.includes('planes')?'Quiet skies':'','c soft','margin-top:56px')+(S.offline?'<div class=sp></div>':tbot('clock'))},
  setup(){if(S.setup&&S.setup.none)return thead('Setup')+'<div class=sp></div>'+L(84,'Not set up yet','c')+L(46,esc(S.setup.text),'c soft','margin-top:40px')+'<div class=sp></div>';
   return thead('Setup')+'<div class=sp></div>'+L(76,'Let’s get set up','c')+L(46,'On the same Wi-Fi, open','c soft','margin-top:60px')+L(60,esc(S.setup.url),'c red','margin-top:20px')+L(46,'and enter this code','c soft','margin-top:60px')+L(120,S.setup.code==null?'':esc(S.setup.code),'c','margin-top:20px')+'<div class=sp></div>'}
 };
 
-const pages=()=>{if(S.setup)return[{k:'setup'}];const a=S.sports.map(s=>({k:s.kind,s}));if(S.planes.length)a.push({k:'plane'});return a.length?a:[{k:'clock'}]};
+const pages=()=>{if(S.setup)return[{k:'setup'}];const a=[];for(const p of DES.pages){if(p=='sports')a.push(...S.sports.map(s=>({k:s.kind,s})));else if(p=='clock')a.push({k:'clock'});else if(S.planes.length)a.push({k:'plane'})}return a.length?a:[{k:'clock'}]};
 const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
 const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
+// large text: the smaller lines grow, the big ones already fill their space
+function enlarge(){if(DES.size=='large')pg.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'})}
 let cur='',html='';
-function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;fit();squeeze()}}
+function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;enlarge();fit();squeeze()}}
 // short phones: shrink the whole page a little rather than lose its last lines
 function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function load(){
- if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=d;if(d.now)demoNow=new Date(d.now);return}
- try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();fails=0}
+ if(q.has('demo')){const d=(await (await fetch('demos.json')).json())[q.get('demo')];S=see(RAW=d);if(d.now)demoNow=new Date(d.now);return}
+ try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;RAW=await r.json();await setDesign(RAW.design);S=see(RAW);fails=0}
  catch(e){if(++fails>12&&S)S={...S,planes:[],sports:[],offline:true}}
 }
-function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=engine.snapshot();const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
+function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
 async function turn(p){if(cur==p.k){draw(p);return}pg.classList.add('off');await wait(850);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(850)}
 let wasPort=null;
@@ -170,25 +180,27 @@ function wireWeb(){
 }
 (async()=>{
  scale();
- await document.fonts.load('50px D');
+ await setDesign(null);
  if(MODE==='host'||MODE==='web'){
   if(MODE==='web'){
    let st=null,linked=false;
    try{st=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){} // settings carried in the link, for apps that cannot fill in the form
    if(validSettings(st))linked=true;else try{st=JSON.parse(localStorage.getItem('pas.settings')||'null')}catch(e){}
    if(!validSettings(st)){location.replace('start.html');return}
+   await setDesign(st.design);
    engine=BoardEngine.start(st,{relay:String(window.BOARD_RELAY).trim()});
-   S=engine.snapshot();
-   addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}if(engine)engine.update(ns);S=engine.snapshot()});
+   S=see(engine.snapshot());
+   addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}setDesign(ns.design);if(engine)engine.update(ns);S=see(engine.snapshot())});
   } else {
    const host=window.BOARD_HOST||{};
    window.boardSettings=function(ns){
     if(MODE!=='host')return;
     if(!validSettings(ns)){if(engine){engine.stop();engine=null}S=notSet();return}
+    setDesign(ns.design);
     if(engine)engine.update(ns);else engine=BoardEngine.start(ns,{relay:String(host.relay||'')});
-    S=engine.snapshot();
+    S=see(engine.snapshot());
    };
-   if(validSettings(host.settings)){engine=BoardEngine.start(host.settings,{relay:String(host.relay||'')});S=engine.snapshot()}
+   if(validSettings(host.settings)){await setDesign(host.settings.design);engine=BoardEngine.start(host.settings,{relay:String(host.relay||'')});S=see(engine.snapshot())}
    else S=notSet();
   }
   wireWeb();
@@ -196,15 +208,17 @@ function wireWeb(){
   while(!S){await load();if(!S)await wait(2000)}
  }
  tick();setInterval(tick,1000);if(MODE==='pi')setInterval(load,5000);
- if(q.has('page')){pg.style.transition='none';const P=pages();draw(P[+q.get('page')%P.length]);pg.classList.remove('off');return}
+ if(q.has('page')){pg.style.transition='none';const still=()=>{const P=pages(),want=q.get('page'),p=P.find(p=>p.k==want)||P[(+want||0)%P.length];draw(p);pg.classList.remove('off')};still();
+  if(MODE==='demo')window.boardDesign=async(d,name,page)=>{if(page)q.set('page',page);if(name){q.set('demo',name);await load()}await setDesign(d);S=see(RAW);tick();still()}; // the design page's live preview
+  return}
  while(true){
   const P=pages();idx%=P.length;
   const id=S.planes[0]&&S.planes[0].id,pi=P.findIndex(p=>p.k=='plane');
   if(id&&id!=lastPlane&&pi>=0)idx=pi; // a new plane gets the page next
   if(id)lastPlane=id;
   await turn(P[idx]);
-  const hold=P[idx].k=='plane'?12:14;
-  for(let s=0;s<hold;s++){await wait(1000);if(engine)S=engine.snapshot();const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
+  const kind=P[idx].k,hold=DES.secs[kind=='plane'?'planes':kind=='clock'?'clock':'sports'];
+  for(let s=0;s<hold;s++){await wait(1000);if(engine)S=see(engine.snapshot());const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
   idx++;
   if(performance.now()>72e6&&clockNow().getHours()==4)location.reload(); // fresh start once a night
  }

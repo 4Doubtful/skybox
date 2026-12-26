@@ -8,7 +8,8 @@ SETTINGS = [  # key, label, default
     ('address', 'Address or town', ''), ('radius', 'Show planes within (miles)', (8, 2, 40)),
     ('cfb', 'College football', True), ('nfl', 'NFL', True), ('mlb', 'Baseball', True), ('golf', 'Golf', True),
     ('teams', 'Favorite teams, separated by commas', ''),
-    ('nightstart', 'Night clock starts (hour, 0 to 23)', (23, 0, 23)), ('nightend', 'Night clock ends (hour, 0 to 23)', (7, 0, 23))]
+    ('nightstart', 'Night clock starts (hour, 0 to 23)', (23, 0, 23)), ('nightend', 'Night clock ends (hour, 0 to 23)', (7, 0, 23)),
+    ('design', 'Design code (from the Skybox design page)', '')]
 
 
 def prop(label, d, lively, order):
@@ -30,7 +31,7 @@ def main():
     shutil.rmtree(DIST, ignore_errors=True)
     for app in ('wallpaper-engine', 'lively'):
         out = DIST / app
-        shutil.copytree(WEB, out, ignore=shutil.ignore_patterns('setup.html', 'start.html', 'README.md', 'config.js', 'manifest.json', 'icons'))
+        shutil.copytree(WEB, out, ignore=shutil.ignore_patterns('setup.html', 'start.html', 'design.html', 'README.md', 'config.js', 'manifest.json', 'icons'))
         page = (out / 'index.html').read_text(encoding='utf-8')
         for tag in ('<link rel=manifest href="manifest.json">', '<link rel=apple-touch-icon href="icons/apple-touch-icon.png">',
                     '<link rel=icon href="icons/icon-192.png">', '<script src="config.js"></script>'):

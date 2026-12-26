@@ -17,6 +17,16 @@ A calm little screen that shows the plane flying over your house and the score o
 
 It fades between pages by itself. There is nothing to press, no account and no API key. If the page, the browser or the power fails, it is built to come back on its own.
 
+## Make it yours
+
+| | |
+|---|---|
+| ![Dark](docs/dark.png) | ![Ballpark](docs/ballpark.png) |
+
+The design page has six looks to start from, and lets you change the colors, font, text size, which pages show, their order and how long each stays up. It previews as you go and warns you when colors are hard to read.
+
+On a Raspberry Pi, open the setup page and choose **Change the colors, font and pages**. To share a design, copy its code and send it. Anyone can paste it into their own design page. A design only holds choices about the look, so it can't run code and never contains your address or teams.
+
 ## Set it up
 
 You need a Raspberry Pi 4 or 5 with Raspberry Pi OS (64-bit, with desktop), connected to Wi-Fi, and a screen.
@@ -76,4 +86,4 @@ These are free services, so please keep the polling polite.
 
 ## License
 
-Code is [MIT](LICENSE). The DM Serif Display font is under the [SIL Open Font License](web/fonts/OFL.txt). This is a hobby project, not affiliated with or endorsed by any airline, aircraft maker, team, league or ESPN. Their names and liveries belong to them.
+Code is [MIT](LICENSE). The fonts are DM Serif Display, Zilla Slab, Jost, Inter, Atkinson Hyperlegible and a trimmed, renamed copy of Playfair Display, all under the SIL Open Font License (see [web/fonts](web/fonts)). This is a hobby project, not affiliated with or endorsed by any airline, aircraft maker, team, league or ESPN. Their names and liveries belong to them.

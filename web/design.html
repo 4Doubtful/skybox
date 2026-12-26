@@ -1,0 +1,104 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#f5eee0"><title>Design your Skybox</title>
+<style>
+@font-face{font-family:D;src:url(fonts/dmserif.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f5eee0;color:#1b1814;font:18px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 20px 80px}h1{font:400 36px/1.1 D;margin:0 0 6px}h2{font:400 26px/1.2 D;margin:32px 0 10px}
+p{margin:0 0 12px;color:#5a5145}label{display:block}
+#look{position:sticky;top:0;z-index:5;background:#f5eee0;padding:10px 0 12px;border-bottom:1px solid #d9cfba}
+#box{position:relative;width:100%;aspect-ratio:16/10;border:1.5px solid #b9ad97;border-radius:10px;overflow:hidden;background:#fff}
+#box.phone{aspect-ratio:auto;height:46vh;width:calc(46vh*.48);margin:auto}
+#box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}.chips button{flex:0 0 auto;padding:9px 14px;font-size:16px}
+button{font:inherit;padding:13px 18px;border-radius:8px;border:1.5px solid #1b1814;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#1b1814;color:#f5eee0}
+button.go{width:100%;background:#a3201d;border-color:#a3201d;color:#fff;font-weight:600}
+input[type=text],select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tpl{padding:16px 14px;text-align:left;font-size:22px;line-height:1.1;border-color:#b9ad97}.tpl i{display:block;width:44px;height:6px;border-radius:3px;margin-top:12px}
+.tpl[aria-pressed=true],.fnt[aria-pressed=true]{box-shadow:0 0 0 3px #2b5c9e}
+.fnt{font-size:22px;line-height:1.15;background:#fffaf0;border-color:#b9ad97}.fnt[aria-pressed=true]{background:#fffaf0;color:inherit}
+.line{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #d9cfba}.line>span,.line>label{flex:1}
+.line input[type=color]{width:64px;height:44px;padding:2px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0}
+.line input[type=checkbox]{width:24px;height:24px;accent-color:#a3201d;flex:none}.line select{width:auto;padding:8px}.line button{padding:7px 13px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#warn{background:#fffaf0;border:1.5px solid #a3201d;border-radius:8px;padding:12px;margin-top:12px}#warn p{color:inherit}
+#msg{position:sticky;bottom:12px;margin-top:16px;font-weight:600;min-height:1.5em}#msg:not(:empty){background:#1b1814;color:#f5eee0;padding:12px 16px;border-radius:8px}
+#shared{background:#fffaf0;border:1.5px solid #b9ad97;border-radius:10px;padding:16px;margin-bottom:14px}[hidden]{display:none!important}
+@media(min-width:900px){main{display:grid;grid-template-columns:1fr 420px;gap:0 32px;align-items:start}#top{grid-column:1/-1}#look{border:0;top:12px}#box.phone{height:72vh;width:calc(72vh*.48)}#opts h2:first-child{margin-top:8px}}
+</style>
+<main>
+<div id=top><h1>Design your Skybox</h1><p>Pick a look, change what you like, and watch it update.</p>
+<div id=shared hidden><h2 style="margin:0 0 4px" id=sname></h2><p>Someone shared this design with you.</p><button type=button class=go id=useshared>Use this design</button><p style="margin:12px 0 0">Or change anything below to make it your own.</p></div></div>
+<div id=look><div id=box><iframe id=view title="Preview of your board" src="index.html?demo=plane&amp;page=plane"></iframe></div><div class=chips id=scenes></div></div>
+<div id=opts>
+<h2>Start from</h2><div class=grid id=tpls></div>
+<h2>Colors</h2><div id=colors></div><div id=warn hidden><p id=warntext></p><button type=button id=fix>Fix the colors</button></div>
+<h2>Font</h2><div class=grid id=fonts></div>
+<h2>Text size</h2><div class=row id=sizes></div>
+<h2>What shows</h2><p>The board turns through these in order. When there’s nothing to show, you’ll see the clock.</p><div id=pages></div>
+<div id=extras style="margin-top:14px"></div>
+<h2>Name</h2><input type=text id=name maxlength=40 aria-label="Design name" placeholder="Optional, like Friday night lights">
+<div style="margin-top:28px"><label id=codebox hidden style="margin-bottom:12px">6-digit code from the board<input type=text id=code inputmode=numeric autocomplete=off maxlength=6></label><button type=button class=go id=use>Use this design</button></div>
+<h2>Share it</h2><p>This only holds the look. Your address and teams are never in it.</p>
+<div class=row><button type=button id=link hidden>Copy link</button><button type=button id=copy>Copy design code</button></div>
+<label style="margin-top:18px">Got a design from someone? Paste it here<textarea id=paste rows=2></textarea></label>
+</div><div id=msg role=status></div></main>
+<script src="config.js"></script><script src="design.js"></script>
+<script>
+const $=x=>document.getElementById(x),SD=SkyboxDesign,WEB=!!(window.BOARD_RELAY||'').trim(),KEY='pas.settings',NEW='pas.design',DRAFT='sky.draft';
+const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const read=(st,k)=>{try{return JSON.parse(st.getItem(k))}catch(e){return null}};
+let timer=0;const say=t=>{$('msg').textContent=t;clearTimeout(timer);if(t)timer=setTimeout(()=>$('msg').textContent='',6000)};
+document.head.append(make('style',{textContent:Object.entries(SD.FONTS).map(([k,f])=>`@font-face{font-family:F-${k};src:url(fonts/${f.file})}`).join('')}));
+
+const shared=SD.decode(location.hash);
+let d=shared||(WEB?SD.clean((read(localStorage,KEY)||{}).design||read(localStorage,NEW)):SD.clean(read(sessionStorage,DRAFT))),scene='plane';
+if(shared){$('shared').hidden=false;$('sname').textContent=shared.name||'A shared design'}
+
+// ---------- preview ----------
+const SCENES={plane:['One plane','plane','plane'],three:['Busy sky','three','plane'],football:['A game','football','football'],golf:['Golf','golf','golf'],clock:['Clock','clock','clock']};
+let phone=false,ready=false;
+function show(){const w=$('view').contentWindow;if(!ready||!w.boardDesign)return;const [,demo,page]=SCENES[scene];w.boardDesign(d,demo,page)}
+$('view').onload=()=>{const t=setInterval(()=>{if($('view').contentWindow.boardDesign){clearInterval(t);ready=true;show()}},100)};
+function drawScenes(){$('scenes').replaceChildren(...Object.entries(SCENES).map(([k,s])=>{const b=make('button',{type:'button',textContent:s[0],onclick(){scene=k;drawScenes();show()}});b.setAttribute('aria-pressed',scene==k);return b}),
+ (()=>{const b=make('button',{type:'button',textContent:'On a phone',onclick(){phone=!phone;$('box').classList.toggle('phone',phone);drawScenes()}});b.setAttribute('aria-pressed',phone);return b})())}
+
+// ---------- controls ----------
+const same=(a,b)=>['bg','ink','accent','font'].every(k=>a[k]==b[k]);
+function draw(){
+ $('tpls').replaceChildren(...Object.keys(SD.TEMPLATES).map(k=>{const t=SD.template(k),b=make('button',{type:'button',className:'tpl',onclick(){d=SD.clean({...d,bg:t.bg,ink:t.ink,accent:t.accent,font:t.font});change()}},SD.TEMPLATES[k].name,make('i'));
+  b.style.cssText=`background:${t.bg};color:${t.ink};font-family:F-${t.font}`;b.lastChild.style.background=t.accent;b.setAttribute('aria-pressed',same(d,t));return b}));
+ for(const k of['bg','ink','accent'])$('c-'+k).value=d[k];
+ const r=SD.readable(d),bad=[!r.text&&'text',!r.accent&&'highlight'].filter(Boolean);
+ $('warn').hidden=!bad.length;$('warntext').textContent=`The ${bad.join(' and ')} color${bad.length>1?'s are':' is'} hard to read on this background.`;
+ $('fonts').replaceChildren(...Object.entries(SD.FONTS).map(([k,f])=>{const b=make('button',{type:'button',className:'fnt',textContent:f.name,onclick(){d.font=k;change()}});b.style.fontFamily='F-'+k;b.setAttribute('aria-pressed',d.font==k);return b}));
+ $('sizes').replaceChildren(...[['normal','Normal'],['large','Large']].map(([k,n])=>{const b=make('button',{type:'button',textContent:n,onclick(){d.size=k;change()}});b.setAttribute('aria-pressed',d.size==k);return b}));
+ const order=[...d.pages,...Object.keys(SD.PAGES).filter(k=>!d.pages.includes(k))];
+ $('pages').replaceChildren(...order.map(k=>{const on=d.pages.includes(k),i=d.pages.indexOf(k),n=SD.PAGES[k];
+  const c=make('input',{type:'checkbox',checked:on,id:'p-'+k,onchange(){if(!c.checked&&d.pages.length==1){c.checked=true;return say('Keep at least one page.')}d.pages=c.checked?[...d.pages,k]:d.pages.filter(x=>x!=k);change()}});
+  const s=make('select',{onchange(){d.secs[k]=+s.value;change()}});s.setAttribute('aria-label',n+' stays up for');for(const v of[...new Set([5,8,10,12,14,20,30,60,120,d.secs[k]])].sort((a,b)=>a-b))s.add(new Option(v+' sec',v));s.value=d.secs[k];
+  const row=make('div',{className:'line'},c,make('label',{htmlFor:'p-'+k,textContent:n}));
+  if(on){row.append(s);if(i){const u=make('button',{type:'button',textContent:'↑',onclick(){[d.pages[i-1],d.pages[i]]=[d.pages[i],d.pages[i-1]];change()}});u.setAttribute('aria-label','Move '+n+' up');row.append(u)}}
+  return row}));
+ $('extras').replaceChildren(...[['corner','Small clock in the corner'],['weather','Weather'],['strip','Extra line at the bottom']].map(([k,n])=>{const c=make('input',{type:'checkbox',checked:d[k],id:'x-'+k,onchange(){d[k]=c.checked;change()}});return make('div',{className:'line'},c,make('label',{htmlFor:'x-'+k,textContent:n}))}));
+ if($('name').value!==d.name&&document.activeElement!==$('name'))$('name').value=d.name}
+function change(){draw();show();try{sessionStorage.setItem(DRAFT,JSON.stringify(d))}catch(e){}}
+for(const [k,n] of[['bg','Background'],['ink','Text'],['accent','Highlight']])$('colors').append(make('div',{className:'line'},make('label',{htmlFor:'c-'+k,textContent:n}),make('input',{type:'color',id:'c-'+k,oninput(e){d[k]=e.target.value;change()}})));
+$('fix').onclick=()=>{d=SD.fix(d);change()};
+$('name').oninput=()=>{d.name=$('name').value;change()};
+
+// ---------- use and share ----------
+async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value.trim(),...b})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function use(){d=SD.clean(d);
+ if(WEB){const s=read(localStorage,KEY);try{if(s&&typeof s.lat=='number'){s.design=d;localStorage.setItem(KEY,JSON.stringify(s));location.href='index.html'}else{localStorage.setItem(NEW,JSON.stringify(d));location.href='start.html'}}catch(e){say('This browser is not allowing Skybox to save.')}return}
+ if(!$('code').value.trim()){$('codebox').hidden=false;$('code').focus();return say('Enter the 6-digit code from the board.')}
+ try{await api('design',{design:d});sessionStorage.setItem('sky.code',$('code').value.trim());$('codebox').hidden=true;say('Saved. The board changes in a few seconds.')}catch(e){$('codebox').hidden=false;say(e.message)}}
+$('use').onclick=$('useshared').onclick=use;
+async function copy(t,done){try{await navigator.clipboard.writeText(t);say(done)}catch(e){$('paste').value=t;$('paste').select();say(document.execCommand('copy')?done:'Select the text in the box and copy it.')}}
+$('link').hidden=!WEB;$('link').onclick=()=>copy(location.href.split('#')[0]+'#'+SD.encode(d),'Link copied.');
+$('copy').onclick=()=>copy(SD.encode(d),'Design code copied.');
+$('paste').oninput=()=>{const t=$('paste').value;if(t.length<15)return;const p=SD.decode(t);if(!p)return say('That isn’t a Skybox design. Copy the whole code or link.');d=p;$('paste').value='';change();say('Design loaded.')};
+drawScenes();draw();
+if(!WEB){$('code').value=sessionStorage.getItem('sky.code')||'';if($('code').value&&!shared&&!read(sessionStorage,DRAFT))api('settings',{}).then(s=>{if(s.design){d=SD.clean(s.design);draw();show()}}).catch(()=>{$('code').value=''})}
+</script>

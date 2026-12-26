@@ -53,6 +53,13 @@ class RelayTest {
         assertThrows(RelayError::class.java) { Relay { if ("census" in it) saved("census_empty") else JSONArray().toString() }.geocode("nowhere") }
     }
 
+    @Test fun designCodesAreFoundInPastedLinks() {
+        assertEquals("sky1.eyJiZyI6IiMxMTEx", SettingsStore.findDesign("look: https://example.com/design.html#sky1.eyJiZyI6IiMxMTEx thanks"))
+        assertEquals(null, SettingsStore.findDesign("hello"))
+        val s = BoardHost.settingsJson(40.64, -73.78, "America/New_York", 8, emptyList(), emptyList(), 23, 7, "sky1.abc")
+        assertEquals("sky1.abc", s!!.getString("design"))
+    }
+
     @Test fun boardFindsItsSettings() {
         // index.html loads host.js relative to itself, so the app must answer at exactly that address.
         assertEquals(URI(BoardHost.PAGE).resolve("host.js").path, BoardHost.HOST_SCRIPT)

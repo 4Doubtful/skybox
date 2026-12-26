@@ -4,7 +4,8 @@ Shows the board as the phone's screensaver. It needs no server of ours: the app 
 
 1. Download the APK on the phone and open it. Android asks you to allow installs from that app (browser or Files). Turn that off again afterwards if you like.
 2. Open **Skybox**, enter an address, and pick sports and teams.
-3. Tap **Phone's screensaver setting** and choose Skybox. It normally starts while the phone is charging.
+3. To change the look, copy a code from the Skybox design page and tap **Paste a design code**.
+4. Tap **Phone's screensaver setting** and choose Skybox. It normally starts while the phone is charging.
 
 Some phone makers hide or remove the screensaver setting. The board can still be opened with **Preview the board**.
 

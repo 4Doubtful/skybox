@@ -256,6 +256,27 @@ class MainActivity : Activity() {
         })
         column.addView(nightRow, row(top = 8))
 
+        // ----- look -----
+        column.addView(section("Look"))
+        fun lookText() = if (store.design.isEmpty()) "The standard Newspaper look." else "Using a design you pasted."
+        val lookLabel = textView(lookText(), 20f, soft)
+        column.addView(lookLabel, row(top = 2))
+        column.addView(largeButton("Paste a design code") {
+            val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip
+            val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this).toString() else ""
+            val found = SettingsStore.findDesign(text)
+            if (found == null) {
+                Toast.makeText(this, "Copy a design code from the Skybox design page first.", Toast.LENGTH_LONG).show()
+            } else {
+                store.design = found
+                lookLabel.text = lookText()
+            }
+        }, row(top = 10))
+        column.addView(largeButton("Use the standard look") {
+            store.design = ""
+            lookLabel.text = lookText()
+        }, row(top = 10))
+
         // ----- actions -----
         column.addView(largeButton("Preview the board", primary = true) {
             startActivity(PreviewActivity.intent(this))

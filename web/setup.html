@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <div class=row style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
 <h2>Night clock</h2><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
-<button class=go>Save</button></form><div id=msg role=status></div></main>
+<button class=go>Save</button><p style="margin-top:22px"><a href="/design" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p></form><div id=msg role=status></div></main>
 <script>
 const $=x=>document.getElementById(x);let code='',S,teams=[];
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
@@ -32,7 +32,7 @@ function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=doc
  if(i)b('↑','Move up',()=>{[teams[i-1],teams[i]]=[teams[i],teams[i-1]]});b('✕','Remove',()=>teams.splice(i,1));return d}))}
 async function loadTeams(){$('tn').replaceChildren(new Option('Loading…'));try{const d=await api('teams',{sport:$('ts').value});$('tn').replaceChildren(...d.teams.map(t=>new Option(t)))}catch(e){say(e.message,1)}}
 $('login').onsubmit=async e=>{e.preventDefault();code=$('code').value.trim();say('');try{S=await api('settings')}catch(e){return say(e.message,1)}
- $('login').hidden=true;$('main').hidden=false;$('ah').textContent=S.configured?'New address (leave blank to keep the current spot)':'Address';$('address').required=!S.configured;
+ try{sessionStorage.setItem('sky.code',code)}catch(e){}$('login').hidden=true;$('main').hidden=false;$('ah').textContent=S.configured?'New address (leave blank to keep the current spot)':'Address';$('address').required=!S.configured;
  if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi;
  for(const k in S.sport_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.sports.includes(k);l.append(c,S.sport_names[k]);$('sports').append(l);if(k!='golf')$('ts').add(new Option(S.sport_names[k],k))}
  for(const id of['night_start','night_end']){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]}
