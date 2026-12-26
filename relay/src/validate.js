@@ -43,10 +43,10 @@ export function parsePlanesParams(params) {
   }
 
   const nmRaw = params.get('nm');
-  if (!INT_RE.test(nmRaw)) throw new HttpError(400, 'nm must be a whole number from 5 to 40.');
+  if (!INT_RE.test(nmRaw)) throw new HttpError(400, 'nm must be a whole number from 5 to 90.');
   const nm = Number(nmRaw);
-  if (!Number.isInteger(nm) || nm < 5 || nm > 40) {
-    throw new HttpError(400, 'nm must be a whole number from 5 to 40.');
+  if (!Number.isInteger(nm) || nm < 5 || nm > 90) {
+    throw new HttpError(400, 'nm must be a whole number from 5 to 90.');
   }
 
   // Two decimals is about a kilometre and keeps the cache shared between neighbours.

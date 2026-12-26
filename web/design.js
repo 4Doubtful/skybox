@@ -8,7 +8,7 @@
     clean: { name: 'Clean', file: 'inter.woff2' }, legible: { name: 'Extra easy to read', file: 'atkinson.woff2' },
     tech: { name: 'Technical', file: 'saira.woff2' }
   };
-  var PAGES = { sports: 'Scores', planes: 'Planes', news: 'News', clock: 'Clock' };
+  var PAGES = { sports: 'Scores', planes: 'Planes', news: 'News', clock: 'Clock', radar: 'Radar of every flight' };
   // Pieces of a self-arranged screen: a grid 6 wide and 4 high, and how much of it each size takes.
   var PIECES = {
     sports: { name: 'Scores', s: [2, 2], m: [3, 2], l: [4, 3] }, planes: { name: 'Planes', s: [2, 2], m: [3, 2], l: [4, 3] },
@@ -25,7 +25,7 @@
   var STYLES = { paper: 'Classic pages', hud: 'Heads-up display' };
   var BASE = {
     name: '', style: 'paper', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
-    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10 }, weather: true, corner: true, strip: true, logos: true,
+    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10, radar: 24 }, weather: true, corner: true, strip: true, logos: true,
     numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null
   };
   var TEMPLATES = {

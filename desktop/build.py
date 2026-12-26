@@ -6,6 +6,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 WEB, DIST = HERE.parent / 'web', HERE / 'dist'
 SETTINGS = [  # key, label, default
     ('address', 'Address or town', ''), ('radius', 'Show planes within (miles)', (8, 2, 40)),
+    ('radar', 'Radar of every flight within 100 miles', False),
     ('cfb', 'College football', True), ('nfl', 'NFL', True), ('mlb', 'Baseball', True), ('golf', 'Golf', True),
     ('nba', 'NBA', True), ('cbb', 'College basketball', True), ('nhl', 'Hockey (NHL)', True), ('mls', 'Soccer: MLS', False),
     ('epl', 'Soccer: Premier League', False), ('ucl', 'Soccer: Champions League', False), ('nascar', 'NASCAR', False), ('f1', 'Formula 1', False),

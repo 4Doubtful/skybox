@@ -19,7 +19,7 @@ DEFAULT_SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl']
 NEWS = {'top': 'Top stories (NPR)', 'world': 'World (BBC)', 'sports': 'Sports (ESPN)', 'aviation': 'Aviation (AVweb)', 'local': 'Local (Google News)'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
        'sports': list(DEFAULT_SPORTS), 'teams': [], 'news': [], 'news_place': '', 'port': 8090, 'code': None, 'design': None}
-FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible', 'tech'), ('sports', 'planes', 'news', 'clock')
+FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible', 'tech'), ('sports', 'planes', 'news', 'clock', 'radar')
 PIECES = ('sports', 'planes', 'clock', 'weather', 'news')
 
 
@@ -118,7 +118,7 @@ def local_now():
 
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/'
 LOCK = threading.Lock()
-STATE = {'planes': [], 'sports': [], 'next': None, 'weather': None, 'last_plane': None, 'news': []}
+STATE = {'planes': [], 'sports': [], 'next': None, 'weather': None, 'last_plane': None, 'news': [], 'radar': None}
 WAKE = threading.Event()  # set when settings change, so the sports feed refreshes at once
 OK_AT = {'planes': 0, 'sports': 0, 'weather': 0, 'news': 0}
 NEWS_WAKE = threading.Event()
@@ -260,6 +260,22 @@ def describe(a, dist, brg):
             'overhead': dist <= 3}
 
 
+RADAR_MI = 100
+
+
+def radar_on():
+    return 'radar' in ((CFG['design'] or {}).get('pages') or [])
+
+
+def radar_dot(a, d):
+    """[miles east, miles north, heading, mph, airline and flight number]"""
+    b = math.radians(bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon']))
+    m = re.match(r'([A-Z]{3})(\d+)([A-Z]*)$', (a.get('flight') or '').strip())
+    airline = AIRLINES.get(m[1], (None, ''))[0] if m else None
+    return [round(d * math.sin(b) * 10) / 10, round(d * math.cos(b) * 10) / 10, None if a.get('track') is None else round(a['track']),
+            round((a.get('gs') or 0) * 1.15078), f'{airline} {m[2]}' if airline else '']
+
+
 def poll_planes():
     seen = {}
     while True:
@@ -267,28 +283,32 @@ def poll_planes():
             time.sleep(1)
             continue
         try:
-            r = CFG['radius_mi']
-            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil(r / 1.15) + 3)}")['ac']
-            out = []
+            r, wide = CFG['radius_mi'], radar_on()
+            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil((RADAR_MI if wide else r) / 1.15) + (1 if wide else 3))}")['ac']
+            out, dots = [], []
             for a in raw:
                 if not isinstance(a.get('alt_baro'), (int, float)) or a['alt_baro'] < 300 or a.get('lat') is None \
                         or a.get('seen_pos', 99) > 30 or not a.get('hex'):
                     continue
                 d = miles(CFG['lat'], CFG['lon'], a['lat'], a['lon'])
+                if wide and d <= RADAR_MI:
+                    dots.append((d, a))
                 # planes already on screen get a little extra room so they do not flicker at the edge
                 if d <= r + (2 if a['hex'] in seen else 0):
                     out.append((d, a))
             out.sort(key=lambda x: x[0])
+            dots.sort(key=lambda x: x[0])
             planes = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in out[:3]]
             seen = {p['id'] for p in planes}
             with LOCK:
                 STATE['planes'] = planes
                 if planes:
                     STATE['last_plane'] = planes[0]
+                STATE['radar'] = {'at': int(time.time()), 'dots': [radar_dot(a, d) for d, a in dots[:400]]} if wide else None
                 OK_AT['planes'] = time.time()
         except Exception as e:
             print('planes:', e, file=sys.stderr)
-        time.sleep(10)
+        time.sleep(20 if radar_on() else 10)  # the wide request is ten times bigger
 
 
 # ---------- sports ----------
@@ -656,7 +676,7 @@ def snapshot():
     a, b = CFG['night_start'], CFG['night_end']
     with LOCK:
         s = dict(STATE)
-        if now - OK_AT['planes'] > 60: s['planes'] = []
+        if now - OK_AT['planes'] > 60: s['planes'], s['radar'] = [], None
         if now - OK_AT['sports'] > 300: s['sports'] = []
         if now - OK_AT['weather'] > 7200: s['weather'] = None
         if now - OK_AT['news'] > 7200: s['news'] = []
@@ -737,7 +757,7 @@ def apply_settings(d):
         CFG.update(new)
         save_config()
         if 'lat' in new:
-            STATE.update(planes=[], last_plane=None, weather=None)
+            STATE.update(planes=[], last_plane=None, weather=None, radar=None)
         STATE.update(sports=[], next=None)
     WAKE.set()
     NEWS_WAKE.set()

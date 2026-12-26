@@ -100,9 +100,9 @@ object RelayRules {
     fun radius(raw: String?): Int {
         val s = raw?.trim().orEmpty()
         if (s.isEmpty()) return 10
-        val v = s.toDoubleOrNull() ?: throw RelayError(400, "nm must be a whole number from 5 to 40.")
-        if (v.isNaN() || v.isInfinite()) throw RelayError(400, "nm must be a whole number from 5 to 40.")
-        return Math.round(v).toInt().coerceIn(5, 40)
+        val v = s.toDoubleOrNull() ?: throw RelayError(400, "nm must be a whole number from 5 to 90.")
+        if (v.isNaN() || v.isInfinite()) throw RelayError(400, "nm must be a whole number from 5 to 90.")
+        return Math.round(v).toInt().coerceIn(5, 90)
     }
 
     fun date(raw: String?): String {

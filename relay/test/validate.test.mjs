@@ -14,7 +14,7 @@ const params = (query) => new URL(`https://relay.test/v1/x?${query}`).searchPara
 test('planes parameters accept valid input and round the point to two decimals', () => {
   assert.deepEqual(parsePlanesParams(params('lat=40.641&lon=-73.781&nm=12')), { lat: 40.64, lon: -73.78, nm: 12 });
   assert.deepEqual(parsePlanesParams(params('lat=-90&lon=180&nm=5')), { lat: -90, lon: 180, nm: 5 });
-  assert.deepEqual(parsePlanesParams(params('lat=0&lon=0&nm=40')), { lat: 0, lon: 0, nm: 40 });
+  assert.deepEqual(parsePlanesParams(params('lat=0&lon=0&nm=90')), { lat: 0, lon: 0, nm: 90 });
   assert.equal(Object.is(parsePlanesParams(params('lat=-0.001&lon=-0.001&nm=5')).lat, -0), false);
 });
 
@@ -24,7 +24,7 @@ test('planes parameters reject missing, odd or out-of-range input', () => {
     'lat=40.64&lon=-73.78',
     'lat=40.64&nm=12',
     'lat=40.64&lon=-73.78&nm=4',
-    'lat=40.64&lon=-73.78&nm=41',
+    'lat=40.64&lon=-73.78&nm=91',
     'lat=40.64&lon=-73.78&nm=5.5',
     'lat=40.64&lon=-73.78&nm=abc',
     'lat=40.64&lon=-73.78&nm=005',

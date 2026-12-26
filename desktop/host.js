@@ -4,13 +4,18 @@
   var RELAY = '__RELAY__', KEY = 'planesandscores.spot';
   var SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl', 'mls', 'epl', 'ucl', 'nascar', 'f1'];
   var NEWS = ['top', 'world', 'sports', 'aviation', 'local'];
-  var v = {address: '', radius: 8, cfb: true, nfl: true, mlb: true, golf: true, nba: true, cbb: true, nhl: true, mls: false, epl: false, ucl: false, nascar: false, f1: false, teams: '',
+  var v = {address: '', radius: 8, radar: false, cfb: true, nfl: true, mlb: true, golf: true, nba: true, cbb: true, nhl: true, mls: false, epl: false, ucl: false, nascar: false, f1: false, teams: '',
     newstop: false, newsworld: false, newssports: false, newsaviation: false, newslocal: false, newsplace: '', nightstart: 23, nightend: 7, design: ''};
   var host = window.BOARD_HOST = {relay: RELAY, settings: null, message: 'Type your address in this wallpaper\u2019s settings.'};
   var spot = null, timer = 0, ask = 0;
   try { spot = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 
   function hour(x, d) { x = Math.round(Number(x)); return x >= 0 && x <= 23 ? x : d; }
+  function look() { // the pasted design, plus the radar page when it is ticked here
+    var d = window.SkyboxDesign.clean(String(v.design));
+    if (v.radar && d.pages.indexOf('radar') < 0) d.pages.push('radar');
+    return d;
+  }
   function show() {
     var ready = RELAY && spot && spot.for === v.address && v.address;
     host.settings = ready ? {
@@ -18,7 +23,7 @@
       sports: SPORTS.filter(function (s) { return v[s]; }),
       news: NEWS.filter(function (n) { return v['news' + n]; }), news_place: String(v.newsplace),
       teams: String(v.teams).split(',').map(function (t) { return t.trim(); }).filter(Boolean),
-      night_start: hour(v.nightstart, 23), night_end: hour(v.nightend, 7), design: String(v.design)
+      night_start: hour(v.nightstart, 23), night_end: hour(v.nightend, 7), design: look()
     } : null;
     if (window.boardSettings) window.boardSettings(host.settings); // before the board is ready it reads host.settings itself
   }

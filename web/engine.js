@@ -332,6 +332,8 @@
     });
   }
 
+  var RADAR_MI = 100; // how far the radar page looks
+
   // ---------- settings ----------
   function numOrNull(x) {
     if (x == null || x === '') return null;
@@ -349,6 +351,7 @@
     var cfg = {
       lat: numOrNull(s.lat), lon: numOrNull(s.lon),
       radius_mi: clampInt(s.radius_mi, 2, 40, 8),
+      radar: s.design !== undefined && global.SkyboxDesign ? global.SkyboxDesign.clean(s.design).pages.indexOf('radar') >= 0 : s.radar === true,
       night_start: clampInt(s.night_start, 0, 23, 23),
       night_end: clampInt(s.night_end, 0, 23, 7),
       tz: validTz(s.tz) ? s.tz : deviceTz(),
@@ -405,7 +408,7 @@
     var openMeteo = trimSlash(opts.openMeteo || 'https://api.open-meteo.com');
     var cfg = normalizeSettings(settings);
     var started = nowFn();
-    var S = {planes: [], sports: [], next: null, weather: null, last_plane: null, news: []};
+    var S = {planes: [], sports: [], next: null, weather: null, last_plane: null, news: [], radar: null};
     var ok = {planes: 0, sports: 0, weather: 0, news: 0}, kept = {};
     var seen = new Set();
     var liveSeen = new Set(), finals = new Map();
@@ -482,14 +485,22 @@
       });
     }
 
+    /** [miles east, miles north, heading, mph, airline and flight number] */
+    function radarDot(a, d) {
+      var b = bearing(cfg.lat, cfg.lon, a.lat, a.lon) * Math.PI / 180;
+      var m = /^([A-Z]{3})(\d+)([A-Z]*)$/.exec(String(a.flight == null ? '' : a.flight).trim());
+      var airline = m && AIRLINES[m[1]] ? AIRLINES[m[1]][0] : null;
+      return [pyRound(d * Math.sin(b), 1), pyRound(d * Math.cos(b), 1), a.track == null ? null : pyRound(a.track), pyRound((a.gs || 0) * 1.15078), airline ? airline + ' ' + m[2] : ''];
+    }
+
     function pollPlanes() {
       if (halted || !hasLocation(cfg)) return Promise.resolve();
       var r = cfg.radius_mi;
-      var nm = Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3));
+      var wide = cfg.radar, nm = wide ? Math.ceil(RADAR_MI / 1.15) + 1 : Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3));
       var url = relay + '/v1/planes?lat=' + pyRound(cfg.lat, 2) + '&lon=' + pyRound(cfg.lon, 2) + '&nm=' + nm;
       return requestJson(fetchFn, url, null, timeoutMs()).then(function (j) {
         var raw = (j && j.ac) || [];
-        var cand = [], i, a, d;
+        var cand = [], dots = [], i, a, d;
         for (i = 0; i < raw.length; i++) {
           a = raw[i];
           if (!a || typeof a !== 'object') continue;
@@ -498,10 +509,13 @@
           if ((a.seen_pos == null ? 99 : a.seen_pos) > 30) continue;
           if (!a.hex) continue;
           d = miles(cfg.lat, cfg.lon, a.lat, a.lon);
+          if (wide && d <= RADAR_MI) dots.push([d, a]);
           if (!(d <= r + (seen.has(a.hex) ? 2 : 0))) continue;
           cand.push([d, a]);
         }
         cand.sort(function (x, y) { return x[0] - y[0]; });
+        dots.sort(function (x, y) { return x[0] - y[0]; });
+        dots = dots.slice(0, 400).map(function (p) { return radarDot(p[1], p[0]); });
         var top = cand.slice(0, 3);
         return Promise.all(top.map(function (pair) {
           return describe(pair[1], pair[0], bearing(cfg.lat, cfg.lon, pair[1].lat, pair[1].lon));
@@ -512,6 +526,7 @@
           seen.clear();
           planes.forEach(function (p) { seen.add(p.id); });
           ok.planes = now();
+          S.radar = wide ? {at: Math.floor(now()), dots: dots} : null;
         });
       });
     }
@@ -730,9 +745,9 @@
       var t = now(), h = localParts(new Date(t * 1000), cfg.tz).h;
       var out = {
         planes: S.planes.slice(), sports: S.sports.slice(), next: S.next, weather: S.weather,
-        last_plane: S.last_plane, news: t - ok.news > 7200 ? [] : S.news.slice(), offline: false, night: false, tz: cfg.tz
+        last_plane: S.last_plane, news: t - ok.news > 7200 ? [] : S.news.slice(), radar: S.radar, offline: false, night: false, tz: cfg.tz
       };
-      if (t - ok.planes > 90) out.planes = [];
+      if (t - ok.planes > 90) { out.planes = []; out.radar = null; }
       if (t - ok.sports > 660) out.sports = []; // idle polls are 5 minutes apart
       if (t - ok.weather > 7200) out.weather = null;
       out.offline = t - Math.max(ok.planes, ok.sports, ok.weather) > 180 && t - started > 60;
@@ -751,14 +766,14 @@
       var moved = old.lat !== next.lat || old.lon !== next.lon || old.tz !== next.tz;
       cfg = next;
       if (moved) {
-        S.planes = []; S.last_plane = null; S.weather = null;
+        S.planes = []; S.last_plane = null; S.weather = null; S.radar = null;
         seen.clear();
         weatherNextAt = 0;
       }
       S.sports = []; S.next = null; kept = {};
       if (JSON.stringify([old.news, old.news_place]) !== JSON.stringify([next.news, next.news_place])) { S.news = []; newsNextAt = 0; }
       upAt = 0; // refresh scores and rescan for the next big game at once
-      return {moved: moved, settings: cfg};
+      return {moved: moved || old.radar !== next.radar, settings: cfg};
     }
 
     return {
