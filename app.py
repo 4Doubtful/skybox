@@ -19,15 +19,17 @@ DEFAULT_SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl']
 NEWS = {'top': 'Top stories (NPR)', 'world': 'World (BBC)', 'sports': 'Sports (ESPN)', 'aviation': 'Aviation (AVweb)', 'local': 'Local (Google News)'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
        'sports': list(DEFAULT_SPORTS), 'teams': [], 'news': [], 'news_place': '', 'port': 8090, 'code': None, 'design': None}
-FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible'), ('sports', 'planes', 'clock')
+FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible'), ('sports', 'planes', 'news', 'clock')
+PIECES = ('sports', 'planes', 'clock', 'weather', 'news')
 
 
 def clean_design(d):
     """Keep only the known choices from web/design.js. Whatever is missing falls back to the Newspaper look there."""
     if not isinstance(d, dict):
         return None
-    out = {k: d[k].lower() for k in ('bg', 'ink', 'accent') if isinstance(d.get(k), str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d[k])}
-    for k, ok in (('font', FONTS), ('size', ('normal', 'large'))):
+    out = {k: d[k].lower() for k in ('bg', 'ink', 'accent', 'num') if isinstance(d.get(k), str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d[k])}
+    for k, ok in (('font', FONTS), ('numFont', FONTS), ('size', ('normal', 'large')), ('numSize', ('small', 'normal', 'large')),
+                  ('pics', ('off', 'small', 'normal')), ('gap', ('compact', 'normal', 'roomy'))):
         if isinstance(d.get(k), str) and d[k] in ok:
             out[k] = d[k]
     if isinstance(d.get('name'), str):
@@ -37,7 +39,12 @@ def clean_design(d):
         out['pages'].sort(key=d['pages'].index)
     if isinstance(d.get('secs'), dict):
         out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 120}
-    out.update({k: d[k] for k in ('weather', 'corner', 'strip') if isinstance(d.get(k), bool)})
+    out.update({k: d[k] for k in ('weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines') if isinstance(d.get(k), bool)})
+    if d.get('v') == 2:
+        out['v'] = 2
+    if isinstance(d.get('layout'), list):  # web/design.js checks that the pieces fit together
+        out['layout'] = [p for p in d['layout'][:8] if isinstance(p, list) and len(p) == 4 and isinstance(p[0], str) and p[0] in PIECES
+                         and type(p[1]) is int and type(p[2]) is int and 0 <= p[1] < 6 and 0 <= p[2] < 4 and p[3] in ('s', 'm', 'l')]
     return out
 
 
@@ -430,7 +437,7 @@ def field_pages(sport):
                 continue
             top = [c for c in sorted(comp['competitors'], key=lambda c: c.get('order') or 999)[:3] if c.get('athlete')]
             lead = [{'name': c['athlete']['displayName'].split(' ', 1)[-1],
-                     'score': (c.get('score') if isinstance(c.get('score'), str) else 'E') if sport == 'golf' else f'{i + 1}'} for i, c in enumerate(top)]
+                     'score': (c.get('score') if isinstance(c.get('score'), str) else 'E') if sport == 'golf' else ORD[i + 1]} for i, c in enumerate(top)]
         except (KeyError, IndexError, TypeError):
             continue
         live = True

@@ -32,7 +32,7 @@ class SettingsStore(context: Context) {
         }
 
     fun sports(): List<String> {
-        val saved = prefs.getStringSet(KEY_SPORTS, null) ?: return RelayRules.ALL_SPORTS.toList()
+        val saved = prefs.getStringSet(KEY_SPORTS, null) ?: return RelayRules.DEFAULT_SPORTS
         return RelayRules.ALL_SPORTS.filter { it in saved }
     }
 
@@ -74,6 +74,18 @@ class SettingsStore(context: Context) {
             prefs.edit().putInt(KEY_NIGHT_END, value.coerceIn(0, 23)).apply()
         }
 
+    fun news(): List<String> = (prefs.getStringSet(KEY_NEWS, null) ?: emptySet()).let { saved -> RelayRules.NEWS.keys.filter { it in saved } }
+
+    fun setNews(list: Collection<String>) {
+        prefs.edit().putStringSet(KEY_NEWS, list.filter { it in RelayRules.NEWS }.toSet()).apply()
+    }
+
+    var newsPlace: String
+        get() = prefs.getString(KEY_NEWS_PLACE, "") ?: ""
+        set(value) {
+            prefs.edit().putString(KEY_NEWS_PLACE, value.trim().take(60)).apply()
+        }
+
     /** A code from the Skybox design page. The page checks it again before using it. */
     var design: String
         get() = prefs.getString(KEY_DESIGN, "") ?: ""
@@ -91,12 +103,14 @@ class SettingsStore(context: Context) {
         nightStart = nightStart,
         nightEnd = nightEnd,
         design = design,
-    )
+    )?.put("news", JSONArray(news()))?.put("news_place", newsPlace)
 
     companion object {
         /** The design code inside pasted text or a link; null when there is none. */
-        fun findDesign(text: String): String? = Regex("sky1\\.[A-Za-z0-9_-]{10,2000}").find(text)?.value
+        fun findDesign(text: String): String? = Regex("sky1\\.[A-Za-z0-9_-]{10,4000}").find(text)?.value
 
+        private const val KEY_NEWS = "news"
+        private const val KEY_NEWS_PLACE = "news_place"
         private const val KEY_DESIGN = "design"
         private const val KEY_LAT = "lat_milli"
         private const val KEY_LON = "lon_milli"

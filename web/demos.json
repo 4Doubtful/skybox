@@ -77,7 +77,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -96,7 +96,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "noroute": {
   "planes": [
@@ -119,7 +133,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -138,7 +152,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "cessna": {
   "planes": [
@@ -161,7 +189,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -180,7 +208,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "noart": {
   "planes": [
@@ -203,7 +245,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -222,7 +264,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "two": {
   "planes": [
@@ -261,7 +317,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -280,7 +336,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "three": {
   "planes": [
@@ -357,7 +427,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -376,7 +446,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "football": {
   "planes": [
@@ -456,7 +540,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -475,7 +559,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "twogames": {
   "planes": [
@@ -539,7 +637,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -558,7 +656,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "baseball": {
   "planes": [
@@ -603,7 +715,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -622,7 +734,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "golf": {
   "planes": [],
@@ -651,7 +777,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -670,7 +796,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "clock": {
   "planes": [],
@@ -679,7 +819,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -698,7 +838,21 @@
   },
   "offline": false,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "offline": {
   "planes": [],
@@ -707,7 +861,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -726,7 +880,21 @@
   },
   "offline": true,
   "night": false,
-  "now": "2026-12-28T15:42:00"
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
  },
  "night": {
   "planes": [],
@@ -735,7 +903,7 @@
    "teams": "Georgia vs BYU",
    "when": "Friday 4:00"
   },
-  "weather": "Cloudy, 52\u00b0",
+  "weather": "Cloudy, 52°",
   "last_plane": {
    "id": "a",
    "name": "Boeing 737",
@@ -754,6 +922,419 @@
   },
   "offline": false,
   "night": true,
-  "now": "2026-12-29T02:15:00"
+  "now": "2026-12-29T02:15:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
+ },
+ "basketball": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "basketball",
+    "rank": 300,
+    "games": [
+     {
+      "rank": 300,
+      "title": "NBA",
+      "status": "4th quarter",
+      "teams": [
+       {
+        "name": "Hawks",
+        "score": 112,
+        "lead": true
+       },
+       {
+        "name": "Celtics",
+        "score": 108,
+        "lead": false
+       }
+      ]
+     },
+     {
+      "rank": 300,
+      "title": "College basketball",
+      "status": "2nd half",
+      "teams": [
+       {
+        "name": "Duke",
+        "score": 61,
+        "lead": false
+       },
+       {
+        "name": "North Carolina",
+        "score": 64,
+        "lead": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
+ },
+ "hockey": {
+  "planes": [
+   {
+    "id": "c",
+    "name": "Cessna 172",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "prop",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "hockey",
+    "rank": 300,
+    "games": [
+     {
+      "rank": 300,
+      "title": "NHL hockey",
+      "status": "3rd period",
+      "teams": [
+       {
+        "name": "Bruins",
+        "score": 3,
+        "lead": true
+       },
+       {
+        "name": "Rangers",
+        "score": 2,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
+ },
+ "soccer": {
+  "planes": [
+   {
+    "id": "a",
+    "name": "Boeing 737",
+    "who": "Delta",
+    "flight": "Delta 1432",
+    "route": [
+     "Atlanta",
+     "Boston"
+    ],
+    "art": "narrow-delta",
+    "alt": 11400,
+    "mph": 340,
+    "mi": 2,
+    "look": "Northeast",
+    "overhead": true
+   },
+   {
+    "id": "c",
+    "name": "Cessna 172",
+    "who": "Private plane",
+    "flight": "Private plane",
+    "route": null,
+    "art": "prop",
+    "alt": 2400,
+    "mph": 125,
+    "mi": 1,
+    "look": "South",
+    "overhead": true
+   }
+  ],
+  "sports": [
+   {
+    "kind": "soccer",
+    "rank": 300,
+    "games": [
+     {
+      "rank": 300,
+      "title": "Premier League",
+      "status": "67'",
+      "teams": [
+       {
+        "name": "Arsenal",
+        "score": 2,
+        "lead": true
+       },
+       {
+        "name": "Liverpool",
+        "score": 1,
+        "lead": false
+       }
+      ]
+     },
+     {
+      "rank": 300,
+      "title": "MLS",
+      "status": "12'",
+      "teams": [
+       {
+        "name": "Atlanta United",
+        "score": 0,
+        "lead": false
+       },
+       {
+        "name": "Inter Miami",
+        "score": 0,
+        "lead": false
+       }
+      ]
+     },
+     {
+      "rank": 300,
+      "title": "Champions League",
+      "status": "Halftime",
+      "teams": [
+       {
+        "name": "Real Madrid",
+        "score": 1,
+        "lead": false
+       },
+       {
+        "name": "Bayern Munich",
+        "score": 1,
+        "lead": false
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
+ },
+ "racing": {
+  "planes": [],
+  "sports": [
+   {
+    "kind": "racing",
+    "rank": 300,
+    "title": "Monaco Grand Prix",
+    "status": "Lap 54",
+    "leaders": [
+     {
+      "name": "Verstappen",
+      "score": "1st"
+     },
+     {
+      "name": "Leclerc",
+      "score": "2nd"
+     },
+     {
+      "name": "Norris",
+      "score": "3rd"
+     }
+    ]
+   }
+  ],
+  "next": {
+   "teams": "Georgia vs BYU",
+   "when": "Friday 4:00"
+  },
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": [
+   {
+    "title": "Town library reopens after a two-year renovation",
+    "source": "Sample News"
+   },
+   {
+    "title": "Astronomers spot a bright comet that will be visible without a telescope next month",
+    "source": "Sample News"
+   },
+   {
+    "title": "Restored 1940s trainer plane flies again over its home airfield",
+    "source": "Sample Aviation"
+   }
+  ]
+ },
+ "quiet": {
+  "planes": [],
+  "sports": [],
+  "next": null,
+  "weather": "Cloudy, 52°",
+  "last_plane": {
+   "id": "a",
+   "name": "Boeing 737",
+   "who": "Delta",
+   "flight": "Delta 1432",
+   "route": [
+    "Atlanta",
+    "Boston"
+   ],
+   "art": "narrow-delta",
+   "alt": 11400,
+   "mph": 340,
+   "mi": 2,
+   "look": "Northeast",
+   "overhead": true
+  },
+  "offline": false,
+  "night": false,
+  "now": "2026-12-28T15:42:00",
+  "news": []
  }
 }

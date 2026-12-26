@@ -7,7 +7,11 @@ WEB, DIST = HERE.parent / 'web', HERE / 'dist'
 SETTINGS = [  # key, label, default
     ('address', 'Address or town', ''), ('radius', 'Show planes within (miles)', (8, 2, 40)),
     ('cfb', 'College football', True), ('nfl', 'NFL', True), ('mlb', 'Baseball', True), ('golf', 'Golf', True),
+    ('nba', 'NBA', True), ('cbb', 'College basketball', True), ('nhl', 'Hockey (NHL)', True), ('mls', 'Soccer: MLS', False),
+    ('epl', 'Soccer: Premier League', False), ('ucl', 'Soccer: Champions League', False), ('nascar', 'NASCAR', False), ('f1', 'Formula 1', False),
     ('teams', 'Favorite teams, separated by commas', ''),
+    ('newstop', 'News: top stories (NPR)', False), ('newsworld', 'News: world (BBC)', False), ('newssports', 'News: sports (ESPN)', False),
+    ('newsaviation', 'News: aviation (AVweb)', False), ('newslocal', 'News: local (Google News)', False), ('newsplace', 'Town for local news', ''),
     ('nightstart', 'Night clock starts (hour, 0 to 23)', (23, 0, 23)), ('nightend', 'Night clock ends (hour, 0 to 23)', (7, 0, 23)),
     ('design', 'Design code (from the Skybox design page)', '')]
 

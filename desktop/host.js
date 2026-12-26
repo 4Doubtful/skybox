@@ -2,8 +2,10 @@
 (function () {
   'use strict';
   var RELAY = '__RELAY__', KEY = 'planesandscores.spot';
-  var SPORTS = ['cfb', 'nfl', 'mlb', 'golf'];
-  var v = {address: '', radius: 8, cfb: true, nfl: true, mlb: true, golf: true, teams: '', nightstart: 23, nightend: 7, design: ''};
+  var SPORTS = ['cfb', 'nfl', 'mlb', 'golf', 'nba', 'cbb', 'nhl', 'mls', 'epl', 'ucl', 'nascar', 'f1'];
+  var NEWS = ['top', 'world', 'sports', 'aviation', 'local'];
+  var v = {address: '', radius: 8, cfb: true, nfl: true, mlb: true, golf: true, nba: true, cbb: true, nhl: true, mls: false, epl: false, ucl: false, nascar: false, f1: false, teams: '',
+    newstop: false, newsworld: false, newssports: false, newsaviation: false, newslocal: false, newsplace: '', nightstart: 23, nightend: 7, design: ''};
   var host = window.BOARD_HOST = {relay: RELAY, settings: null, message: 'Type your address in this wallpaper\u2019s settings.'};
   var spot = null, timer = 0, ask = 0;
   try { spot = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -14,6 +16,7 @@
     host.settings = ready ? {
       lat: spot.lat, lon: spot.lon, tz: spot.tz, radius_mi: Math.round(Number(v.radius)) || 8,
       sports: SPORTS.filter(function (s) { return v[s]; }),
+      news: NEWS.filter(function (n) { return v['news' + n]; }), news_place: String(v.newsplace),
       teams: String(v.teams).split(',').map(function (t) { return t.trim(); }).filter(Boolean),
       night_start: hour(v.nightstart, 23), night_end: hour(v.nightend, 7), design: String(v.design)
     } : null;

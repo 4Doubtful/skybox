@@ -11,7 +11,7 @@ A calm little screen that shows the plane flying over your house and the score o
 ## What it shows
 
 - **Planes near you:** type, airline, height, speed, distance and which way to look. The route appears when it fits where the plane actually is, because free route data is sometimes wrong.
-- **Big games only:** college football, NFL, baseball and golf. Up to three games per page, chosen by how much they matter. Your first team always comes first.
+- **Big games only:** football, basketball, baseball, hockey, soccer, golf and racing. Up to three games per page, chosen by how much they matter. Your first team always comes first.
 - **Nothing on?** A clock, the weather, the last plane and the next big game.
 - **At night:** a dim clock.
 
@@ -24,6 +24,10 @@ It fades between pages by itself. There is nothing to press, no account and no A
 | ![Dark](docs/dark.png) | ![Ballpark](docs/ballpark.png) |
 
 The design page has six looks to start from, and lets you change the colors, font, text size, which pages show, their order and how long each stays up. It previews as you go and warns you when colors are hard to read.
+
+Numbers can have their own font, size and color, and units can be feet and miles or meters and kilometers, °F or °C, 12- or 24-hour. Choose **Arrange my own** to put scores, planes, the clock, weather and news on one screen and drag them where you want.
+
+News is off until you choose a source in Settings: NPR, BBC, ESPN, AVweb or local headlines from Google News.
 
 On a Raspberry Pi, open the setup page and choose **Change the colors, font and pages**. To share a design, copy its code and send it. Anyone can paste it into their own design page. A design only holds choices about the look, so it can't run code and never contains your address or teams.
 
@@ -57,7 +61,7 @@ New, and honest about it:
 - **Raspberry Pi:** the installer is tested on GitHub's ARM machines with stand-ins for the Pi's own settings tool and browser. Recovery from a crashed page, browser or app is tested with Raspberry Pi OS's real browser and window system on a Pi 5. A full install on a fresh Pi and a real power cut are not tested yet.
 - **Website:** tested in Cloudflare's local runtime with live data, not deployed.
 - **Wallpapers:** tested in a browser with simulated settings, not in the real apps.
-- **Scores:** college football has been watched live. NFL, baseball and golf have only been checked with sample scores.
+- **Scores:** college football and the Premier League have been watched live. The other sports have been checked with saved or sample scores. NBA and NHL games show only when they are on national TV, in the playoffs, or include one of your teams.
 
 Bug reports are welcome.
 

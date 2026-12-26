@@ -81,6 +81,11 @@ class MainActivity : Activity() {
 
     // ---------- screen ----------
 
+    private val sportLabels = mapOf(
+        "cfb" to "College football", "nfl" to "NFL", "mlb" to "Baseball", "golf" to "Golf", "nba" to "NBA", "cbb" to "College basketball",
+        "nhl" to "Hockey (NHL)", "mls" to "MLS soccer", "epl" to "Premier League", "ucl" to "Champions League", "nascar" to "NASCAR", "f1" to "Formula 1",
+    )
+
     private fun dp(v: Int): Int = Math.round(v * resources.displayMetrics.density)
 
     private fun serif(style: Int = Typeface.NORMAL): Typeface = Typeface.create("serif", style)
@@ -205,12 +210,6 @@ class MainActivity : Activity() {
 
         // ----- sports -----
         column.addView(section("Sports"))
-        val sportLabels = mapOf(
-            "cfb" to "College football",
-            "nfl" to "NFL",
-            "mlb" to "Baseball",
-            "golf" to "Golf",
-        )
         val boxes = LinkedHashMap<String, CheckBox>()
         fun saveSports() {
             store.setSports(boxes.filterValues { it.isChecked }.keys)
@@ -235,6 +234,44 @@ class MainActivity : Activity() {
         teamsLabel = textView(teamsSummary(), 20f, soft)
         column.addView(teamsLabel, row(top = 2))
         column.addView(largeButton("Pick favorite teams") { showTeamsDialog() }, row(top = 10))
+
+        // ----- news -----
+        column.addView(section("News"))
+        column.addView(textView("Off unless you choose a source. Headlines can be grim.", 20f, soft))
+        val newsLabels = mapOf("top" to "Top stories (NPR)", "world" to "World (BBC)", "sports" to "Sports (ESPN)", "aviation" to "Aviation (AVweb)", "local" to "Local (Google News)")
+        val newsBoxes = LinkedHashMap<String, CheckBox>()
+        for (feed in RelayRules.NEWS.keys) {
+            val box = CheckBox(this).apply {
+                text = newsLabels[feed] ?: feed
+                textSize = 22f
+                typeface = serif()
+                setTextColor(ink)
+                buttonTintList = ColorStateList.valueOf(red)
+                minHeight = dp(52)
+                isChecked = feed in store.news()
+                setOnCheckedChangeListener { _, _ -> store.setNews(newsBoxes.filterValues { it.isChecked }.keys) }
+            }
+            newsBoxes[feed] = box
+            column.addView(box)
+        }
+        val town = EditText(this).apply {
+            hint = "Town for local news"
+            textSize = 22f
+            typeface = serif()
+            setTextColor(ink)
+            setHintTextColor(soft)
+            setSingleLine(true)
+            setText(store.newsPlace)
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    store.newsPlace = s.toString()
+                }
+            })
+        }
+        column.addView(town, row(top = 6))
 
         // ----- night hours -----
         column.addView(section("Night hours"))
@@ -402,7 +439,7 @@ class MainActivity : Activity() {
     }
 
     private fun showTeamsDialog() {
-        val labels = mapOf("cfb" to "College football", "nfl" to "NFL", "mlb" to "Baseball")
+        val labels = sportLabels
         val selected = ArrayList(store.teams())
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -423,7 +460,7 @@ class MainActivity : Activity() {
         }
         val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this).apply { addView(listBox) }
-        content.addView(radios, row(top = 6))
+        content.addView(android.widget.HorizontalScrollView(this).apply { addView(radios) }, row(top = 6))
         content.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340)).apply {
             topMargin = dp(8)
         })

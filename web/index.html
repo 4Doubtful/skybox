@@ -4,7 +4,7 @@
 <script src="host.js"></script><script src="config.js"></script><script src="engine.js"></script><script src="design.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:root{--bg:#f5eee0;--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145;--blend:multiply}
+:root{--bg:#f5eee0;--ink:#1b1814;--red:#a3201d;--line:#b9ad97;--soft:#5a5145;--blend:multiply;--num:inherit;--nf:inherit}
 html{background:var(--bg);cursor:none}
 html.hosted{cursor:default}
 html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;transform-origin:0 0;background:var(--bg);color:var(--ink);font-family:F-bold;font-variant-numeric:lining-nums;font-synthesis:none}
@@ -12,7 +12,7 @@ html{overflow:hidden;height:100%}body{width:1280px;height:800px;overflow:hidden;
 #pg>*,#fix>*{position:absolute;white-space:nowrap;line-height:1}
 #pg>*{opacity:1}
 img{mix-blend-mode:var(--blend);object-fit:contain}
-.red{color:var(--red)}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
+.n{font-family:var(--nf);color:var(--num)}.red .n,.red.n,#night .n{color:inherit}.red{color:var(--red)!important}.soft{color:var(--soft)}.c{text-align:center}.r{text-align:right}
 .hr{height:2px;background:var(--line);left:56px;right:56px}.vr{width:2px;background:var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline}
 #night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
@@ -25,6 +25,9 @@ body.port #nclk{font-size:290px!important;margin-top:520px!important}
 /* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
 #pg{background:linear-gradient(transparent 114px,var(--bg) 114px)}
 body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),var(--bg) 0)}
+/* a self-arranged screen */
+.tile{overflow:hidden;background:var(--bg)}.tile .in{position:absolute;transform-origin:0 0;transition:opacity .5s;background:var(--bg);line-height:1.12}.tile .in.off{opacity:0}
+.tile .in>div{white-space:nowrap}.tile .in>div.wrap{white-space:normal}.tile .in img{display:block;width:100%}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -32,9 +35,9 @@ html.night{background:#000}body.night #night{display:block}
 #ctl [hidden]{display:none}
 #ctl a,#ctl button{font:600 16px/1 system-ui,sans-serif;padding:12px 16px;border-radius:10px;border:1.5px solid #b9ad97;background:#fcf7ec;color:#1b1814;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
-<body><div id=fix><div id=clk style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
+<body><div id=fix><div id=clk class=n style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
 <div id=pg class=off></div>
-<div id=night><div id=nclk style="font-size:380px;margin-top:180px"></div><div id=nday style="font-size:64px;margin-top:36px"></div></div>
+<div id=night><div id=nclk class=n style="font-size:380px;margin-top:180px"></div><div id=nday style="font-size:64px;margin-top:36px"></div></div>
 <script>
 const q=new URLSearchParams(location.search),$=x=>document.getElementById(x),pg=$('pg');
 const MODE=q.has('demo')?'demo':(window.BOARD_HOST?'host':((typeof window.BOARD_RELAY==='string'&&window.BOARD_RELAY.trim())?'web':'pi'));
@@ -43,21 +46,34 @@ const T=(css,txt,cls='',fit=0)=>`<div class="${cls}" ${fit?`data-fit=${fit}`:''}
 const hr=y=>`<div class=hr style="top:${y}px"></div>`;
 // clock follows the board's own time zone, whatever the device is set to
 const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
-const time=()=>{if(S&&S.clock===false)return '';const d=clockNow();return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+const hm=d=>(DES.clock24?d.getHours():d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
+const time=()=>S&&S.clock===false?'':hm(clockNow());
 // ---------- design ----------
 const SD=window.SkyboxDesign;let DES=SD.clean(null);
 {const st=document.createElement('style');st.textContent=Object.entries(SD.FONTS).map(([k,f])=>`@font-face{font-family:F-${k};src:url(fonts/${f.file})}`).join('');document.head.append(st)}
-const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather)o.weather=null;return o};
+const see=s=>{if(!s||s.setup)return s;const on=k=>DES.pages.includes(k),o={...s};if(!on('planes')){o.planes=[];o.last_plane=null}if(!on('sports')){o.sports=[];o.next=null}if(!DES.weather&&!DES.layout)o.weather=null;if(!on('news')||!o.news)o.news=o.news&&DES.layout?o.news:[];
+ if(DES.layout){o.planes=s.planes;o.last_plane=s.last_plane;o.sports=s.sports;o.next=s.next;o.weather=s.weather}
+ if(DES.pics=='off')o.planes=o.planes.map(p=>({...p,art:'none'}));
+ if(DES.celsius&&o.weather)o.weather=o.weather.replace(/-?\d+(?=°)/,f=>Math.round((f-32)*5/9));
+ if(DES.clock24&&o.next&&o.next.at)o.next={...o.next,when:o.next.when.replace(/\d+:\d\d$/,hm(new Date(new Date(o.next.at*1000).toLocaleString('en-US',{timeZone:o.tz||undefined}))))};
+ return o};
 async function setDesign(d){d=SD.clean(d);if(JSON.stringify(d)===JSON.stringify(DES)&&setDesign.done)return;
- try{await document.fonts.load(`50px F-${d.font}`)}catch(e){}
+ try{await Promise.all([d.font,d.numFont||d.font].map(f=>document.fonts.load(`50px F-${f}`)))}catch(e){}
  DES=d;setDesign.done=true;const v=SD.vars(d);for(const k in v)document.documentElement.style.setProperty(k,v[k]);
- document.body.style.fontFamily=`F-${d.font},F-bold`;document.querySelector('meta[name=theme-color]').content=d.bg;html=''}
+ document.body.style.fontFamily=`F-${d.font},F-bold`;document.documentElement.style.setProperty('--nf',d.numFont?`F-${d.numFont},F-bold`:'inherit');$('fix').style.display=d.layout?'none':'';document.querySelector('meta[name=theme-color]').content=d.bg;html=''}
 let demoNow=null,S=null,RAW=null,idx=0,lastPlane='',fails=0,engine=null;
 const sky=p=>p.overhead?'Overhead now':'Flying nearby';
 const short=p=>esc(p.name)+(p.route?' to '+esc(p.route[1]):p.who=='Private plane'?'':', '+esc(p.who));
 const pic=(p,css)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="${css}">`;
-const ft=p=>p.alt.toLocaleString('en-US')+' ft',mi=p=>p.mi+(p.mi==1?' mile':' miles');
-const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
+const N=x=>`<span class=n>${x}</span>`;
+const ft=p=>DES.metric?N((Math.round(p.alt*.03048)*10).toLocaleString('en-US'))+' m':N(p.alt.toLocaleString('en-US'))+' ft';
+const mi=p=>{if(!DES.metric)return N(p.mi)+(p.mi==1?' mile':' miles');const k=p.mi*1.609;return N(k<2?k.toFixed(1):Math.round(k))+' km'};
+const mph=p=>DES.metric?N(Math.round(p.mph*1.609))+' km/h':N(p.mph)+' mph';
+const stats=p=>[[ft(p),'high'],[mph(p),'speed'],[mi(p),'away'],[esc(p.look),'where to look']];
+const ball=(kind,css)=>DES.pics=='off'?'':`<img src="art/${kind}.png" style="${css}">`;
+const big=(g,z)=>g.teams.some(t=>t.score>99)?z*.72:z; // three digits need a smaller size
+const STRUT='<span style="font-size:190px;width:0;visibility:hidden">0</span>'; // keeps rows on one baseline whatever the number size
+const scoreLine=g=>g.teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${N(t.score)}</span>`).join('&ensp;')+'&ensp;'+esc(g.status);
 
 function strip(kind){if(!DES.strip)return ''; // bottom strip: planes under sports, sports under planes
   if(kind=='sports'&&S.planes.length){const p=S.planes[0];return hr(676)+pic(p,'left:56px;top:694px;width:250px;height:88px')+
@@ -80,7 +96,7 @@ const R={
    return head(sky(p))+T('left:56px;top:136px;font-size:124px',esc(p.name),'',p.route||!pv?650:1168)+
    T('right:56px;top:144px;font-size:50px',esc(p.flight),'r',470)+(p.route?T('right:56px;top:208px;font-size:50px',esc(p.route.join(' to ')),'r',470):'')+
    (p.art=='none'?T('left:56px;right:56px;top:350px;font-size:110px',esc(p.route?'Heading to '+p.route[1]:'Look '+p.look.toLowerCase()),'c soft',1168):pic(p,'left:120px;top:278px;width:1040px;height:266px'))+hr(560)+
-   [[ft(p),'high'],[p.mph+' mph','speed'],[mi(p),'away'],[p.look,'where to look']].map(([a,b],i)=>T(`left:${[56,376,680,940][i]}px;top:584px;font-size:60px`,esc(a),'',i==3?284:290)+T(`left:${[56,376,680,940][i]}px;top:654px;font-size:36px`,b,'soft')).join('')+strip('plane')}
+   stats(p).map(([a,b],i)=>T(`left:${[56,376,680,940][i]}px;top:584px;font-size:60px`,a,'',i==3?284:290)+T(`left:${[56,376,680,940][i]}px;top:654px;font-size:36px`,b,'soft')).join('')+strip('plane')}
   if(n==2)return head('Two planes nearby')+S.planes.map((p,i)=>{const x=56+i*608;
    return pic(p,`left:${x}px;top:140px;width:560px;height:190px`)+T(`left:${x}px;top:352px;font-size:84px`,esc(p.name),'',560)+
    T(`left:${x}px;top:452px;font-size:50px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'',560)+T(`left:${x}px;top:528px;font-size:50px`,ft(p)+', '+mi(p)+' away','soft',560)+T(`left:${x}px;top:604px;font-size:50px`,'Look '+p.look.toLowerCase(),'red')}).join('')+
@@ -88,19 +104,21 @@ const R={
   return head('Busy sky')+S.planes.map((p,i)=>{const y=124+i*194;
    return pic(p,`left:56px;top:${y+22}px;width:330px;height:140px`)+T(`left:430px;top:${y+26}px;font-size:76px`,esc(p.name),'',450)+T(`left:430px;top:${y+112}px;font-size:48px`,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft',450)+
    T(`right:56px;top:${y+34}px;font-size:58px`,ft(p),'r',345)+T(`right:56px;top:${y+112}px;font-size:48px`,'Look '+p.look.toLowerCase(),'red r',345)+(i<2?hr(y+192):'')}).join('')+strip('plane')},
- football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),
- golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+strip('sports'),
+ football:s=>team(s,'football'),baseball:s=>team(s,'baseball'),basketball:s=>team(s,'basketball'),hockey:s=>team(s,'hockey'),soccer:s=>team(s,'soccer'),
+ news:s=>head('News')+`<div data-box=400 style="left:56px;width:1168px;top:160px;white-space:normal;line-height:1.14;font-size:104px">${esc(s.title)}</div>`+T('left:56px;top:600px;font-size:46px',esc(s.source),'soft',1168)+strip('sports'),
+ racing:s=>R.golf(s),
+ golf:s=>head(s.title)+T('left:56px;top:150px;font-size:76px',esc(s.status),'soft')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="left:56px;right:56px;top:${262+i*136}px;font-size:${i?92:108}px"><span data-fit=860>${esc(l.name)}</span><span class=n>${esc(l.score)}</span></div>`).join('')+strip('sports'),
  clock(){const d=clockNow(),l=S.last_plane;
-  return T('left:56px;top:40px;font-size:50px',S.offline?'':esc(S.weather||''),'red')+T('left:0;right:0;top:150px;font-size:330px',time(),'c')+
+  return T('left:56px;top:40px;font-size:50px',S.offline?'':esc(S.weather||''),'red')+T('left:0;right:0;top:150px;font-size:330px',time(),'c n')+
   T('left:0;right:0;top:490px;font-size:78px',d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c')+
   T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
 function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title);
- const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280 data-grp=side>${esc(t.name)}</span><span>${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
+ const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280 data-grp=side>${esc(t.name)}</span><span class=n style="font-size:${big(g,70)}px">${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
  // one side game sits on the same lines as the main one: the hidden 190px digit gives both rows the same baseline
- const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${122+i*180}px"><span style="font-size:190px;width:0;visibility:hidden">0</span><span data-fit=270 data-grp=side style="font-size:70px;margin-right:auto">${esc(t.name)}</span><span style="font-size:84px">${t.score}</span></div>`).join('')+T('left:836px;top:570px;font-size:56px',esc(g.status),'soft',388);
- if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c '+(t.lead?'red':''))).join('')+`<img src="art/${kind}.png" style="left:490px;top:240px;width:300px;height:270px">`+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
- else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px"><span data-fit=420 data-grp=lead style="font-size:104px">${esc(t.name)}</span><span style="font-size:190px">${t.score}</span></div>`).join('')+`<img src="art/${kind}.png" style="left:56px;top:540px;height:108px">`+T('left:266px;top:570px;font-size:56px',esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
+ const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${122+i*180}px">${STRUT}<span data-fit=270 data-grp=side style="font-size:70px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(g,84)}px">${t.score}</span></div>`).join('')+T('left:836px;top:570px;font-size:56px',esc(g.status),'soft',388);
+ if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c n '+(t.lead?'red':''))).join('')+ball(kind,'left:490px;top:240px;width:300px;height:270px')+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
+ else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px">${STRUT}<span data-fit=${DES.numSize=='large'?385:420} data-grp=lead style="font-size:104px;margin-right:auto">${esc(t.name)}</span><span class=n style="font-size:${big(a,190)}px">${t.score}</span></div>`).join('')+ball(kind,'left:56px;top:540px;height:108px;max-width:190px')+T(`left:${DES.pics=='off'?56:266}px;top:570px;font-size:56px`,esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
   if(G[2])h+='<div class=hr style="left:836px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
 
@@ -110,35 +128,72 @@ const thead=t=>`<div class=red data-fit=470 style="position:absolute;left:56px;t
 const tpic=(p,ht)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="width:668px;height:${ht}px;margin:26px 0">`;
 function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';const p=S.planes[0],s=S.sports[0];
  if(kind=='sports'&&p){a=`<span class=red>${sky(p)}</span>`;b=short(p)}
- else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
+ else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${N(t.score)}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
  return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
-const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${z>120?430:500} data-grp=g${z} style="font-size:${z*.62}px">${esc(t.name)}</span><span style="font-size:${z}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
-const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title)+(G.length<3?`<img src="art/${kind}.png" style="width:668px;height:${G.length==1?300:200}px;margin:20px 0">`:'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
+const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${(z>120?430:500)-(DES.numSize=='large'?40:0)} data-grp=g${z} style="font-size:${z*.62}px">${esc(t.name)}</span><span class=n style="font-size:${big(g,z)}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
+const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title)+(G.length<3?ball(kind,`width:668px;height:${G.length==1?300:200}px;margin:20px 0`):'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
   if(n==1)return thead(sky(p))+L(124,esc(p.name),'','margin-top:24px')+L(56,esc(p.flight),'','margin-top:22px')+(p.route?L(56,esc(p.route.join(' to ')),'soft','margin-top:12px'):'')+tpic(p,270)+HR+
-   '<div class=two>'+[[ft(p),'high'],[p.mph+' mph','speed'],[mi(p),'away'],[p.look,'where to look']].map(([a,b])=>`<div><b data-fit=324>${esc(a)}</b><span>${b}</span></div>`).join('')+'</div>'+tbot('plane');
+   '<div class=two>'+stats(p).map(([a,b])=>`<div><b data-fit=324>${a}</b><span>${b}</span></div>`).join('')+'</div>'+tbot('plane');
   return thead(n==2?'Two planes nearby':'Busy sky')+S.planes.map((p,i)=>(i?HR:'')+tpic(p,n==2?190:130)+L(n==2?84:72,esc(p.name))+L(46,esc(p.who)+(p.route?' to '+esc(p.route[1]):''),'soft','margin-top:10px')+L(46,ft(p)+', <span class=red>look '+p.look.toLowerCase()+'</span>','','margin-top:10px')).join('')+(n==2?tbot('plane'):'')},
- football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),
- golf:s=>thead(s.title)+L(72,esc(s.status),'soft','margin:30px 0 20px')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="margin-top:44px;font-size:${i?84:100}px"><span data-fit=480>${esc(l.name)}</span><span>${esc(l.score)}</span></div>`).join('')+tbot('sports'),
- clock(){const d=clockNow(),l=S.last_plane;return thead(S.offline?'':S.weather||'')+'<div class=sp></div>'+L(300,time(),'c')+L(76,d.toLocaleDateString('en-US',{weekday:'long'}),'c','margin-top:34px')+L(76,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'c','margin-top:12px')+
+ football:s=>tteam(s,'football'),baseball:s=>tteam(s,'baseball'),basketball:s=>tteam(s,'basketball'),hockey:s=>tteam(s,'hockey'),soccer:s=>tteam(s,'soccer'),
+ news:s=>thead('News')+`<div data-box=620 style="margin-top:40px;white-space:normal;line-height:1.14;font-size:92px">${esc(s.title)}</div>`+L(46,esc(s.source),'soft','margin-top:36px')+tbot('sports'),
+ racing:s=>TALL.golf(s),
+ golf:s=>thead(s.title)+L(72,esc(s.status),'soft','margin:30px 0 20px')+s.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="margin-top:44px;font-size:${i?84:100}px"><span data-fit=480>${esc(l.name)}</span><span class=n>${esc(l.score)}</span></div>`).join('')+tbot('sports'),
+ clock(){const d=clockNow(),l=S.last_plane;return thead(S.offline?'':S.weather||'')+'<div class=sp></div>'+L(300,time(),'c n')+L(76,d.toLocaleDateString('en-US',{weekday:'long'}),'c','margin-top:34px')+L(76,d.toLocaleDateString('en-US',{month:'long',day:'numeric'}),'c','margin-top:12px')+
   L(46,S.offline?'No internet. Planes will be back.':l?'Last seen: '+short(l):DES.pages.includes('planes')?'Quiet skies':'','c soft','margin-top:56px')+(S.offline?'<div class=sp></div>':tbot('clock'))},
  setup(){if(S.setup&&S.setup.none)return thead('Setup')+'<div class=sp></div>'+L(84,'Not set up yet','c')+L(46,esc(S.setup.text),'c soft','margin-top:40px')+'<div class=sp></div>';
   return thead('Setup')+'<div class=sp></div>'+L(76,'Let’s get set up','c')+L(46,'On the same Wi-Fi, open','c soft','margin-top:60px')+L(60,esc(S.setup.url),'c red','margin-top:20px')+L(46,'and enter this code','c soft','margin-top:60px')+L(120,S.setup.code==null?'':esc(S.setup.code),'c','margin-top:20px')+'<div class=sp></div>'}
 };
 
-const pages=()=>{if(S.setup)return[{k:'setup'}];const a=[];for(const p of DES.pages){if(p=='sports')a.push(...S.sports.map(s=>({k:s.kind,s})));else if(p=='clock')a.push({k:'clock'});else if(S.planes.length)a.push({k:'plane'})}return a.length?a:[{k:'clock'}]};
+// ---------- a self-arranged screen: pieces on a 6 by 4 grid ----------
+const beat=(list,k)=>list.length?list[Math.floor(Date.now()/1000/DES.secs[k])%list.length]:null; // pieces take turns with what they have
+const line=(z,txt,cls='',st='')=>`<div class="${cls}" style="font-size:${z}px;${st}">${txt}</div>`;
+const PIECE={
+ clock:s=>{const d=clockNow();return line(150,time(),'c n','line-height:1')+(s=='s'?'':line(38,d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'c','margin-top:14px'))},
+ weather:()=>{const m=/^(.*), (.*°)$/.exec(S.weather||'');return m?line(84,N(m[2])+' <span class=soft style="font-size:.5em">'+esc(m[1])+'</span>','c'):line(40,'No weather yet','c soft')},
+ news:s=>{const x=beat(S.news||[],'news');return x?line(44,esc(x.title),'wrap')+line(30,esc(x.source),'soft','margin-top:8px'):line(36,'No news right now','c soft')},
+ sports:s=>{const one=(g,kind,pic)=>line(26,esc(g.title),'red')+(pic?ball(kind,'height:110px;margin:10px 0 0'):'')+g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="font-size:48px"><span class=nm>${esc(t.name)}</span><span class=n style="font-size:${big(g,84)}px;line-height:1;margin-left:24px">${t.score}</span></div>`).join('')+line(28,esc(g.status),'soft','margin-top:4px');
+  const all=S.sports.flatMap(p=>p.games?p.games.map(g=>[g,p.kind]):[[p,p.kind]]);
+  const x=beat(all,'sports');if(!x)return S.next?line(26,'Next game','red')+line(44,esc(S.next.teams),'','margin-top:8px')+line(32,esc(S.next.when),'soft','margin-top:6px'):line(36,'No big games right now','c soft');
+  const [g,kind]=x;if(g.leaders)return line(26,esc(g.title),'red')+line(28,esc(g.status),'soft')+g.leaders.map((l,i)=>`<div class="g ${i?'':'red'}" style="font-size:46px;margin-top:8px"><span class=nm>${esc(l.name)}</span><span class=n style="margin-left:24px">${esc(l.score)}</span></div>`).join('');
+  return one(g,kind,s=='l')},
+ planes:s=>{const p=beat(S.planes,'planes'),l=S.last_plane;if(!p)return line(44,'Quiet skies','c')+(l?line(28,'Last seen: '+short(l),'c soft','margin-top:8px'):'');
+  return line(26,sky(p),'red')+pic(p,`height:${s=='s'?84:110}px;margin:12px 0`)+line(56,esc(p.name))+line(30,esc(p.flight)+(p.route?' to '+esc(p.route[1]):''),'','margin-top:4px')+
+   line(30,s=='l'?stats(p).slice(0,3).map(a=>a[0]).join('&ensp;')+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>':ft(p)+'&ensp;<span class=red>Look '+p.look.toLowerCase()+'</span>','soft','margin-top:6px')}
+};
+// Finds the largest scale at which the piece fits its space. Long lines may shrink a little, but not to nothing.
+function fill(el,W,H){const lines=[...el.querySelectorAll('div:not(.wrap),.nm')].filter(e=>!e.querySelector('.nm')),z=lines.map(e=>parseFloat(getComputedStyle(e).fontSize));
+ const at=s=>{el.style.width=W/s+'px';let least=1;lines.forEach((e,i)=>e.style.fontSize=z[i]+'px');lines.forEach((e,i)=>{const row=e.classList.contains('nm')?e.parentNode:e,over=row.scrollWidth-row.clientWidth;if(over>0){const w=e.classList.contains('nm')?e.scrollWidth:row.scrollWidth,f=Math.max(.3,(w-over-1)/w);e.style.fontSize=z[i]*f+'px';least=Math.min(least,f)}});return least};
+ let lo=.25,hi=4;for(let i=0;i<9;i++){const m=(lo+hi)/2,least=at(m);if(el.offsetHeight*m<=H&&least>=.72)lo=m;else hi=m}
+ at(lo);const nm=[...el.querySelectorAll('.nm')];if(nm.length){const f=Math.min(...nm.map(e=>parseFloat(e.style.fontSize)));nm.forEach(e=>e.style.fontSize=f+'px')}
+ el.style.transform=`scale(${lo})`;el.style.left=(el.parentNode.clientWidth-W)/2+'px';el.style.top=(el.parentNode.clientHeight-el.offsetHeight*lo)/2+'px'}
+function boxes(){const P=port(),bw=P?780:1280,bh=P?parseFloat(document.body.style.height):800,m=P?36:28,top=P?70:m;
+ if(!P)return DES.layout.map(([k,x,y,s])=>{const [w,h]=SD.PIECES[k][s],cw=(bw-2*m)/6,ch=(bh-2*m)/4;return {k,s,l:m+x*cw,t:m+y*ch,w:w*cw,h:h*ch,bt:y>0,bl:x>0}});
+ const L=[...DES.layout].sort((a,b)=>a[2]-b[2]||a[1]-b[1]),hs=L.map(([k,,,s])=>Math.max(1,SD.PIECES[k][s][1])+(k=='news'&&s!='l'?.3:0)),sum=hs.reduce((a,b)=>a+b),all=bh-top-m;let t=top;
+ return L.map(([k,,,s],i)=>{const h=all*hs[i]/sum,o={k,s,l:m,t,w:bw-2*m,h,bt:i>0,bl:false};t+=h;return o})}
+function mine(){const pad={compact:10,normal:20,roomy:34}[DES.gap];
+ if(html!='mine'){html='mine';pg.innerHTML=boxes().map(b=>`<div class=tile data-k=${b.k} data-s=${b.s} style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px;${b.bt?'border-top:2px solid var(--line);':''}${b.bl?'border-left:2px solid var(--line);':''}"><div class=in></div></div>`).join('')}
+ pg.querySelectorAll('.tile').forEach(t=>{const h=PIECE[t.dataset.k](t.dataset.s);if(t.last===h)return;const first=t.last===undefined,el=t.firstChild,swap=t.last&&t.last.replace(/\d+/g,'')!==h.replace(/\d+/g,'');t.last=h;
+  const put=()=>{if(t.last!==h||!t.isConnected)return;el.innerHTML=h;resize(el);fill(el,t.clientWidth-2*pad,t.clientHeight-2*pad);el.classList.remove('off')};
+  if(first||!swap||q.has('page'))put();else{el.classList.add('off');setTimeout(put,520)}})}
+
+let newsAt=0;
+const pages=()=>{if(S.setup)return[{k:'setup'}];if(DES.layout)return[{k:'mine'}];const a=[];for(const p of DES.pages){if(p=='sports')a.push(...S.sports.map(s=>({k:s.kind,s})));else if(p=='clock')a.push({k:'clock'});else if(p=='news'){if(S.news&&S.news.length)a.push({k:'news',s:S.news[newsAt%S.news.length]})}else if(S.planes.length)a.push({k:'plane'})}return a.length?a:[{k:'clock'}]};
 const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
 const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
-function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=Math.max(e.scrollWidth,e.offsetWidth);if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'});
+function fit(){pg.querySelectorAll('[data-box]').forEach(e=>{let s=parseFloat(e.style.fontSize);while(s>30&&e.offsetHeight>+e.dataset.box)e.style.fontSize=(s-=4)+'px'});pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=Math.max(e.scrollWidth,e.offsetWidth);if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'});
  const G={};pg.querySelectorAll('[data-grp]').forEach(e=>(G[e.dataset.grp]=G[e.dataset.grp]||[]).push(e)); // names shown together share one size
  for(const k in G){const s=Math.min(...G[k].map(e=>parseFloat(getComputedStyle(e).fontSize)));G[k].forEach(e=>e.style.fontSize=s+'px')}}
 // large text: the smaller lines grow, the big ones already fill their space
-function enlarge(){if(DES.size=='large')pg.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'})}
+function resize(root){if(DES.size=='large'&&!DES.layout)root.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'});
+ const f={small:.82,normal:1,large:1.12}[DES.numSize];if(f!=1)root.querySelectorAll('.n').forEach(e=>{e.style.fontSize=e.style.fontSize?parseFloat(e.style.fontSize)*f+'px':f+'em'});
+ if(DES.pics=='small')root.querySelectorAll('img').forEach(e=>{e.style.transform='scale(.75)'})}
 let cur='',html='';
-function draw(p){const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;enlarge();fit();squeeze()}}
+function draw(p){cur=p.k;if(p.k=='mine')return mine();const h=port()?`<div class=tall>${TALL[p.k](p.s)}</div>`:R[p.k](p.s);cur=p.k;$('clk').style.visibility=p.k=='clock'||!DES.corner?'hidden':'';if(h!==html){html=h;pg.innerHTML=h;resize(pg);fit();squeeze()}}
 // short phones: shrink the whole page a little rather than lose its last lines
 function squeeze(){const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -221,8 +276,9 @@ function wireWeb(){
   if(id&&id!=lastPlane&&pi>=0)idx=pi; // a new plane gets the page next
   if(id)lastPlane=id;
   await turn(P[idx]);
-  const kind=P[idx].k,hold=DES.secs[kind=='plane'?'planes':kind=='clock'?'clock':'sports'];
+  const kind=P[idx].k,hold=DES.secs[kind=='plane'?'planes':kind=='clock'||kind=='news'?kind:'sports'];
   for(let s=0;s<hold;s++){await wait(1000);if(engine)S=see(engine.snapshot());const now=pages(),me=now.find(p=>p.k==cur);if(!me)break;draw(me)} // live numbers update in place
+  if(kind=='news')newsAt++;
   idx++;
   if(performance.now()>72e6&&clockNow().getHours()==4)location.reload(); // fresh start once a night
  }

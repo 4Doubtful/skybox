@@ -31,6 +31,11 @@ object RelayRules {
         "site.api.espn.com",
         "geocoding.geo.census.gov",
         "nominatim.openstreetmap.org",
+        "feeds.npr.org",
+        "feeds.bbci.co.uk",
+        "www.espn.com",
+        "avweb.com",
+        "news.google.com",
     )
 
     /** Hosts the board page itself may call directly, as the shared contract allows. */
@@ -39,9 +44,27 @@ object RelayRules {
     const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/"
     const val MAX_QUERY = 200
 
-    val ALL_SPORTS = listOf("cfb", "nfl", "mlb", "golf")
-    val TEAM_SPORTS = listOf("cfb", "nfl", "mlb")
+    val ALL_SPORTS = listOf("cfb", "nfl", "mlb", "golf", "nba", "cbb", "nhl", "mls", "epl", "ucl", "nascar", "f1")
+    val DEFAULT_SPORTS = listOf("cfb", "nfl", "mlb", "golf", "nba", "cbb", "nhl")
+    val FIELD_SPORTS = setOf("golf", "nascar", "f1")
+    val TEAM_SPORTS = ALL_SPORTS.filter { it !in FIELD_SPORTS }
+    val NEWS = linkedMapOf(
+        "top" to "https://feeds.npr.org/1001/rss.xml",
+        "world" to "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "sports" to "https://www.espn.com/espn/rss/news",
+        "aviation" to "https://avweb.com/feed/",
+        "local" to "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=",
+    )
     val SPORT_PATHS = mapOf(
+        "nba" to "basketball/nba",
+        "cbb" to "basketball/mens-college-basketball",
+        "nhl" to "hockey/nhl",
+        "mls" to "soccer/usa.1",
+        "epl" to "soccer/eng.1",
+        "ucl" to "soccer/uefa.champions",
+        "golf" to "golf/pga",
+        "nascar" to "racing/nascar-premier",
+        "f1" to "racing/f1",
         "cfb" to "football/college-football",
         "nfl" to "football/nfl",
         "mlb" to "baseball/mlb",
@@ -98,7 +121,7 @@ object RelayRules {
         if (s.isEmpty()) throw RelayError(400, "Please name a sport.")
         val ok = if (allowGolf) ALL_SPORTS else TEAM_SPORTS
         if (s !in ok) {
-            throw RelayError(400, if (allowGolf) "sport must be cfb, nfl, mlb or golf." else "sport must be cfb, nfl or mlb.")
+            throw RelayError(400, "sport must be one of ${ok.joinToString()}.")
         }
         return s
     }
@@ -151,7 +174,8 @@ object RelayRules {
         "https://api.adsb.lol/v2/point/${number(q.lat)}/${number(q.lon)}/${q.nm}"
 
     fun scoresUrl(sport: String, date: String): String = when (sport) {
-        "golf" -> ESPN + "golf/pga/scoreboard"
+        in FIELD_SPORTS -> ESPN + SPORT_PATHS.getValue(sport) + "/scoreboard"
+        "cbb" -> ESPN + SPORT_PATHS.getValue("cbb") + "/scoreboard?dates=$date&groups=50&limit=300"
         "cfb" -> ESPN + SPORT_PATHS.getValue("cfb") + "/scoreboard?dates=$date&groups=80&limit=200"
         else -> ESPN + SPORT_PATHS.getValue(sport) + "/scoreboard?dates=$date"
     }
@@ -235,10 +259,14 @@ object RelayRules {
         ev.optJSONObject("season")?.let { s ->
             val o = JSONObject()
             copy(s, o, "type")
+            copy(s, o, "slug")
             if (o.length() > 0) e.put("season", o)
         }
         ev.optJSONObject("status")?.let { e.put("status", trimStatus(it)) }
-        ev.optJSONArray("competitions")?.optJSONObject(0)?.let { c ->
+        val comps = ev.optJSONArray("competitions")
+        val race = (0 until (comps?.length() ?: 0)).mapNotNull { comps?.optJSONObject(it) }
+            .firstOrNull { it.optJSONObject("type")?.optString("abbreviation") == "Race" }
+        (race ?: comps?.optJSONObject(0))?.let { c ->
             e.put("competitions", JSONArray().put(trimCompetition(c)))
         }
         return e
@@ -262,6 +290,7 @@ object RelayRules {
         c.optJSONObject("status")?.let { s ->
             val so = JSONObject()
             copy(s, so, "period")
+            s.optJSONObject("type")?.let { t -> so.put("type", JSONObject().also { copy(t, it, "state") }) }
             if (so.length() > 0) o.put("status", so)
         }
         c.optJSONArray("notes")?.let { notes ->
@@ -327,6 +356,42 @@ object RelayRules {
         return o
     }
 
+    fun newsUrl(feed: String?, placeRaw: String?): String {
+        val base = NEWS[feed] ?: throw RelayError(400, "feed must be one of ${NEWS.keys.joinToString()}.")
+        if (feed != "local") return base
+        val place = placeRaw.orEmpty().replace(Regex("[\\p{Cntrl}\\s]+"), " ").trim()
+        if (place.length !in 2..60) throw RelayError(400, "place must be a town name.")
+        return base + encode("$place when:1d")
+    }
+
+    private val ENTITIES = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ",
+        "lsquo" to "\u2018", "rsquo" to "\u2019", "ldquo" to "\u201c", "rdquo" to "\u201d", "ndash" to "\u2013", "mdash" to "\u2014", "hellip" to "\u2026", "eacute" to "\u00e9")
+
+    private fun decode(s: String): String = Regex("&(#[xX][0-9a-fA-F]{1,6}|#\\d{1,7}|[a-zA-Z]+);").replace(s) { m ->
+        val code = m.groupValues[1]
+        if (code[0] != '#') return@replace ENTITIES[code] ?: m.value
+        val n = if (code[1] == 'x' || code[1] == 'X') code.drop(2).toInt(16) else code.drop(1).toInt()
+        if (n in 1..0x10ffff) String(Character.toChars(n)) else ""
+    }
+
+    /** Headlines and times, nothing else. The page still shows titles as plain text. */
+    fun trimNews(xml: String): JSONObject {
+        if ("<item" !in xml) throw RelayError(502, "News is not available right now.")
+        val out = JSONArray()
+        for (m in Regex("<item\\b.*?</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml).take(40)) {
+            val title = Regex("<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).find(m.value)?.groupValues?.get(1) ?: continue
+            val date = Regex("<pubDate>(.*?)</pubDate>", RegexOption.DOT_MATCHES_ALL).find(m.value)?.groupValues?.get(1)?.trim() ?: continue
+            val at = try {
+                java.time.ZonedDateTime.parse(date, DateTimeFormatter.RFC_1123_DATE_TIME).toEpochSecond()
+            } catch (e: DateTimeParseException) {
+                continue
+            }
+            val plain = decode(title.replace("<![CDATA[", "").replace("]]>", "")).replace(Regex("<[^>]*>"), "").replace(Regex("\\s+"), " ").trim()
+            out.put(JSONObject().put("title", plain).put("at", at))
+        }
+        return JSONObject().put("items", out)
+    }
+
     fun trimTeams(root: JSONObject): JSONObject {
         val out = JSONArray()
         val names = sortedSetOf<String>()
@@ -388,6 +453,7 @@ class Relay(private val fetchText: (String) -> String) {
                 "/v1/planes" -> RelayReply(200, planes(query))
                 "/v1/scores" -> RelayReply(200, scores(query))
                 "/v1/teams" -> RelayReply(200, teams(query))
+                "/v1/news" -> RelayReply(200, news(query))
                 else -> throw RelayError(404, "Not found.")
             }
         } catch (e: RelayError) {
@@ -405,8 +471,8 @@ class Relay(private val fetchText: (String) -> String) {
 
     private fun scores(query: Map<String, String>): JSONObject {
         val sport = RelayRules.sport(query["sport"], allowGolf = true)
-        val date = if (sport == "golf") {
-            // Golf ignores the date; do not reject a missing or odd one.
+        val date = if (sport in RelayRules.FIELD_SPORTS) {
+            // Golf and racing ignore the date; do not reject a missing or odd one.
             query["date"]?.trim().orEmpty()
         } else {
             RelayRules.date(query["date"])
@@ -414,6 +480,9 @@ class Relay(private val fetchText: (String) -> String) {
         val url = RelayRules.allow(RelayRules.scoresUrl(sport, date))
         return RelayRules.trimScores(JSONObject(fetchText(url)))
     }
+
+    private fun news(query: Map<String, String>): JSONObject =
+        RelayRules.trimNews(fetchText(RelayRules.allow(RelayRules.newsUrl(query["feed"], query["place"]))))
 
     private fun teams(query: Map<String, String>): JSONObject {
         val sport = RelayRules.sport(query["sport"], allowGolf = false)

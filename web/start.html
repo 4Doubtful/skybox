@@ -22,13 +22,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <div style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
+<h2>News</h2><p>Off unless you choose a source. Headlines can be grim.</p><div id=news></div><label id=placebox hidden style="margin-top:12px">Town for local news<input type=text id=news_place maxlength=60 placeholder="Town, state"></label>
 <h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go id=go>Show my board</button></form><p style="margin-top:22px"><a href="design.html" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p><div id=msg role=status></div>
 <details id=wall hidden><summary>Use it as a wallpaper or screensaver</summary><p>Give this link to your wallpaper app. It contains your spot, so don’t share it.</p><textarea id=link readonly aria-label="Your board link"></textarea><button type=button id=copy style="margin-top:8px">Copy link</button></details>
-<footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>.</footer></main>
+<footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. Headlines: NPR, BBC, ESPN, AVweb and Google News. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>.</footer></main>
 <script src="config.js"></script><script src="engine.js"></script>
 <script>
-const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES={cfb:'College football',nfl:'NFL',mlb:'Baseball',golf:'Golf'};
+const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES=BoardEngine.SPORTS;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let design=S.design;try{design=design||JSON.parse(localStorage.getItem('pas.design'))||undefined}catch(e){}
 let teams=Array.isArray(S.teams)?S.teams.map(String):[],spot=typeof S.lat=='number'&&typeof S.lon=='number'?{lat:S.lat,lon:S.lon,tz:S.tz}:null;
@@ -39,7 +40,11 @@ function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=doc
 async function loadTeams(){const k=$('ts').value;$('tn').replaceChildren(new Option('Loading…',''));$('add').disabled=true;
  try{const l=await BoardEngine.teams(k,{relay});if(k!=$('ts').value)return;$('tn').replaceChildren(...l.map(t=>new Option(t)));$('add').disabled=false}catch(e){if(k==$('ts').value)$('tn').replaceChildren(new Option('Teams are not available right now',''))}}
 function showLink(){let s=null;try{s=localStorage.getItem(KEY)}catch(e){}$('wall').hidden=!s;if(s)$('link').value=new URL('index.html',location.href.split('#')[0]).href+'#'+encodeURIComponent(s)}
-for(const k in NAMES){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=!Array.isArray(S.sports)||S.sports.includes(k);l.append(c,NAMES[k]);$('sports').append(l);if(k!='golf')$('ts').add(new Option(NAMES[k],k))}
+for(const k in NAMES){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(Array.isArray(S.sports)?S.sports:BoardEngine.DEFAULT_SPORTS).includes(k);l.append(c,NAMES[k]);$('sports').append(l);if(BoardEngine.TEAM_SPORTS.includes(k))$('ts').add(new Option(NAMES[k],k))}
+const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(c=>c.value);
+function place(){const on=picked('news').includes('local');$('placebox').hidden=!on;$('news_place').required=on}
+for(const k in BoardEngine.NEWS){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=Array.isArray(S.news)&&S.news.includes(k);c.onchange=place;l.append(c,BoardEngine.NEWS[k]);$('news').append(l)}
+$('news_place').value=S.news_place||'';place();
 for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]??d}
 if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
 const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
@@ -50,6 +55,6 @@ if(!navigator.geolocation)$('here').hidden=true;
 $('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
  if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
- localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
+ localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value.trim(),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
  location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};
 </script>

@@ -40,6 +40,20 @@ class RelayTest {
         assertEquals(8, relay.handle("GET", "/v1/teams", mapOf("sport" to "nfl")).body.getJSONArray("teams").length()) // the saved sample holds 8
     }
 
+    @Test fun racingKeepsTheRaceAndNewsKeepsHeadlines() {
+        val f1 = Relay { saved("espn_f1") }.handle("GET", "/v1/scores", mapOf("sport" to "f1")).body.getJSONArray("events").getJSONObject(0)
+        val race = f1.getJSONArray("competitions").getJSONObject(0)
+        assertEquals("post", race.getJSONObject("status").getJSONObject("type").getString("state"))
+        assertEquals("Max Verstappen", race.getJSONArray("competitors").getJSONObject(0).getJSONObject("athlete").getString("displayName"))
+        var asked = ""
+        val xml = File("../../relay/test/fixtures/news.xml").readText()
+        val items = Relay { asked = it; xml }.handle("GET", "/v1/news", mapOf("feed" to "local", "place" to "Queens, NY")).body.getJSONArray("items")
+        assertEquals("https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=Queens%2C%20NY%20when%3A1d", asked)
+        assertEquals("Storm & snow close roads in the north", items.getJSONObject(0).getString("title"))
+        assertEquals(5, items.length())
+        assertEquals(400, Relay { throw AssertionError(it) }.handle("GET", "/v1/news", mapOf("feed" to "local")).status)
+    }
+
     @Test fun badInputNeverReachesTheNetwork() {
         val relay = Relay { throw AssertionError("asked for $it") }
         assertEquals(400, relay.handle("GET", "/v1/planes", mapOf("lat" to "x", "lon" to "1")).status)

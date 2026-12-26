@@ -21,6 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <div class=row style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
+<h2>News</h2><p>Off unless you choose a source. Headlines can be grim.</p><div id=news></div><label id=placebox hidden style="margin-top:12px">Town for local news<input type=text id=news_place maxlength=60 placeholder="Town, state"></label>
 <h2>Night clock</h2><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go>Save</button><p style="margin-top:22px"><a href="/design" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p></form><div id=msg role=status></div></main>
 <script>
@@ -34,10 +35,14 @@ async function loadTeams(){$('tn').replaceChildren(new Option('Loading…'));try
 $('login').onsubmit=async e=>{e.preventDefault();code=$('code').value.trim();say('');try{S=await api('settings')}catch(e){return say(e.message,1)}
  try{sessionStorage.setItem('sky.code',code)}catch(e){}$('login').hidden=true;$('main').hidden=false;$('ah').textContent=S.configured?'New address (leave blank to keep the current spot)':'Address';$('address').required=!S.configured;
  if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi;
- for(const k in S.sport_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.sports.includes(k);l.append(c,S.sport_names[k]);$('sports').append(l);if(k!='golf')$('ts').add(new Option(S.sport_names[k],k))}
+ for(const k in S.sport_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.sports.includes(k);l.append(c,S.sport_names[k]);$('sports').append(l);if(S.team_sports.includes(k))$('ts').add(new Option(S.sport_names[k],k))}
  for(const id of['night_start','night_end']){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]}
+ for(const k in S.news_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.news.includes(k);c.onchange=place;l.append(c,S.news_names[k]);$('news').append(l)}
+ $('news_place').value=S.news_place;place();
  teams=S.teams;drawTeams();loadTeams()};
+const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(c=>c.value);
+function place(){const on=picked('news').includes('local');$('placebox').hidden=!on;$('news_place').required=on}
 $('ts').onchange=loadTeams;$('add').onclick=()=>{const t=$('tn').value;if(t&&t!='Loading…'&&!teams.includes(t)&&teams.length<8){teams.push(t);drawTeams()}};
-$('main').onsubmit=async e=>{e.preventDefault();say('Saving…');try{const d=await api('save',{address:$('address').value,radius_mi:+$('radius_mi').value,night_start:+$('night_start').value,night_end:+$('night_end').value,teams,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value)});
+$('main').onsubmit=async e=>{e.preventDefault();say('Saving…');try{const d=await api('save',{address:$('address').value,radius_mi:+$('radius_mi').value,night_start:+$('night_start').value,night_end:+$('night_end').value,teams,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value});
  $('address').value='';$('address').required=false;say(d.found?'Saved. Found: '+d.found:'Saved.')}catch(e){say(e.message,1)}};
 </script>

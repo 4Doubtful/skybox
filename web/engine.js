@@ -596,7 +596,7 @@
               var lead = comp.competitors.slice().sort(function (a, b) { return (a.order || 999) - (b.order || 999); }).slice(0, 3)
                 .filter(function (c) { return c.athlete; }).map(function (c, n) {
                   var full = String(c.athlete.displayName == null ? '' : c.athlete.displayName), sp = full.indexOf(' ');
-                  return {name: sp < 0 ? full : full.slice(sp + 1), score: golf ? (typeof c.score === 'string' ? c.score : 'E') : String(n + 1)};
+                  return {name: sp < 0 ? full : full.slice(sp + 1), score: golf ? (typeof c.score === 'string' ? c.score : 'E') : ORD[n + 1]};
                 });
               if (lead.length) out.push({
                 kind: golf ? 'golf' : 'racing', rank: major ? 650 : 230, title: String(e.name || '').replace(/^Masters Tournament$/, 'The Masters'),
