@@ -71,6 +71,7 @@ test('same routes, wording and full screen state as app.py', async () => {
     s.route_cases.forEach((c, n) => assert.equal(T.routeOk(...c), py.route_ok[n], 'route ' + JSON.stringify(c)));
     s.dates.forEach((d, n) => assert.equal(T.whenText(T.parseDt(d), s.settings.tz, new Date(s.now * 1000)), py.when[n]));
     delete py.state.clock; // only the Pi can lack a clock
+    delete py.state.design; // other versions keep the design in their own settings
     assert.deepEqual(await browser(s), py.state, 'scenario ' + i);
   }
 });

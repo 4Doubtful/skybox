@@ -74,6 +74,13 @@ class SettingsStore(context: Context) {
             prefs.edit().putInt(KEY_NIGHT_END, value.coerceIn(0, 23)).apply()
         }
 
+    /** A code from the Skybox design page. The page checks it again before using it. */
+    var design: String
+        get() = prefs.getString(KEY_DESIGN, "") ?: ""
+        set(value) {
+            prefs.edit().putString(KEY_DESIGN, findDesign(value) ?: "").apply()
+        }
+
     fun boardSettingsJson(): JSONObject? = BoardHost.settingsJson(
         lat = lat(),
         lon = lon(),
@@ -83,15 +90,20 @@ class SettingsStore(context: Context) {
         teams = teams(),
         nightStart = nightStart,
         nightEnd = nightEnd,
+        design = design,
     )
 
-    private companion object {
-        const val KEY_LAT = "lat_milli"
-        const val KEY_LON = "lon_milli"
-        const val KEY_RADIUS = "radius_mi"
-        const val KEY_SPORTS = "sports"
-        const val KEY_TEAMS = "teams"
-        const val KEY_NIGHT_START = "night_start"
-        const val KEY_NIGHT_END = "night_end"
+    companion object {
+        /** The design code inside pasted text or a link; null when there is none. */
+        fun findDesign(text: String): String? = Regex("sky1\\.[A-Za-z0-9_-]{10,2000}").find(text)?.value
+
+        private const val KEY_DESIGN = "design"
+        private const val KEY_LAT = "lat_milli"
+        private const val KEY_LON = "lon_milli"
+        private const val KEY_RADIUS = "radius_mi"
+        private const val KEY_SPORTS = "sports"
+        private const val KEY_TEAMS = "teams"
+        private const val KEY_NIGHT_START = "night_start"
+        private const val KEY_NIGHT_END = "night_end"
     }
 }

@@ -3,7 +3,7 @@
   'use strict';
   var RELAY = '__RELAY__', KEY = 'planesandscores.spot';
   var SPORTS = ['cfb', 'nfl', 'mlb', 'golf'];
-  var v = {address: '', radius: 8, cfb: true, nfl: true, mlb: true, golf: true, teams: '', nightstart: 23, nightend: 7};
+  var v = {address: '', radius: 8, cfb: true, nfl: true, mlb: true, golf: true, teams: '', nightstart: 23, nightend: 7, design: ''};
   var host = window.BOARD_HOST = {relay: RELAY, settings: null, message: 'Type your address in this wallpaper\u2019s settings.'};
   var spot = null, timer = 0, ask = 0;
   try { spot = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -15,7 +15,7 @@
       lat: spot.lat, lon: spot.lon, tz: spot.tz, radius_mi: Math.round(Number(v.radius)) || 8,
       sports: SPORTS.filter(function (s) { return v[s]; }),
       teams: String(v.teams).split(',').map(function (t) { return t.trim(); }).filter(Boolean),
-      night_start: hour(v.nightstart, 23), night_end: hour(v.nightend, 7)
+      night_start: hour(v.nightstart, 23), night_end: hour(v.nightend, 7), design: String(v.design)
     } : null;
     if (window.boardSettings) window.boardSettings(host.settings); // before the board is ready it reads host.settings itself
   }

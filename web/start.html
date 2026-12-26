@@ -23,13 +23,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <div style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
 <h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
-<button class=go id=go>Show my board</button></form><div id=msg role=status></div>
+<button class=go id=go>Show my board</button></form><p style="margin-top:22px"><a href="design.html" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p><div id=msg role=status></div>
 <details id=wall hidden><summary>Use it as a wallpaper or screensaver</summary><p>Give this link to your wallpaper app. It contains your spot, so don’t share it.</p><textarea id=link readonly aria-label="Your board link"></textarea><button type=button id=copy style="margin-top:8px">Copy link</button></details>
 <footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>.</footer></main>
 <script src="config.js"></script><script src="engine.js"></script>
 <script>
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES={cfb:'College football',nfl:'NFL',mlb:'Baseball',golf:'Golf'};
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let design=S.design;try{design=design||JSON.parse(localStorage.getItem('pas.design'))||undefined}catch(e){}
 let teams=Array.isArray(S.teams)?S.teams.map(String):[],spot=typeof S.lat=='number'&&typeof S.lon=='number'?{lat:S.lat,lon:S.lon,tz:S.tz}:null;
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=document.createElement('div');d.className='team';const s=document.createElement('span');s.textContent=(i+1)+'. '+t;d.append(s);
@@ -49,6 +50,6 @@ if(!navigator.geolocation)$('here').hidden=true;
 $('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
  if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
- localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value),teams,night_start:+$('night_start').value,night_end:+$('night_end').value}));
+ localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:[...document.querySelectorAll('#sports input:checked')].map(c=>c.value),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
  location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};
 </script>

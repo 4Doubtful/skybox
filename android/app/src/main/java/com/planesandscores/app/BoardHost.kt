@@ -27,6 +27,7 @@ object BoardHost {
         teams: List<String>,
         nightStart: Int,
         nightEnd: Int,
+        design: String = "",
     ): JSONObject? {
         if (lat == null || lon == null) return null
         val cleanTeams = teams.map { it.trim().take(60) }.filter { it.isNotEmpty() }.distinct().take(8)
@@ -39,6 +40,7 @@ object BoardHost {
             .put("teams", JSONArray(cleanTeams))
             .put("night_start", nightStart.coerceIn(0, 23))
             .put("night_end", nightEnd.coerceIn(0, 23))
+            .put("design", design)
     }
 
     /** Served in place of the host.js the repo does not ship. */

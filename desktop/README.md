@@ -12,6 +12,8 @@ These have been tested in a browser with simulated settings, not yet inside the 
 2. Drag `skybox-lively.zip` into its window.
 3. Right-click the wallpaper, choose **Customise**, and type your address.
 
+To change the look, paste a code from the Skybox design page into **Design code**.
+
 For a screensaver, look in Lively's Settings under Screensaver. The Microsoft Store version of Lively has to stay running for that.
 
 ## Windows: Wallpaper Engine

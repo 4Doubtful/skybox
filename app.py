@@ -13,7 +13,27 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 CFG_PATH = os.environ.get('BOARD_CONFIG', os.path.expanduser('~/.config/skybox/config.json'))
 SPORTS = {'cfb': 'College football', 'nfl': 'NFL', 'mlb': 'Baseball', 'golf': 'Golf'}
 CFG = {'lat': None, 'lon': None, 'radius_mi': 8, 'night_start': 23, 'night_end': 7, 'tz': 'America/New_York',
-       'sports': list(SPORTS), 'teams': [], 'port': 8090, 'code': None}
+       'sports': list(SPORTS), 'teams': [], 'port': 8090, 'code': None, 'design': None}
+FONTS, PAGES = ('bold', 'elegant', 'slab', 'round', 'clean', 'legible'), ('sports', 'planes', 'clock')
+
+
+def clean_design(d):
+    """Keep only the known choices from web/design.js. Whatever is missing falls back to the Newspaper look there."""
+    if not isinstance(d, dict):
+        return None
+    out = {k: d[k].lower() for k in ('bg', 'ink', 'accent') if isinstance(d.get(k), str) and re.fullmatch(r'#[0-9a-fA-F]{6}', d[k])}
+    for k, ok in (('font', FONTS), ('size', ('normal', 'large'))):
+        if isinstance(d.get(k), str) and d[k] in ok:
+            out[k] = d[k]
+    if isinstance(d.get('name'), str):
+        out['name'] = d['name'][:40]
+    if isinstance(d.get('pages'), list):
+        out['pages'] = [p for p in PAGES if p in d['pages']]
+        out['pages'].sort(key=d['pages'].index)
+    if isinstance(d.get('secs'), dict):
+        out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 120}
+    out.update({k: d[k] for k in ('weather', 'corner', 'strip') if isinstance(d.get(k), bool)})
+    return out
 
 
 def save_config():
@@ -41,7 +61,8 @@ VALID = {
     'night_start': lambda x: type(x) is int and 0 <= x < 24, 'night_end': lambda x: type(x) is int and 0 <= x < 24,
     'tz': lambda x: bool(ZoneInfo(x)), 'code': lambda x: x is None or isinstance(x, str) and bool(x),
     'sports': lambda x: isinstance(x, list) and all(s in SPORTS for s in x),
-    'teams': lambda x: isinstance(x, list) and all(isinstance(s, str) for s in x)}
+    'teams': lambda x: isinstance(x, list) and all(isinstance(s, str) for s in x),
+    'design': lambda x: x is None or clean_design(x) == x}
 
 
 def load_config():
@@ -484,7 +505,7 @@ def snapshot():
         if now - OK_AT['sports'] > 300: s['sports'] = []
         if now - OK_AT['weather'] > 7200: s['weather'] = None
         s['offline'] = now - max(OK_AT.values()) > 180 and now - START > 60
-    s['tz'], s['clock'] = CFG['tz'], clock_ok()
+    s['tz'], s['clock'], s['design'] = CFG['tz'], clock_ok(), CFG['design']
     if CFG['lat'] is None:
         s['setup'] = {'url': f"http://{lan_ip()}:{CFG['port']}/setup", 'code': CFG['code']}
         s['night'] = s['offline'] = False
@@ -532,7 +553,7 @@ def team_list(sport):
 
 def public_settings():
     return {'configured': CFG['lat'] is not None, 'sport_names': SPORTS,
-            **{k: CFG[k] for k in ('sports', 'teams', 'radius_mi', 'night_start', 'night_end')}}
+            **{k: CFG[k] for k in ('sports', 'teams', 'radius_mi', 'night_start', 'night_end', 'design')}}
 
 
 def apply_settings(d):
@@ -588,7 +609,9 @@ class H(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def allowed(self, path):
-        return self.local() or path in ('/setup', '/setup.html', '/fonts/dmserif.ttf')
+        # the design page previews the board with sample data, so it needs these plain files, never /state.json
+        return self.local() or path in ('/setup', '/setup.html', '/design', '/design.html', '/design.js', '/index.html', '/config.js', '/engine.js',
+                                        '/demos.json') or bool(re.fullmatch(r'/(fonts|art)/[\w-]+\.(ttf|woff2|png)', path))
 
     def do_HEAD(self):
         if not self.allowed(self.path.split('?')[0]):
@@ -606,6 +629,8 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json(int(time.monotonic() - SHOWN['at']))
         if path == '/setup':
             self.path = '/setup.html'
+        if path == '/design':
+            self.path = '/design.html'
         super().do_GET()
 
     def do_POST(self):
@@ -626,6 +651,14 @@ class H(SimpleHTTPRequestHandler):
                 return self.send_json(public_settings())
             if self.path == '/api/teams' and d.get('sport') in FEEDS:
                 return self.send_json({'teams': team_list(d['sport'])})
+            if self.path == '/api/design':
+                design = clean_design(d.get('design'))
+                if design is None:
+                    return self.send_json({'error': 'That is not a design.'}, 400)
+                with LOCK:
+                    CFG['design'] = design
+                    save_config()
+                return self.send_json({'ok': True})
             if self.path == '/api/save':
                 return self.send_json({'ok': True, 'found': apply_settings(d)})
             self.send_json({'error': 'Not found'}, 404)

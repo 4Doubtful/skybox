@@ -14,7 +14,7 @@ val bundleWebAssets by tasks.registering(Copy::class) {
     description = "Copies web/ into the app's assets so the board ships inside the APK."
     into(webAssetsDir)
     from(webSource) {
-        exclude("**/__pycache__/**", "**/*.md", "setup.html", "start.html", "manifest.json", "config.js", "icons/**")
+        exclude("**/__pycache__/**", "**/*.md", "setup.html", "start.html", "design.html", "manifest.json", "config.js", "icons/**")
     }
     doFirst {
         if (!webSource.isDirectory) {
