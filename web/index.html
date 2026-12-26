@@ -96,9 +96,11 @@ const R={
   T('left:0;right:0;top:602px;font-size:50px',S.offline?'No internet. Planes will be back on their own.':l?`<span data-fit=1168 style="display:inline-block">Last seen: ${short(l)}</span>`:DES.pages.includes('planes')?'Quiet skies':'','c soft')+(S.offline?'':strip('clock'))}
 };
 function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.map(g=>g.title)).size>1?'Big games now':a.title);
- const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280>${esc(t.name)}</span><span>${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
- if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c '+(t.lead?'red':''))).join('')+`<img src="art/${kind}.png" style="left:490px;top:240px;width:300px;height:270px">`+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
- else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px"><span data-fit=440 style="font-size:104px">${esc(t.name)}</span><span style="font-size:190px">${t.score}</span></div>`).join('')+`<img src="art/${kind}.png" style="left:56px;top:540px;height:108px">`+T('left:266px;top:570px;font-size:56px',esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+small(G[1],G[2]?150:260);
+ const small=(g,y)=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${y+i*84}px;font-size:70px"><span data-fit=280 data-grp=side>${esc(t.name)}</span><span>${t.score}</span></div>`).join('')+T(`left:836px;top:${y+172}px;font-size:42px`,esc(g.status),'soft',388);
+ // one side game sits on the same lines as the main one: the hidden 190px digit gives both rows the same baseline
+ const beside=g=>g.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:836px;right:56px;top:${122+i*180}px"><span style="font-size:190px;width:0;visibility:hidden">0</span><span data-fit=270 data-grp=side style="font-size:70px;margin-right:auto">${esc(t.name)}</span><span style="font-size:84px">${t.score}</span></div>`).join('')+T('left:836px;top:570px;font-size:56px',esc(g.status),'soft',388);
+ if(G.length==1)h+=a.teams.map((t,i)=>T(`left:${i?824:56}px;width:400px;top:154px;font-size:92px`,`<span data-fit=400 data-grp=lead style="display:inline-block">${esc(t.name)}</span>`,'c '+(t.lead?'red':''))+T(`left:${i?824:56}px;width:400px;top:264px;font-size:${t.score>99?210:290}px`,t.score,'c '+(t.lead?'red':''))).join('')+`<img src="art/${kind}.png" style="left:490px;top:240px;width:300px;height:270px">`+T('left:0;right:0;top:584px;font-size:60px',esc(a.status),'c');
+ else{h+=a.teams.map((t,i)=>`<div class="g ${t.lead?'red':''}" style="left:56px;width:690px;top:${122+i*180}px"><span data-fit=420 data-grp=lead style="font-size:104px">${esc(t.name)}</span><span style="font-size:190px">${t.score}</span></div>`).join('')+`<img src="art/${kind}.png" style="left:56px;top:540px;height:108px">`+T('left:266px;top:570px;font-size:56px',esc(a.status),'',480)+'<div class=vr style="left:790px;top:146px;height:496px"></div>'+(G[2]?small(G[1],150):beside(G[1]));
   if(G[2])h+='<div class=hr style="left:836px;top:388px"></div>'+small(G[2],414)}
  return h+strip('sports')}
 
@@ -111,7 +113,7 @@ function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';co
  else if(kind=='plane'&&s){a=s.games?s.games[0].teams.map(t=>`<span class="${t.lead?'red':''}">${esc(t.name)} ${t.score}</span>`).join('&ensp;'):`<span class=red>${esc(s.title)}</span>`;b=s.games?esc(s.games[0].status):esc(s.leaders[0].name)+' leads at '+esc(s.leaders[0].score)}
  else if(S.next){a=`<span class=red>${esc(S.next.teams)}</span>`;b=esc(S.next.when)}else a=esc(S.weather||'');
  return '<div class=sp></div>'+HR+(kind=='sports'&&p&&p.art!='none'?`<img src="art/${p.art}.png" style="width:668px;height:120px;margin-bottom:22px">`:'')+L(52,a,'c')+(b?L(52,b,'c','margin-top:12px'):'')}
-const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${z>120?430:500} style="font-size:${z*.62}px">${esc(t.name)}</span><span style="font-size:${z}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
+const tgame=(g,z)=>g.teams.map(t=>`<div class="g ${t.lead?'red':''}" style="margin-top:14px"><span data-fit=${z>120?430:500} data-grp=g${z} style="font-size:${z*.62}px">${esc(t.name)}</span><span style="font-size:${z}px">${t.score}</span></div>`).join('')+L(48,esc(g.status),'soft','margin-top:16px');
 const tteam=(s,kind)=>{const G=s.games,mix=G.length>1&&new Set(G.map(g=>g.title)).size>1;return thead(mix?'Big games now':G[0].title)+(G.length<3?`<img src="art/${kind}.png" style="width:668px;height:${G.length==1?300:200}px;margin:20px 0">`:'')+G.map((g,i)=>(i?HR:'')+tgame(g,i?88:170)).join('')+tbot('sports')};
 const TALL={
  plane(){const n=S.planes.length,p=S.planes[0];
@@ -130,7 +132,9 @@ const pages=()=>{if(S.setup)return[{k:'setup'}];const a=[];for(const p of DES.pa
 const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
 const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
-function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=e.scrollWidth>e.clientWidth?e.scrollWidth:e.getBoundingClientRect().width/K();if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'})}
+function fit(){pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=Math.max(e.scrollWidth,e.offsetWidth);if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'});
+ const G={};pg.querySelectorAll('[data-grp]').forEach(e=>(G[e.dataset.grp]=G[e.dataset.grp]||[]).push(e)); // names shown together share one size
+ for(const k in G){const s=Math.min(...G[k].map(e=>parseFloat(getComputedStyle(e).fontSize)));G[k].forEach(e=>e.style.fontSize=s+'px')}}
 // large text: the smaller lines grow, the big ones already fill their space
 function enlarge(){if(DES.size=='large')pg.querySelectorAll('[style*="font-size"]').forEach(e=>{const s=parseFloat(e.style.fontSize);if(s<=64)e.style.fontSize=s*1.15+'px'})}
 let cur='',html='';
