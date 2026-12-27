@@ -426,8 +426,8 @@ document.documentElement.append(bar);
   if(MODE==='demo')window.boardDesign=async(d,name,page)=>{if(page)q.set('page',page);if(name){q.set('demo',name);await load()}await setDesign(d);S=see(RAW);tick();still()}; // the design page's live preview
   return}
  if(MODE!='host')addEventListener('click',onTap); // not on wallpapers, where a click belongs to the desktop
- // nothing else gets to be the first thing people see while the planes load
- if(PREV){pg.innerHTML=T(`left:0;right:0;top:${port()?420:340}px;font-size:${port()?48:56}px;text-align:center`,atlanta?'Finding the planes over Atlanta…':'Finding your planes…');pg.classList.remove('off');while(!(S.preview.ready&&S.radar))await wait(250);tapped=false}
+ // a preview opens on the big clock, which fades to the flights once they are in; nothing else gets to be first
+ if(PREV){await turn({k:'clock'});while(!(S.preview.ready&&S.radar)){await wait(250);draw({k:'clock'})}tapped=false}
  while(true){
   const quick=tapped;tapped=false;
   const P=pages();idx%=P.length;
