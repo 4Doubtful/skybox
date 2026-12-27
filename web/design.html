@@ -56,7 +56,8 @@ background-image:linear-gradient(to right,#e6dcc7 1px,transparent 1px),linear-gr
 <div style="margin-top:28px"><label id=codebox hidden style="margin-bottom:12px">6-digit code from the board<input type=text id=code inputmode=numeric autocomplete=off maxlength=6></label><button type=button class=go id=use>Use this design</button></div>
 <h2>Share it</h2><p>This only holds the look. Your address and teams are never in it.</p>
 <div class=row><button type=button id=link hidden>Copy link</button><button type=button id=copy>Copy design code</button></div>
-<label style="margin-top:18px">Got a design from someone? Paste it here<textarea id=paste rows=2></textarea></label>
+<label style="margin-top:18px">Got a design from someone? Paste it here<textarea id=paste rows=3 autocomplete=off autocapitalize=off spellcheck=false></textarea></label>
+<div id=got role=status style="margin-top:8px;font-weight:600"></div><div id=gotbtns class=row style="margin-top:8px" hidden><button type=button id=useit>Use this design</button></div>
 </div><div id=msg role=status></div></main>
 <script src="config.js"></script><script src="design.js"></script>
 <script>
@@ -141,11 +142,16 @@ async function use(){d=SD.clean(d);
  if(WEB){const s=read(localStorage,KEY);try{if(s&&typeof s.lat=='number'){s.design=d;localStorage.setItem(KEY,JSON.stringify(s));location.href='index.html'}else{localStorage.setItem(NEW,JSON.stringify(d));location.href='start.html'}}catch(e){say('This browser is not allowing Skybox to save.')}return}
  if(!$('code').value.trim()){$('codebox').hidden=false;$('code').focus();return say('Enter the 6-digit code from the board.')}
  try{await api('design',{design:d});sessionStorage.setItem('sky.code',$('code').value.trim());$('codebox').hidden=true;say('Saved. The board changes in a few seconds.')}catch(e){$('codebox').hidden=false;say(e.message)}}
-$('use').onclick=$('useshared').onclick=use;
+$('use').onclick=$('useshared').onclick=$('useit').onclick=use;
 async function copy(t,done){try{await navigator.clipboard.writeText(t);say(done)}catch(e){$('paste').value=t;$('paste').select();say(document.execCommand('copy')?done:'Select the text in the box and copy it.')}}
 $('link').hidden=!WEB;$('link').onclick=()=>copy(location.href.split('#')[0]+'#'+SD.encode(d),'Link copied.');
 $('copy').onclick=()=>copy(SD.encode(d),'Design code copied.');
-$('paste').oninput=()=>{const t=$('paste').value;if(t.length<15)return;const p=SD.decode(t);if(!p)return say('That isn’t a Skybox design. Copy the whole code or link.');d=p;$('paste').value='';change();say('Design loaded.')};
+// The pasted text stays put, and the answer shows right under it.
+$('paste').onfocus=()=>$('paste').select();
+$('paste').onpaste=e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(!t)return;e.preventDefault();$('paste').value=t.trim();$('paste').oninput()}; // a new paste replaces the old one
+$('paste').oninput=()=>{let t=$('paste').value.trim();const at=t.lastIndexOf('sky1.');if(at>0&&t.indexOf('sky1.')<at)t=$('paste').value=t.slice(at); // some keyboards paste without saying so
+ const p=t&&SD.decode(t);$('gotbtns').hidden=!p;$('got').style.color=p||!t?'':'#a3201d';
+ $('got').textContent=!t?'':p?(p.name?`Loaded “${p.name}”.`:'Design loaded.'):'That isn’t a Skybox design. Copy the whole code or link and try again.';if(p){d=p;change()}};
 drawScenes();draw();
 if(!WEB){$('code').value=sessionStorage.getItem('sky.code')||'';if($('code').value&&!shared&&!read(sessionStorage,DRAFT))api('settings',{}).then(s=>{if(s.design){d=SD.clean(s.design);draw();show()}}).catch(()=>{$('code').value=''})}
 </script>
