@@ -3,6 +3,7 @@ import { looksAmerican } from '../src/geocode.js';
 import assert from 'node:assert/strict';
 import { createMemoryLimiter, createSpacer, hashKey } from '../src/limits.js';
 import { createWorker } from '../src/handlers.js';
+import { PlaneHub } from '../src/handlers.js';
 import { fixture, jsonResponse } from './helpers.mjs';
 import { PLANE_FIELDS } from '../src/trim.js';
 
@@ -491,4 +492,24 @@ test('memory limiter and Nominatim spacer behave as expected', async () => {
 test('geocode: only US-looking addresses go to the Census first', () => {
   for (const q of ['JFK Airport, Queens, NY', '10 Main St, Springfield, Georgia 31329', '10 Main St 31329', 'Austin, TX, USA', 'albany new york']) assert.equal(looksAmerican(q), true, q);
   for (const q of ['5 Church Street, Cambridge, UK', 'Perth, WA, Australia', 'Oxford, England', 'Melbourne', '1 Rue de Rivoli, Paris, France']) assert.equal(looksAmerican(q), false, q);
+});
+
+test('planes: a refused data centre uses the copy another one got, for a few minutes', async () => {
+  const kept = new Map();
+  const hub = new PlaneHub({ storage: { get: async (k) => kept.get(k), put: async (k, v) => { kept.set(k, v); } } }, {});
+  const env = { PLANE_HUB: { idFromName: (n) => n, get: () => ({ fetch: (u, init) => hub.fetch(new Request(u, init)) }) } };
+  let t = NOW, asked = 0;
+  const centre = (up) => createWorker({ now: () => t, cacheApi: null, sleep: async () => {}, fetchImpl: async () => { asked++; return up ? jsonResponse(fixture('adsb_jfk.json')) : new Response('no', { status: 429 }); } });
+  const url = '/v1/planes?lat=40.64&lon=-73.78&nm=30';
+  assert.equal((await centre(true)(req(url), env)).status, 200);
+  assert.equal(asked, 1);
+  assert.equal((await centre(false)(req(url), env)).status, 200);
+  assert.equal(asked, 1, 'a copy under a minute old saves the request');
+  t += 200_000;
+  const res = await centre(false)(req(url), env);
+  assert.equal(res.status, 200);
+  assert.ok((await res.json()).ac.length > 0);
+  assert.equal(asked, 3);
+  t += 60_000;
+  assert.equal((await centre(false)(req(url), env)).status, 503, 'too old to show');
 });

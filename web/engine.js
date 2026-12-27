@@ -916,7 +916,7 @@
         if (rerun[name]) { rerun[name] = false; runFeed(name); return; }
         if (!wanted(name)) return;
         var delay = name === 'weather' ? DELAY.weatherErr : name === 'sports' ? DELAY.sportsIdle : DELAY.planes;
-        if (session.preview && name === 'planes') delay = 3000;
+        if (session.preview && name === 'planes') delay = 1000;
         else if (err && err.status === 429) delay = DELAY.busy; // over the daily limit, so asking again soon is pointless
         else if (name === 'planes' && firstTries < 2 && !session.hadPlanes()) { firstTries++; delay = 15000; } // a new board should not start with an empty minute
         else if (err && err.wait) delay = Math.max(delay, Math.min(DELAY.busy, err.wait * 1000));

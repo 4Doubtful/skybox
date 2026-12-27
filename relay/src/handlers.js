@@ -87,7 +87,7 @@ export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) =>
     try {
       raw = await ask().catch(async (err) => {
         if (key || !refused(err)) throw err;
-        await sleep(1200);
+        await sleep(400);
         return ask();
       });
     } catch (err) {
@@ -100,14 +100,45 @@ export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) =>
   };
 }
 
+// The last good answer for each area, shared by every data centre. It covers for refusals; planes are moved along by its age.
+const COPY_MAX_AGE = 240_000;
+const hubFor = (env) => env && env.PLANE_HUB && env.PLANE_HUB.get(env.PLANE_HUB.idFromName('copies'));
+const copyUrl = (key) => `https://hub.invalid/copy?area=${encodeURIComponent(key)}`;
+
+async function sharedCopy(env, key) {
+  try {
+    const hub = hubFor(env);
+    const copy = hub ? await (await hub.fetch(copyUrl(key))).json() : null;
+    return copy && Array.isArray(copy.ac) && typeof copy.at === 'number' ? copy : null;
+  } catch {
+    return null; // the copy is only a help, never a reason to fail
+  }
+}
+
+async function shareCopy(env, key, copy) {
+  try {
+    const hub = hubFor(env);
+    if (hub) await hub.fetch(copyUrl(key), { method: 'PUT', body: JSON.stringify(copy) });
+  } catch {
+    // Next time.
+  }
+}
+
 /** The Durable Object behind every Worker instance: one place in the world that fetches planes. */
 export class PlaneHub {
   constructor(state, env) {
+    this.storage = state.storage;
     this.hub = createPlaneHub({ load: planeLoader({ env, fetchImpl: (...args) => fetch(...args) }) });
   }
 
   async fetch(request) {
-    const q = new URL(request.url).searchParams;
+    const url = new URL(request.url);
+    const q = url.searchParams;
+    if (url.pathname === '/copy') {
+      if (request.method !== 'PUT') return Response.json((await this.storage.get(q.get('area'))) ?? null);
+      await this.storage.put(q.get('area'), await request.json());
+      return new Response(null, { status: 204 });
+    }
     try {
       return Response.json({ ac: await this.hub.near(Number(q.get('lat')), Number(q.get('lon')), Number(q.get('nm'))) });
     } catch (err) {
@@ -141,7 +172,19 @@ export function createWorker(deps = {}) {
         ttlMs: TTL.planes,
         staleMs: STALE.planes,
         waitUntil: ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined,
-        producer: async () => ({ ac: (await load(area.lat, area.lon, FETCH_NM)).ac, at: now() }),
+        producer: async () => {
+          const copy = await sharedCopy(env, area.key);
+          if (copy && now() - copy.at < TTL.planes) return copy;
+          try {
+            const fresh = { ac: (await load(area.lat, area.lon, FETCH_NM)).ac, at: now() };
+            const saved = shareCopy(env, area.key, fresh);
+            if (ctx && ctx.waitUntil) ctx.waitUntil(saved); else await saved;
+            return fresh;
+          } catch (err) {
+            if (copy && now() - copy.at < COPY_MAX_AGE) return copy;
+            throw err;
+          }
+        },
       });
       const { ac, at } = result.value;
       return jsonResponse({ ac: within(ac, (now() - at) / 1000, lat, lon, nm) }, 200, { 'X-Relay-Cache': result.state });
