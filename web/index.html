@@ -224,8 +224,13 @@ const hudTall=p=>{const [d,k]=hudOf(p,p.s&&p.s.games&&p.s.games.length>1?540:640
 
 // ---------- radar: every flight within the chosen distance ----------
 // Works like a real scope: a dot lights up as the sweep passes it, then fades until the next turn. The short line points where it is heading, longer when faster.
-const closest=()=>{const p=(S.near||[])[0]; // even when the planes page is off
- return p?[esc(p.name),mi(p)+' away']:null};
+// The closest five take turns in a pop-up that points at their dot. The corner always describes the same plane.
+const RANK=['Closest','2nd closest','3rd closest','4th closest','5th closest'];
+let pop=null; // {id, since, shown: ids that had their turn, card: where the pop-up sits}
+function popUp(top,t){const slot=Math.max(4000,DES.secs.radar*200),has=x=>top.some(p=>p.id==x);if(!top.length)return pop=null;
+ if(!pop||!has(pop.id)||t-pop.since>=slot){let shown=pop?[...pop.shown,pop.id]:[],next=top.find(p=>!shown.includes(p.id));if(!next){shown=[];next=top[0]}
+  pop=pop&&pop.id==next.id?{...pop,since:t,shown}:{id:next.id,since:t,first:t,shown,card:null}}
+ return top.find(p=>p.id==pop.id)}
 R.radar=()=>`<canvas id=scope style="left:260px;top:20px;width:760px;height:760px"></canvas>`+T('left:56px;top:40px;font-size:50px','Radar','red')+
  T('left:56px;top:596px;font-size:104px','','n')+T('left:56px;top:700px;font-size:34px;line-height:1.15','','soft')+T('right:56px;top:628px;font-size:34px','','soft r')+T('right:56px;top:668px;font-size:44px','','r',340)+T('right:56px;top:722px;font-size:34px','','soft r');
 const TALLradar=()=>thead('Radar')+'<canvas id=scope style="width:720px;height:720px;margin:0 -26px"></canvas><div class=g style="margin-top:44px;align-items:flex-end"><div><div class=n style="font-size:120px;line-height:1"></div><div class=soft style="font-size:38px;line-height:1.15;margin-top:8px"></div></div><div class=r><div class=soft style="font-size:38px"></div><div data-fit=330 style="font-size:52px;margin-top:8px"></div><div class=soft style="font-size:38px;margin-top:8px"></div></div></div>';
@@ -237,11 +242,12 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
  const frame=t=>{if(run!=scopeRun||!c.isConnected)return;setTimeout(()=>requestAnimationFrame(frame),calm?1500:80);
   const r=S&&S.radar,far=r&&r.mi||DES.radarMi,z=c.offsetWidth,px=Math.min(2000,Math.round(z*K()*(devicePixelRatio||1)));if(c.width!=px)c.width=c.height=px;
   if(r&&r.at+'/'+far!=scopeAt){scopeAt=r.at+'/'+far;scopeGot=t;tags=null}
-  const dots=r?r.dots.filter(d=>Math.hypot(d[0],d[1])<=far+6):[],count=dots.filter(d=>Math.hypot(d[0],d[1])<=far).length,near=closest(),say=JSON.stringify([count,near,far]);
-  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=count;l.innerHTML=(count==1?'flight within<br>':'flights within<br>')+(DES.metric?far*1.6+' km':far+' miles');a.textContent=near?'Closest':'';const z0=port()?52:44;b.style.fontSize=z0+'px';b.innerHTML=near?near[0]:'';d.innerHTML=near?near[1]:'';b.style.fontSize=z0*Math.min(1,b.dataset.fit/Math.max(1,b.scrollWidth,b.offsetWidth))+'px'}
+  const dots=r?r.dots.filter(d=>Math.hypot(d[0],d[1])<=far+6):[],count=dots.filter(d=>Math.hypot(d[0],d[1])<=far).length,top=(r&&r.top||[]).filter((p,i)=>dots[i]&&Math.hypot(dots[i][0],dots[i][1])<=far),P=popUp(top,t),pi=top.indexOf(P),near=P?[RANK[pi],mi(P)+' away','Look '+esc(P.look).toLowerCase()]:null,say=JSON.stringify([count,near,far]);
+  if(say!=said){said=say;const [n,l,a,b,d]=words;n.textContent=count;l.innerHTML=(count==1?'flight within<br>':'flights within<br>')+(DES.metric?far*1.6+' km':far+' miles');a.textContent=near?near[0]:'';const z0=port()?52:44;b.style.fontSize=z0+'px';b.innerHTML=near?near[1]:'';d.innerHTML=near?near[2]:'';b.style.fontSize=z0*Math.min(1,b.dataset.fit/Math.max(1,b.scrollWidth,b.offsetWidth))+'px'}
   const q=px/760,M=354/far;g.setTransform(q,0,0,q,px/2,px/2);g.clearRect(-380,-380,760,760);g.lineWidth=1.5;g.strokeStyle=ring;g.textAlign='center';g.textBaseline='middle';
   for(const k of[1,2,3,4]){g.beginPath();g.arc(0,0,k*88.5,0,7);g.stroke()}g.beginPath();g.moveTo(-354,0);g.lineTo(354,0);g.moveTo(0,-354);g.lineTo(0,354);g.stroke();
-  g.font=`22px ${fam}`;const plate=(s,x,y)=>{const w=g.measureText(s).width;g.fillStyle=DES.bg;g.fillRect(x-w/2-5,y-13,w+10,26);g.fillStyle=soft;g.fillText(s,x,y)};
+  g.font=`22px ${fam}`;const plate=(s,x,y)=>{const w=g.measureText(s).width,k=pop&&pop.card;if(k&&x+w/2+5>k[0]&&x-w/2-5<k[0]+k[2]&&y+13>k[1]&&y-13<k[1]+k[3])return; // never half hidden by the pop-up
+   g.fillStyle=DES.bg;g.fillRect(x-w/2-5,y-13,w+10,26);g.fillStyle=soft;g.fillText(s,x,y)};
   plate('N',0,-340);plate('E',340,0);plate('S',0,340);plate('W',-340,0);plate(DES.metric?far*.8+' km':far/2+' miles',67.8,163.5);
   const now=t%TURN/TURN,A=now*2*Math.PI; // the sweep's angle, clockwise from north
   if(!calm&&g.createConicGradient){const s=g.createConicGradient(A-Math.PI/2,0,0),tone=x=>red+Math.round(x*255).toString(16).padStart(2,'0');s.addColorStop(0,tone(0));s.addColorStop(.78,tone(0));s.addColorStop(1,tone(.3));g.fillStyle=s;g.beginPath();g.arc(0,0,354,0,7);g.fill();
@@ -252,11 +258,24 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
    dots.some((d,i)=>{if(!d[4])return;const [x,y]=pts[i],w=g.measureText(d[4]).width;for(const l of[x+12,x-12-w]){const b=[l-4,y-z1*.65,l+w+4,y+z1*.65];
      if([[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].some(p=>Math.hypot(...p)>346)||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])||pts.some((p,j)=>j!=i&&p[0]>b[0]-6&&p[0]<b[2]+6&&p[1]>b[1]-6&&p[1]<b[3]+6))continue;
      box.push(b);tags[i]=l-x;break}return Object.keys(tags).length>=12})}
+  let spot=null;
   dots.forEach((d,i)=>{const [x0,y0]=at(d,0),turn=calm?0:((A-Math.atan2(x0,-y0))/(2*Math.PI)%1+1)%1,[x,y]=at(d,turn*TURN);if(Math.hypot(x,y)>354)return;
-   const mine=i<(S.near||[]).length,lit=calm?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
+   if(i==pi)spot=[x,y];const mine=i<top.length,k=pop&&pop.card,lit=calm||i==pi?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
    if(d[2]!=null){const v=d[3]*.059,a=d[2]*Math.PI/180;g.beginPath();g.moveTo(x,y);g.lineTo(x+v*Math.sin(a),y-v*Math.cos(a));g.stroke()}
-   g.beginPath();g.arc(x,y,mine?6:3.6,0,7);g.fill();if(tags[i]!=null){g.textAlign='left';g.globalAlpha=Math.max(.7,lit);g.fillStyle=mine?red:ink;g.fillText(d[4],x+tags[i],y+1)}});
-  g.globalAlpha=1;g.fillStyle=red;g.beginPath();g.arc(0,0,4,0,7);g.fill()};
+   g.beginPath();g.arc(x,y,i==pi?8:mine?6:3.6,0,7);g.fill();
+   if(tags[i]!=null&&i!=pi&&!(k&&x+tags[i]<k[0]+k[2]+6&&x+tags[i]+g.measureText(d[4]).width>k[0]-6&&y+z1*.7>k[1]&&y-z1*.7<k[1]+k[3])){g.textAlign='left';g.globalAlpha=Math.max(.7,lit);g.fillStyle=mine?red:ink;g.fillText(d[4],x+tags[i],y+1)}});
+  g.globalAlpha=1;g.fillStyle=red;g.beginPath();g.arc(0,0,4,0,7);g.fill();
+  if(P&&spot){const big=DES.size=='large'?1.12:1,text=s=>s.replace(/<[^>]*>/g,''),L=[[P.name,38,ink],[P.flight==P.name?'':P.flight,30,soft],[text(ft(P))+', '+text(mph(P)),30,soft]].filter(l=>l[0]);
+   for(const l of L){l[1]*=big;g.font=`${l[1]}px ${fam}`;const w=g.measureText(l[0]).width;if(w>400){l[1]*=400/w}l[3]=Math.min(400,w)}
+   const w=Math.max(...L.map(l=>l[3]))+36,h=L.reduce((s,l)=>s+l[1]*1.24,0)+22,[x,y]=spot;
+   if(!pop.card){const pts=dots.map(d=>at(d,0)),keep=[...top.map((p,i)=>pts[i]),[0,0]],hit=(k,p,m)=>p[0]>k[0]-m&&p[0]<k[0]+k[2]+m&&p[1]>k[1]-m&&p[1]<k[1]+k[3]+m; // the spot that hides the least
+    pop.card=[[44,-h-34],[44,34],[-w-44,-h-34],[-w-44,34],[-w/2,-h-60],[-w/2,60],[50,-h/2],[-w-50,-h/2],[110,-h-110],[110,110],[-w-110,-h-110],[-w-110,110]].map(([a,b],i)=>{const k=[Math.max(-374,Math.min(374-w,x+a)),Math.max(-374,Math.min(374-h,y+b)),w,h];return [k,(hit(k,[x,y],24)?99:0)+keep.filter(p=>p!=pts[pi]&&hit(k,p,10)).length*4+pts.filter(p=>hit(k,p,4)).length+i*.05]}).sort((a,b)=>a[1]-b[1])[0][0]}
+   const k=pop.card;k[2]=w;k[3]=h;g.globalAlpha=calm?1:Math.min(1,(t-pop.first)/400);g.strokeStyle=red;g.lineWidth=2.5;
+   const ex=Math.max(k[0],Math.min(k[0]+w,x)),ey=Math.max(k[1],Math.min(k[1]+h,y)),far1=Math.hypot(ex-x,ey-y);
+   if(far1>15){g.beginPath();g.moveTo(x+(ex-x)*15/far1,y+(ey-y)*15/far1);g.lineTo(ex,ey);g.stroke()}
+   g.beginPath();g.arc(x,y,15,0,7);g.stroke();
+   g.fillStyle=DES.bg;g.beginPath();g.roundRect?g.roundRect(k[0],k[1],w,h,8):g.rect(k[0],k[1],w,h);g.fill();g.stroke();
+   g.textAlign='left';let ly=k[1]+11;for(const [s,z,c] of L){g.font=`${z}px ${fam}`;g.fillStyle=c;g.fillText(s,k[0]+18,ly+z*.62);ly+=z*1.24}g.globalAlpha=1}};
  requestAnimationFrame(frame)}
 
 // ---------- a self-arranged screen: pieces on a 6 by 4 grid ----------
@@ -328,7 +347,7 @@ async function load(){
 }
 function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
-async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
+async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);if(p.k=='radar')pop=null;draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
 let wasPort=null;
 let size='';
 const scale=()=>{size=vw()+'x'+vh();const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,vh()/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';

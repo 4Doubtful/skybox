@@ -26,7 +26,7 @@
   var RADAR = [5, 10, 25, 50, 100]; // how far the radar can look, in miles
   var BASE = {
     name: '', style: 'paper', bg: '#f5eee0', ink: '#1b1814', accent: '#a3201d', font: 'bold', size: 'normal',
-    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10, radar: 24 }, weather: true, corner: true, strip: true, logos: true,
+    pages: ['sports', 'planes', 'news'], secs: { sports: 14, planes: 12, news: 12, clock: 10, radar: 60 }, weather: true, corner: true, strip: true, logos: true,
     numFont: '', numSize: 'normal', num: '', clock24: false, metric: false, celsius: false, pics: 'normal', gap: 'normal', lines: true, layout: null, radarMi: 25
   };
   var TEMPLATES = {
@@ -53,7 +53,7 @@
     if (pages.length && d.v !== 2 && pages.indexOf('news') < 0) pages.push('news'); // designs from before news existed
     out.pages = pages.length ? pages : BASE.pages.slice();
     out.secs = {};
-    Object.keys(PAGES).forEach(function (k) { var n = Math.round(Number(d.secs && d.secs[k])); out.secs[k] = n >= 5 && n <= 120 ? n : BASE.secs[k]; });
+    Object.keys(PAGES).forEach(function (k) { var n = Math.round(Number(d.secs && d.secs[k])); if (k === 'radar' && n === 24) n = BASE.secs.radar; /* the old default, too short for the pop-ups */ out.secs[k] = n >= 5 && n <= 120 ? n : BASE.secs[k]; });
     out.numFont = typeof d.numFont === 'string' && has(FONTS, d.numFont) ? d.numFont : '';
     out.num = typeof d.num === 'string' && /^#[0-9a-f]{6}$/i.test(d.num) ? d.num.toLowerCase() : '';
     [['numSize', ['small', 'normal', 'large']], ['pics', ['off', 'small', 'normal']], ['gap', ['compact', 'normal', 'roomy']]].forEach(function (p) { out[p[0]] = p[1].indexOf(d[p[0]]) >= 0 ? d[p[0]] : 'normal'; });

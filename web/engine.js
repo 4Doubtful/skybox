@@ -526,19 +526,22 @@
         }
         cand.sort(function (x, y) { return x[0] - y[0]; });
         dots.sort(function (x, y) { return x[0] - y[0]; });
+        var near = dots.slice(0, 5).filter(function (p) { return p[0] <= wide; }); // same order as the dots
         dots = dots.slice(0, 400).map(function (p) { return radarDot(p[1], p[0]); });
         var top = cand.slice(0, 3);
-        return Promise.all(top.map(function (pair) {
-          return describe(pair[1], pair[0], bearing(cfg.lat, cfg.lon, pair[1].lat, pair[1].lon));
-        })).then(function (planes) {
+        function told(pair) { return describe(pair[1], pair[0], bearing(cfg.lat, cfg.lon, pair[1].lat, pair[1].lon)); }
+        return Promise.all(top.map(told)).then(function (planes) {
+          return Promise.all(near.map(told)).then(function (five) { return [planes, five]; });
+        }).then(function (both) {
           if (halted) return;
+          var planes = both[0];
           S.planes = planes;
           if (planes.length) S.last_plane = planes[0];
           seen.clear();
           planes.forEach(function (p) { seen.add(p.id); });
           ok.planes = now();
           tooBusy = false;
-          S.radar = wide ? {at: Math.floor(now()), mi: wide, dots: dots} : null;
+          S.radar = wide ? {at: Math.floor(now()), mi: wide, top: both[1], dots: dots} : null;
         });
       }).catch(function (e) {
         tooBusy = !!e && (e.status === 429 || e.status === 503); // the site or adsb.lol is over its limit

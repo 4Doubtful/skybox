@@ -303,11 +303,12 @@ def poll_planes():
             dots.sort(key=lambda x: x[0])
             planes = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in out[:3]]
             seen = {p['id'] for p in planes}
+            top = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in dots[:5] if d <= wide]  # same order as the dots
             with LOCK:
                 STATE['planes'] = planes
                 if planes:
                     STATE['last_plane'] = planes[0]
-                STATE['radar'] = {'at': int(time.time()), 'mi': wide, 'dots': [radar_dot(a, d) for d, a in dots[:400]]} if wide else None
+                STATE['radar'] = {'at': int(time.time()), 'mi': wide, 'top': top, 'dots': [radar_dot(a, d) for d, a in dots[:400]]} if wide else None
                 OK_AT['planes'] = time.time()
         except Exception as e:
             print('planes:', e, file=sys.stderr)

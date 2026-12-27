@@ -10,7 +10,7 @@ A calm little screen that shows the plane flying over your house and the score o
 
 ## What it shows
 
-- **Radar:** an optional page with every flight within 5, 10, 25, 50 or 100 miles. The dots move by estimate for up to 90 seconds between updates.
+- **Radar:** an optional page with every flight within 5, 10, 25, 50 or 100 miles. Pop-ups take turns describing the closest five. The dots move by estimate for up to 90 seconds between updates.
 - **Planes near you:** type, airline, height, speed, distance and which way to look. The route appears when it fits where the plane actually is, because free route data is sometimes wrong.
 - **Big games only:** football, basketball, baseball, hockey, soccer, golf and racing. Up to three games per page, chosen by how much they matter. Your first team always comes first.
 - **Nothing on?** A clock, the weather, the last plane and the next big game.
