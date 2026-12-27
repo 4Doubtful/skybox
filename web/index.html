@@ -348,7 +348,7 @@ async function load(){
 }
 // when a preview's time is up the board stops asking for anything
 function previewEnd(){if(!PREV||!engine)return;const p=engine.snapshot().preview;
- if(p.failed){location.replace('index.html?demo=try&busy=1');return}
+ if(p.failed||atlanta&&!p.ready&&performance.now()>8000){location.replace('index.html?demo=try&busy=1');return}
  if(p.left||$('done'))return;engine.stop();
  const d=document.createElement('div');d.id='done';d.setAttribute('role','dialog');d.setAttribute('aria-label','Preview finished');d.innerHTML=atlanta?'<div><h2>That was Atlanta</h2><p>Now see the planes over your own town, live for five minutes.</p><a class=go href="start.html">See your town</a><a href="get.html">Get your own</a></div>':'<div><h2>That was your sky</h2><p>The preview runs for five minutes. Your own copy is free and keeps going all day.</p><a class=go href="get.html">Get your own</a><a href="start.html">Look somewhere else</a></div>';d.querySelector('h2').style.fontFamily=getComputedStyle(document.body).fontFamily;document.documentElement.append(d);d.querySelector('a').focus()}
 function tick(){if(size!=vw()+'x'+vh())scale();if($('done'))return;previewEnd();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
