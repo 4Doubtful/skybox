@@ -11,7 +11,7 @@ button.go{width:100%;background:#a3201d;border-color:#a3201d;color:#fff;font-wei
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
 .row{display:flex;gap:10px}.row>*{flex:1}.team{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #d9cfba}.team span{flex:1}.team button{padding:6px 12px}
 #msg{margin-top:16px;font-weight:600;min-height:1.5em}.bad{color:#a3201d}[hidden]{display:none!important}
-.time{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #d9cfba}.time span:first-child{flex:1}.time input{width:96px!important;flex:none}.hit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #d9cfba;border-radius:0;padding:11px 4px}.hit b{display:block;font-weight:600}.hit span{font-size:15px;color:#5a5145}.hit:disabled{opacity:.6;cursor:default}#hits .none{padding:10px 4px;margin:0}
+.time{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #d9cfba}.time label{flex:1;display:flex;align-items:center;gap:12px;margin:0}.time input[type=checkbox]{width:24px!important;height:24px;accent-color:#a3201d}.time input{width:96px!important;flex:none}.hit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #d9cfba;border-radius:0;padding:11px 4px}.hit b{display:block;font-weight:600}.hit span{font-size:15px;color:#5a5145}.hit:disabled{opacity:.6;cursor:default}#hits .none{padding:10px 4px;margin:0}
 </style>
 <main><h1>Set up your board</h1>
 <form id=login><p>Enter the 6-digit code from the board.</p><label>Code<input type=text id=code inputmode=numeric autocomplete=off maxlength=6 required></label><button class=go>Continue</button></form>
@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
 <input type=text id=tq autocomplete=off autocapitalize=off spellcheck=false placeholder="Search every sport, like Georgia or Braves" aria-label="Search for a team" style="margin-top:14px"><div id=hits aria-live=polite></div></div>
 <h2>News</h2><p>Off unless you choose a source. Headlines can be grim.</p><div id=news></div><label id=placebox hidden style="margin-top:12px">Town for local news<input type=text id=news_place maxlength=60 placeholder="Town, state"></label>
-<h2>Screen times</h2><p>How many seconds each screen stays up, from 5 to 600.</p><div id=times></div>
+<h2>Screens</h2><p>Untick a screen, or set it to 0, to leave it out. Otherwise choose 5 to 600 seconds.</p><div id=times></div>
 <h2>Night clock</h2><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go>Save</button><p style="margin-top:22px"><a href="/design" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p></form><div id=msg role=status></div></main>
 <script src="design.js"></script><script src="settings.js"></script>
@@ -44,7 +44,7 @@ $('login').onsubmit=async e=>{e.preventDefault();code=$('code').value.trim();say
  for(const id of['night_start','night_end']){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]}
  for(const k in S.news_names){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=S.news.includes(k);c.onchange=place;l.append(c,S.news_names[k]);$('news').append(l)}
  {const x=SkyboxDesign.clean(S.design);$('radar').value=x.pages.includes('radar')?x.radarMi:0}$('news_place').value=S.news_place;place();
- teams=S.teams;drawTeams();setTimes=SkyboxForm.times($('times'),S.design);SkyboxForm.search({input:$('tq'),list:$('hits'),names:S.sport_names,sports:S.team_sports,load:k=>api('teams',{sport:k}).then(d=>d.teams),has:t=>teams.includes(t),add:addTeam})};
+ teams=S.teams;drawTeams();setTimes=SkyboxForm.times($('times'),S.design,$('radar'));SkyboxForm.search({input:$('tq'),list:$('hits'),names:S.sport_names,sports:S.team_sports,load:k=>api('teams',{sport:k}).then(d=>d.teams),has:t=>teams.includes(t),add:addTeam})};
 const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(c=>c.value);
 function place(){const on=picked('news').includes('local');$('placebox').hidden=!on;$('news_place').required=on}
 $('main').onsubmit=async e=>{e.preventDefault();say('Saving…');try{const d=await api('save',{address:$('address').value,radius_mi:+$('radius_mi').value,night_start:+$('night_start').value,night_end:+$('night_end').value,teams,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value});

@@ -18,14 +18,14 @@ img{mix-blend-mode:var(--blend);object-fit:contain}
 .g{display:flex;justify-content:space-between;align-items:baseline}
 #night{position:absolute;inset:0;background:#000;color:#8a5522;display:none;text-align:center;line-height:1}
 /* tall screens (phones) */
-.tall{inset:0;padding:calc(176px + env(safe-area-inset-top)) max(56px,env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(56px,env(safe-area-inset-right));display:flex;flex-direction:column;white-space:nowrap}
+.tall{inset:0;padding:calc(176px + env(safe-area-inset-top)/var(--k,1)) max(56px,env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(56px,env(safe-area-inset-right));display:flex;flex-direction:column;white-space:nowrap}
 .tall>*{flex:none}.tall .hr{margin:34px 0}.tall .sp{flex:1}.tall .bot{font-size:52px;line-height:1.25;text-align:center}
 .tall .two{display:grid;grid-template-columns:1fr 1fr;gap:38px 20px}.tall .two b{display:block;font-weight:400;font-size:72px}.tall .two>div>span{font-size:40px;color:var(--soft)}
-body.port #clk{top:calc(84px + env(safe-area-inset-top))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top))!important}
+body.port #clk{top:calc(84px + env(safe-area-inset-top)/var(--k,1))!important}body.port #fix .hr{top:calc(160px + env(safe-area-inset-top)/var(--k,1))!important}
 body.port #nclk{font-size:290px!important;margin-top:520px!important}
 /* the drawings blend into the page; fading or shrinking isolates them, so they need the paper colour behind them (below the clock) */
 #pg{background:linear-gradient(transparent 114px,var(--bg) 114px)}
-body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)),var(--bg) 0)}
+body.port #pg,.tall{background:linear-gradient(transparent calc(164px + env(safe-area-inset-top)/var(--k,1)),var(--bg) 0)}
 /* a self-arranged screen */
 .tile{overflow:hidden;background:var(--bg)}.tile .in{position:absolute;transform-origin:0 0;transition:opacity .5s;background:var(--bg);line-height:1.12}.tile .in.off{opacity:0}
 .tile .in>div{white-space:nowrap}.tile .in>div.wrap{white-space:normal}.tile .in img{display:block;width:100%}
@@ -46,10 +46,10 @@ body.bare #fix .hr{display:none}#scope{display:block}#about{transition:opacity .
 #mine{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:9;display:flex;align-items:center;justify-content:center;background:#a3201d;color:#fff;font:600 18px/1.2 system-ui,sans-serif;text-decoration:underline}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
-#ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
+#ctl{position:fixed;left:0;right:0;justify-content:center;pointer-events:none;top:calc(4px + env(safe-area-inset-top));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
 #ctl.on{display:flex}
 #ctl [hidden]{display:none}
-#ctl a,#ctl button{font:600 16px/1 system-ui,sans-serif;padding:12px 16px;border-radius:10px;border:1.5px solid #b9ad97;background:#fcf7ec;color:#1b1814;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#ctl a,#ctl button{pointer-events:auto;font:600 15px/1 system-ui,sans-serif;padding:10px 16px;border-radius:10px;border:1.5px solid #b9ad97;background:#fcf7ec;color:#1b1814;text-decoration:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
 <body><svg width=0 height=0 style="position:absolute" aria-hidden=true><filter id=holo color-interpolation-filters=sRGB><feColorMatrix type=matrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR id=hR type=table /><feFuncG id=hG type=table /><feFuncB id=hB type=table /></feComponentTransfer></filter></svg><div id=fix><div id=clk class=n style="right:56px;top:32px;font-size:64px"></div><div class=hr style="top:112px"></div></div>
 <div id=pg class=off></div>
@@ -152,7 +152,7 @@ function team(s,kind){const G=s.games,a=G[0];let h=head(G.length>1&&new Set(G.ma
 
 // ---------- tall layout ----------
 const L=(size,txt,cls='',st='')=>`<div data-fit=668 class="${cls}" style="font-size:${size}px;${st}">${txt}</div>`,HR='<div class=hr></div>';
-const thead=(t,kind)=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:92px;font-size:50px">${mark(kind)}${esc(t)}</div>`;
+const thead=(t,kind)=>`<div class=red data-fit=470 style="position:absolute;left:56px;top:calc(92px + env(safe-area-inset-top)/var(--k,1));font-size:50px">${mark(kind)}${esc(t)}</div>`;
 const tpic=(p,ht)=>p.art=='none'?'':`<img src="art/${p.art}.png" style="width:668px;height:${ht}px;margin:26px 0">`;
 function tbot(kind){if(!DES.strip)return '<div class=sp></div>';let a='',b='';const p=S.planes[0],s=S.sports[0];
  if(kind=='sports'&&p){a=`<span class=red>${sky(p)}</span>`;b=short(p)}
@@ -246,7 +246,7 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
   const r=S&&S.radar,far=r&&r.mi||DES.radarMi,z=c.offsetWidth,px=Math.min(2000,Math.round(z*K()*(devicePixelRatio||1)));if(c.width!=px)c.width=c.height=px;
   if(r&&r.at+'/'+far!=scopeAt){scopeAt=r.at+'/'+far;scopeGot=t;tags=null}
   const dots=r?r.dots.filter(d=>Math.hypot(d[0],d[1])<=far+6):[],count=dots.filter(d=>Math.hypot(d[0],d[1])<=far).length,top=(r&&r.top||[]).filter(p=>dots[p.n]&&Math.hypot(dots[p.n][0],dots[p.n][1])<=far),P=popUp(top,t),pi=P?P.n:-1,cnt=`${count} ${port()?'':count==1?'flight ':'flights '}within ${DES.metric?far*1.6+' km':far+' miles'}`,rank=P?RANK[top.indexOf(P)]:'',say=JSON.stringify([cnt,P,rank]);
-  if(say!=said){const box=$('about'),fill=()=>{box.innerHTML=about(P,rank,cnt);fit();const tall=pg.querySelector('.tall');if(tall)tall.style.height=tall.style.bottom=tall.style.transform='';squeeze();box.style.opacity=1},id=P?P.id:'none';said=say;if($('cnt')){$('cnt').style.fontSize='34px';$('cnt').textContent=cnt}
+  if(say!=said){const box=$('about'),fill=()=>{box.innerHTML=about(P,rank,cnt);fit();refit();box.style.opacity=1},id=P?P.id:'none';said=say;if($('cnt')){$('cnt').style.fontSize='34px';$('cnt').textContent=cnt}
    if(told&&told!=id){box.style.opacity=0;setTimeout(()=>{if(run==scopeRun&&said==say)fill()},350)}else fill();told=id} // the next plane fades in
   const q=px/760,M=354/far;g.setTransform(q,0,0,q,px/2,px/2);g.clearRect(-380,-380,760,760);g.lineWidth=1.5;g.strokeStyle=ring;g.textAlign='center';g.textBaseline='middle';
   for(const k of[1,2,3,4]){g.beginPath();g.arc(0,0,k*88.5,0,7);g.stroke()}g.beginPath();g.moveTo(-354,0);g.lineTo(354,0);g.moveTo(0,-354);g.lineTo(0,354);g.stroke();
@@ -262,7 +262,7 @@ function scope(){const c=$('scope'),run=++scopeRun;if(!c)return;const g=c.getCon
      if([[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].some(p=>Math.hypot(...p)>346)||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])||pts.some((p,j)=>j!=i&&p[0]>b[0]-6&&p[0]<b[2]+6&&p[1]>b[1]-6&&p[1]<b[3]+6))continue;
      box.push(b);tags[i]=l-x;put++;break}return put>=(own?8:12)})}} // airlines first, then private planes
   // the described plane always shows its name; any other name in the way is left out for now
-  let own=null;if(P&&dots[pi]){const [x,y]=at(dots[pi],0);let s=P.flight;if(g.measureText(s).width>230)s=P.name;const w=g.measureText(s).width,l=tags[pi]!=null&&s==dots[pi][4]?tags[pi]:x+24+w<340?24:-24-w;own={s,l:l>0?24:-24-w,w,x,y}}
+  let own=null;if(P&&dots[pi]){const [x,y]=at(dots[pi],0);let s=P.flight;if(g.measureText(s).width>230)s=P.name;const w=g.measureText(s).width,side=l=>(Math.hypot(l>0?x+l+w:x+l,y)>350?50:0)+dots.filter((d,i)=>{if(i==pi)return;const [X,Y]=at(d,0);return X>x+l-14&&X<x+l+w+14&&Math.abs(Y-y)<z1}).length;own={s,l:side(24)<=side(-24-w)?24:-24-w,w,x,y}}
   const clash=(x,y,w)=>own&&((x<own.x+own.l+own.w+8&&x+w>own.x+own.l-8&&Math.abs(y-own.y)<z1*1.3)||(x<own.x+24&&x+w>own.x-24&&Math.abs(y-own.y)<18+z1*.6));
   dots.forEach((d,i)=>{const [x0,y0]=at(d,0),turn=calm?0:((A-Math.atan2(x0,-y0))/(2*Math.PI)%1+1)%1,[x,y]=at(d,turn*TURN);if(Math.hypot(x,y)>354)return;
    const mine=top.some(p=>p.n==i),lit=calm||i==pi?1:.4+.6*Math.exp(-turn*4);g.globalAlpha=lit;g.fillStyle=g.strokeStyle=mine?red:ink;
@@ -327,6 +327,7 @@ function draw(p){cur=p.k;document.body.classList.toggle('bare',p.k=='radar');if(
 // short phones: shrink the whole page a little rather than lose its last lines
 function squeeze(){const e=pg.querySelector('.side');if(e){const H=[...e.children].reduce((a,c)=>{const s=getComputedStyle(c);return a+c.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom)},0);if(H>584){e.style.height=H+'px';e.style.transformOrigin='0 0';e.style.transform=`scale(${584/H})`}}
  const t=pg.querySelector('.tall');if(!t)return;const H=t.clientHeight,N=t.scrollHeight;if(N>H+1){t.style.height=N+'px';t.style.bottom='auto';t.style.transformOrigin='50% 92px';t.style.transform=`scale(${(H-92)/(N-92)})`}}
+const refit=()=>{const t=pg.querySelector('.tall');if(t)t.style.height=t.style.bottom=t.style.transform='';squeeze()}; // after the size or the words change
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // A tap moves on: to the next page, or on a self-arranged screen to the next thing in the piece that was tapped.
 let tapped=false,wake=()=>{};
@@ -344,8 +345,8 @@ function tick(){if(size!=vw()+'x'+vh())scale();if(engine)S=see(engine.snapshot()
 async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);if(p.k=='radar')pop=null;draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
 let wasPort=null;
 let size='';
-const scale=()=>{size=vw()+'x'+vh();const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1250,vh()/k):800;b.classList.toggle('port',P);b.style.width=w+'px';b.style.height=t+'px';
- b.style.transform=`translate(${(vw()-w*k)/2}px,${P?0:(vh()-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}wasPort=P};
+const scale=()=>{size=vw()+'x'+vh();const k=K(),P=port(),b=document.body,w=P?780:1280,t=P?Math.max(1100,vh()/k):800;b.classList.toggle('port',P);b.style.setProperty('--k',k);b.style.width=w+'px';b.style.height=t+'px';
+ b.style.transform=`translate(${(vw()-w*k)/2}px,${P?0:(vh()-t*k)/2}px) scale(${k})`;if(wasPort!==null&&wasPort!=P&&S){html='';const p=pages().find(p=>p.k==cur);if(p)draw(p)}else if(P)refit();wasPort=P};
 addEventListener('resize',scale);
 addEventListener('contextmenu',e=>e.preventDefault()); // a long press must not open a menu over the board
 

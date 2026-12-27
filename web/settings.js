@@ -1,18 +1,44 @@
 // Shared by the website's setup page and the Raspberry Pi's: screen times and the team search.
 (function (global) {
   'use strict';
-  var TIMES = {sports: 'Each game or sport', planes: 'Planes', radar: 'Radar', news: 'Each headline', clock: 'Clock'};
+  var TIMES = {sports: 'Each game or sport', planes: 'Planes', radar: 'Radar', news: 'Each headline', clock: 'Big clock'};
   var plain = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
   var el = function (tag, props) { var e = Object.assign(document.createElement(tag), props || {}); for (var i = 2; i < arguments.length; i++) e.append(arguments[i]); return e; };
 
-  /** Number boxes for the seconds each screen stays up. Returns a function that copies them into a design. */
-  function times(box, design) {
-    var SD = global.SkyboxDesign, now = SD.clean(design).secs, ins = {};
-    box.replaceChildren.apply(box, Object.keys(TIMES).map(function (k) {
-      ins[k] = el('input', {type: 'number', min: SD.SECS[0], max: SD.SECS[1], step: 1, required: true, inputMode: 'numeric', value: now[k]});
-      return el('label', {className: 'time'}, el('span', {textContent: TIMES[k]}), ins[k], el('span', {textContent: 'sec'}));
+  /** One row per screen: a tick box and its seconds. 0 seconds and unticked mean the same thing, off.
+      radar: the distance menu, which has its own Off. Returns a function that copies the rows into a design. */
+  function times(box, design, radar) {
+    var SD = global.SkyboxDesign, d0 = SD.clean(design), rows = {}, own = d0.layout; // on an arranged screen the pieces decide what shows
+    var keys = Object.keys(TIMES).filter(function (k) { return !own || k === 'radar' || (k !== 'clock' && own.some(function (p) { return p[0] === k; })); });
+    box.replaceChildren.apply(box, keys.map(function (k) {
+      var fixed = own && k !== 'radar', last = d0.secs[k], on = fixed || d0.pages.indexOf(k) >= 0;
+      var tick = el('input', {type: 'checkbox', checked: on, hidden: !!fixed});
+      var num = el('input', {type: 'number', min: fixed ? SD.SECS[0] : 0, max: SD.SECS[1], step: 1, required: true, inputMode: 'numeric', value: on ? last : 0});
+      num.setAttribute('aria-label', TIMES[k] + ', seconds');
+      function set(v) {
+        tick.checked = v; num.value = v ? last : 0;
+        if (k === 'radar' && radar) { if (!v) radar.value = 0; else if (radar.value === '0') radar.value = d0.radarMi; }
+      }
+      tick.onchange = function () { set(tick.checked); };
+      num.onchange = function () { var n = Math.round(+num.value); if (n > 0) last = Math.min(SD.SECS[1], Math.max(SD.SECS[0], n)); set(n > 0 || !!fixed); };
+      if (k === 'radar' && radar) radar.onchange = function () { set(radar.value !== '0'); };
+      rows[k] = {on: function () { return tick.checked; }, secs: function () { return last; }, set: set, fixed: fixed};
+      return el('div', {className: 'time'}, el('label', {}, tick, el('span', {textContent: TIMES[k]})), num, el('span', {textContent: 'sec'}));
     }));
-    return function (d) { var changed = false; Object.keys(ins).forEach(function (k) { var n = Math.round(+ins[k].value); if (d.secs[k] !== n) { d.secs[k] = n; changed = true; } }); return changed; };
+    return function (d) {
+      var before = JSON.stringify([d.pages, d.secs]);
+      if (!own && !keys.some(function (k) { return rows[k].on(); })) rows.clock.set(true); // something has to show
+      keys.forEach(function (k) {
+        var r = rows[k], at = d.pages.indexOf(k); d.secs[k] = r.secs();
+        if (r.fixed) return;
+        if (r.on() && at < 0) { // back in its usual place
+          var all = Object.keys(TIMES), next = d.pages.findIndex(function (p) { return all.indexOf(p) > all.indexOf(k); });
+          d.pages.splice(next < 0 ? d.pages.length : next, 0, k);
+        } else if (!r.on() && at >= 0) d.pages.splice(at, 1);
+      });
+      if (!d.pages.length) d.pages = ['clock']; // arranged screens keep a page list too, though only the radar matters there
+      return before !== JSON.stringify([d.pages, d.secs]);
+    };
   }
 
   /** Teams matching what was typed, best first. index: [[name, [sport keys]]] */
