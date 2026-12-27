@@ -815,6 +815,7 @@
       pollWeather: pollWeather,
       pollNews: pollNews,
       newsDue: function () { return cfg.news.length > 0 && now() >= newsNextAt; },
+      hadPlanes: function () { return ok.planes > 0; },
       snapshot: snapshot,
       update: update,
       describe: describe,
@@ -848,7 +849,7 @@
     var timers = {planes: null, sports: null, weather: null, news: null};
     var busy = {planes: false, sports: false, weather: false, news: false};
     var rerun = {planes: false, sports: false, weather: false, news: false};
-    var hourTimer = null;
+    var hourTimer = null, firstTries = 0;
 
     function wanted(name) {
       if (stopped || !session.hasLocation()) return false;
@@ -885,6 +886,7 @@
         if (!wanted(name)) return;
         var delay = name === 'weather' ? DELAY.weatherErr : name === 'sports' ? DELAY.sportsIdle : DELAY.planes;
         if (err && err.status === 429) delay = DELAY.busy; // over the daily limit, so asking again soon is pointless
+        else if (name === 'planes' && firstTries < 2 && !session.hadPlanes()) { firstTries++; delay = 15000; } // a new board should not start with an empty minute
         else if (err && err.wait) delay = Math.max(delay, Math.min(DELAY.busy, err.wait * 1000));
         timers[name] = setT(function () { timers[name] = null; runFeed(name); }, delay);
       });

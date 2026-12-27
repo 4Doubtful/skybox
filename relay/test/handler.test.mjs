@@ -146,6 +146,20 @@ test('planes: adsb.lol 429 backs off instead of hammering the shared address', a
   assert.equal(h.calls.length, 2);
 });
 
+test('planes: one refusal without a wait time is asked again, two are not', async () => {
+  for (const [refusals, status, calls] of [[1, 200, 2], [9, 503, 2]]) {
+    let n = 0;
+    const slept = [];
+    const worker = createWorker({
+      now: () => NOW, cacheApi: null, sleep: async (ms) => { slept.push(ms); },
+      fetchImpl: async () => (++n <= refusals ? new Response('slow down', { status: 429 }) : jsonResponse({ ac: [] })),
+    });
+    assert.equal((await worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'))).status, status);
+    assert.equal(n, calls);
+    assert.deepEqual(slept, [1200]);
+  }
+});
+
 test('scores: ESPN URL, trimming, 30-second today cache and longer future cache', async () => {
   const h = setup((url) => {
     if (url.hostname !== 'site.api.espn.com') return undefined;

@@ -68,6 +68,7 @@ export function createWorker(deps = {}) {
     now,
   });
   const nominatimSpacer = deps.spacer || createSpacer({ now, sleep: deps.sleep });
+  const pause = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   // Per-isolate pause after adsb.lol says 429. It avoids hammering a shared IP.
   let adsbBackoffUntil = 0;
 
@@ -90,7 +91,16 @@ export function createWorker(deps = {}) {
           }
           let raw;
           try {
-            raw = await fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, { env, fetchImpl });
+            const ask = () => fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, { env, fetchImpl });
+            try {
+              raw = await ask();
+            } catch (err) {
+              // Cloudflare's outgoing addresses are shared, so a refusal is often about someone else's traffic.
+              // Ask once more, unless adsb.lol said how long to wait.
+              if (!(err instanceof UpstreamHttpError && err.status === 429) || err.retryAfter) throw err;
+              await pause(1200);
+              raw = await ask();
+            }
           } catch (err) {
             if (err instanceof UpstreamHttpError && err.status === 429) {
               const wait = Math.min(300, Math.max(30, err.retryAfter ?? 60));
