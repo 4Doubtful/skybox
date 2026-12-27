@@ -64,6 +64,10 @@ const T=(css,txt,cls='',fit=0)=>`<div class="${cls}" ${fit?`data-fit=${fit}`:''}
 const hr=y=>`<div class=hr style="top:${y}px"></div>`;
 // clock follows the board's own time zone, whatever the device is set to
 const PREV=MODE==='web'&&!!window.SKYBOX_PREVIEW; // the public site: five minutes from one answer
+// a visitor who has not picked a place yet sees Atlanta
+const ATL={lat:33.749,lon:-84.388,tz:'America/New_York',radius_mi:15,news:[]};let atlanta=false;
+// a preview is about the planes: they come first and the radar is always on, whatever was saved
+const flights=st=>{if(!PREV)return st;const d=SD.clean(st.design),had=d.pages.includes('radar');if(!had)d.radarMi=25;d.pages=['planes','radar',...d.pages.filter(p=>p!='planes'&&p!='radar')];return {...st,design:d}};
 const clockNow=()=>demoNow||(S&&S.tz?new Date(new Date().toLocaleString('en-US',{timeZone:S.tz})):new Date());
 const hm=d=>(DES.clock24?d.getHours():d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
 const time=()=>S&&S.clock===false?'':hm(clockNow());
@@ -346,7 +350,7 @@ async function load(){
 function previewEnd(){if(!PREV||!engine)return;const p=engine.snapshot().preview;
  if(p.failed){location.replace('index.html?demo=try&busy=1');return}
  if(p.left||$('done'))return;engine.stop();
- const d=document.createElement('div');d.id='done';d.setAttribute('role','dialog');d.setAttribute('aria-label','Preview finished');d.innerHTML='<div><h2>That was your sky</h2><p>The preview runs for five minutes. Your own copy is free and keeps going all day.</p><a class=go href="get.html">Get your own</a><a href="start.html">Look somewhere else</a></div>';d.querySelector('h2').style.fontFamily=getComputedStyle(document.body).fontFamily;document.documentElement.append(d);d.querySelector('a').focus()}
+ const d=document.createElement('div');d.id='done';d.setAttribute('role','dialog');d.setAttribute('aria-label','Preview finished');d.innerHTML=atlanta?'<div><h2>That was Atlanta</h2><p>Now see the planes over your own town, live for five minutes.</p><a class=go href="start.html">See your town</a><a href="get.html">Get your own</a></div>':'<div><h2>That was your sky</h2><p>The preview runs for five minutes. Your own copy is free and keeps going all day.</p><a class=go href="get.html">Get your own</a><a href="start.html">Look somewhere else</a></div>';d.querySelector('h2').style.fontFamily=getComputedStyle(document.body).fontFamily;document.documentElement.append(d);d.querySelector('a').focus()}
 function tick(){if(size!=vw()+'x'+vh())scale();if($('done'))return;previewEnd();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
 async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);if(p.k=='radar')pop=null;draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
@@ -371,7 +375,7 @@ function wireWeb(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
  document.addEventListener('pointerdown',awake,{passive:true});
  const bar=document.createElement('div');bar.id='ctl';
- const a=document.createElement('a');a.href='start.html';a.textContent=TRY?'Your planes':PREV?'Change place':'Settings';
+ const a=document.createElement('a');a.href='start.html';a.textContent=TRY?'Your planes':PREV?atlanta?'See your town':'Change place':'Settings';
  const b=document.createElement('button');b.type='button';b.textContent='Full screen';b.hidden=!document.documentElement.requestFullscreen;
  const label=()=>{b.textContent=document.fullscreenElement?'Exit full screen':'Full screen'};
  b.onclick=e=>{e.stopPropagation();toggleFs().then(label).catch(()=>{})};
@@ -394,11 +398,12 @@ document.documentElement.append(bar);
    let st=null,linked=false;
    try{st=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){} // settings carried in the link, for apps that cannot fill in the form
    if(validSettings(st))linked=true;else try{st=JSON.parse(localStorage.getItem('pas.settings')||'null')}catch(e){}
-   if(!validSettings(st)){location.replace('start.html');return}
+   if(!validSettings(st)){if(!PREV){location.replace('start.html');return}st=ATL;atlanta=true}
+   st=flights(st);
    await setDesign(st.design);
    engine=BoardEngine.start(st,{relay:String(window.BOARD_RELAY).trim(),preview:PREV});
    S=see(engine.snapshot());
-   addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}setDesign(ns.design);if(engine)engine.update(ns);S=see(engine.snapshot())});
+   addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}ns=flights(ns);setDesign(ns.design);if(engine)engine.update(ns);S=see(engine.snapshot())});
   } else {
    const host=window.BOARD_HOST||{};
    window.boardSettings=function(ns){
@@ -421,6 +426,8 @@ document.documentElement.append(bar);
   if(MODE==='demo')window.boardDesign=async(d,name,page)=>{if(page)q.set('page',page);if(name){q.set('demo',name);await load()}await setDesign(d);S=see(RAW);tick();still()}; // the design page's live preview
   return}
  if(MODE!='host')addEventListener('click',onTap); // not on wallpapers, where a click belongs to the desktop
+ // nothing else gets to be the first thing people see while the planes load
+ if(PREV){pg.innerHTML=T(`left:0;right:0;top:${port()?420:340}px;font-size:${port()?48:56}px;text-align:center`,atlanta?'Finding the planes over Atlanta…':'Finding your planes…');pg.classList.remove('off');while(!(S.preview.ready&&S.radar))await wait(250);tapped=false}
  while(true){
   const quick=tapped;tapped=false;
   const P=pages();idx%=P.length;
