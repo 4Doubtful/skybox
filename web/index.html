@@ -43,8 +43,8 @@ body.hud:not(.port) #clk{top:702px!important}body.hud:not(.port) #fix .hr{top:66
 .side .hr,.hudt .hr{margin:22px 0}.holo{filter:url(#holo);mix-blend-mode:normal;display:block}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.trio b{display:block;font-weight:400;font-size:48px;width:max-content}.trio span.k{font-size:30px;color:var(--soft)}
 body.bare #fix .hr{display:none}#scope{display:block}#about{transition:opacity .35s}.fact{display:flex;justify-content:space-between;align-items:baseline;font-size:38px;padding:9px 0;border-top:1.5px solid var(--line)}.fact .soft{font-size:32px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 32px;margin-top:26px}.facts .soft{display:block;font-size:32px}.facts b{display:block;white-space:nowrap;font-weight:inherit;font-size:54px;line-height:1.12;width:max-content}
-#mine{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:9;display:flex;align-items:center;justify-content:center;background:#a3201d;color:#fff;font:600 18px/1.2 system-ui,sans-serif;text-align:center;padding:0 12px;text-decoration:none}#mine u{margin-left:10px;white-space:nowrap}@media(max-width:600px){#mine{font-size:15px}}
-#done{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,10,.72);font:18px/1.45 system-ui,sans-serif}#done div{background:#f5eee0;color:#1b1814;border-radius:12px;padding:28px 24px;max-width:440px;text-align:center}#done h2{font-size:32px;line-height:1.15;font-weight:400;margin:0 0 10px}#done p{margin:0 0 20px}#done a{display:block;padding:13px 18px;border-radius:8px;color:#1b1814}#done a.go{background:#a3201d;color:#fff;font-weight:600;text-decoration:none}#done a:focus-visible,#mine:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
+#ctl a,#ctl button{white-space:nowrap}#ctl.note>:not(span){display:none}@media(max-width:600px){#ctl{gap:6px!important}#ctl a,#ctl button{font-size:14px!important;padding:9px 12px!important}}
+#ctl span{align-self:center;white-space:nowrap;padding:10px 14px;border-radius:8px;background:#1b1814;color:#f5eee0;font-size:15px}#done{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,10,.72);font:18px/1.45 system-ui,sans-serif}#done div{background:#f5eee0;color:#1b1814;border-radius:12px;padding:28px 24px;max-width:440px;text-align:center}#done h2{font-size:32px;line-height:1.15;font-weight:400;margin:0 0 10px}#done p{margin:0 0 20px}#done a{display:block;padding:13px 18px;border-radius:8px;color:#1b1814}#done a.go{background:#a3201d;color:#fff;font-weight:600;text-decoration:none}#done a:focus-visible,#ctl a:focus-visible{outline:3px solid #2b5c9e;outline-offset:2px}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;left:0;right:0;justify-content:center;pointer-events:none;top:calc(4px + env(safe-area-inset-top));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -310,7 +310,7 @@ function mine(){const pad={compact:10,normal:20,roomy:34}[DES.gap];
 
 let newsAt=0;
 const pages=()=>{if(S.setup)return[{k:'setup'}];const far=DES.pages.includes('radar')&&S.radar?[{k:'radar'}]:[];if(DES.layout)return[{k:'mine'},...far];const a=[];for(const p of DES.pages){if(p=='radar')a.push(...far);else if(p=='sports')a.push(...S.sports.map(s=>({k:s.kind,s})));else if(p=='clock')a.push({k:'clock'});else if(p=='news'){if(S.news&&S.news.length)a.push({k:'news',s:S.news[newsAt%S.news.length]})}else if(S.planes.length)a.push({k:'plane'})}return a.length?a:[{k:'clock'}]};
-const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight-(TRY||PREV?56:0);
+const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
 const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-box]').forEach(e=>{let s=parseFloat(e.style.fontSize);while(s>30&&e.offsetHeight>+e.dataset.box)e.style.fontSize=(s-=4)+'px'});pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=Math.max(e.scrollWidth,e.offsetWidth);if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'});
@@ -334,7 +334,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // A tap moves on: to the next page, or on a self-arranged screen to the next thing in the piece that was tapped.
 let tapped=false,wake=()=>{};
 const nap=ms=>new Promise(r=>{const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
-function onTap(e){if(!S||S.night||S.setup||e.target.closest('#ctl,#mine,#done'))return;
+function onTap(e){if(!S||S.night||S.setup||e.target.closest('#ctl,#done'))return;
  if(cur=='mine'){const t=e.target.closest('.tile'),k=t&&t.dataset.k;if(k&&DES.secs[k]&&k!='clock'){since[k]=[turnOf(k)+1,Date.now()];return mine()}if(pages().length<2)return}
  tapped=true;wake()}
 async function load(){
@@ -342,14 +342,12 @@ async function load(){
  try{const r=await fetch('state.json',{cache:'no-store'});if(!r.ok)throw 0;RAW=await r.json();await setDesign(RAW.design);S=see(RAW);fails=0}
  catch(e){if(++fails>12&&S)S={...S,planes:[],sports:[],radar:null,offline:true}}
 }
-// the bar under a preview counts down; when time is up the board stops asking for anything
-function previewBar(){if(!PREV||!engine)return;const p=engine.snapshot().preview,m=$('mine'),x=!p.ready?'Finding the planes near you…':`Live preview, positions estimated. ${Math.floor(p.left/60)}:${String(p.left%60).padStart(2,'0')} left.`;
+// when a preview's time is up the board stops asking for anything
+function previewEnd(){if(!PREV||!engine)return;const p=engine.snapshot().preview;
  if(p.failed){location.replace('index.html?demo=try&busy=1');return}
- m.firstChild.textContent=x;
  if(p.left||$('done'))return;engine.stop();
  const d=document.createElement('div');d.id='done';d.setAttribute('role','dialog');d.setAttribute('aria-label','Preview finished');d.innerHTML='<div><h2>That was your sky</h2><p>The preview runs for five minutes. Your own copy is free and keeps going all day.</p><a class=go href="get.html">Get your own</a><a href="start.html">Look somewhere else</a></div>';d.querySelector('h2').style.fontFamily=getComputedStyle(document.body).fontFamily;document.documentElement.append(d);d.querySelector('a').focus()}
-function bottomBar(text,link,href){const a=document.createElement('a');a.id='mine';a.href=href;a.append(text);const u=document.createElement('u');u.textContent=link;a.append(u);document.documentElement.append(a)}
-function tick(){if(size!=vw()+'x'+vh())scale();if($('done'))return;previewBar();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
+function tick(){if(size!=vw()+'x'+vh())scale();if($('done'))return;previewEnd();if(engine)S=see(engine.snapshot());const t=time();$('clk').textContent=$('nclk').textContent=t;if(S){document.body.classList.toggle('night',!!S.night);document.documentElement.classList.toggle('night',!!S.night);
  $('nday').textContent=clockNow().toLocaleDateString('en-US',{weekday:'long'})}}
 async function turn(p,quick){if(cur==p.k){draw(p);return}const ms=quick?220:850;pg.style.transitionDuration=quick?'.2s':'';pg.classList.add('off');await wait(ms);if(p.k=='radar')pop=null;draw(p);await Promise.race([wait(1500),Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))]);pg.classList.remove('off');await wait(ms)}
 let wasPort=null;
@@ -366,21 +364,25 @@ let wakeLock=null;
 const keepAwake=async()=>{if(!('wakeLock' in navigator)||wakeLock)return;try{const s=await navigator.wakeLock.request('screen');wakeLock=s;s.addEventListener('release',()=>{if(wakeLock===s)wakeLock=null})}catch(e){}};
 function toggleFs(){if(document.fullscreenElement)return document.exitFullscreen();const el=document.documentElement;return el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):Promise.reject(new Error('no fullscreen'))}
 function wireWeb(){
- if(MODE!=='web')return; // wallpapers and screensavers must not keep the screen on or show buttons
+ if(MODE!=='web'&&!TRY)return; // wallpapers and screensavers must not keep the screen on or show buttons
  document.documentElement.classList.add('hosted');
  const awake=()=>{if(!wakeLock)keepAwake()};
  awake();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')awake()});
  document.addEventListener('pointerdown',awake,{passive:true});
  const bar=document.createElement('div');bar.id='ctl';
- const a=document.createElement('a');a.href='start.html';a.textContent='Settings';
+ const a=document.createElement('a');a.href='start.html';a.textContent=TRY?'Your planes':PREV?'Change place':'Settings';
  const b=document.createElement('button');b.type='button';b.textContent='Full screen';b.hidden=!document.documentElement.requestFullscreen;
  const label=()=>{b.textContent=document.fullscreenElement?'Exit full screen':'Full screen'};
  b.onclick=e=>{e.stopPropagation();toggleFs().then(label).catch(()=>{})};
- bar.append(a,b);document.documentElement.append(bar);
+ bar.append(a,b);
+ if(PREV||TRY){const g=document.createElement('a');g.href='get.html';g.textContent='Get yours';bar.append(g)}
+ if(TRY&&q.has('busy')){const n=document.createElement('span');n.textContent='Live planes are busy, so here’s a sample';bar.prepend(n);bar.classList.add('note');setTimeout(()=>{n.remove();bar.classList.remove('note')},5200)}
+document.documentElement.append(bar);
  let t=0;
  const show=()=>{bar.classList.add('on');clearTimeout(t);t=setTimeout(()=>bar.classList.remove('on'),5000)};
  document.addEventListener('pointerdown',e=>{if(bar.contains(e.target))return;if(e.pointerType==='mouse'&&e.button!==0)return;show()},true);
+ if(PREV||TRY)show(); // once at the start, so people know it is there
  document.addEventListener('fullscreenchange',label);
  document.addEventListener('keydown',()=>show());
 }
@@ -394,7 +396,6 @@ function wireWeb(){
    if(validSettings(st))linked=true;else try{st=JSON.parse(localStorage.getItem('pas.settings')||'null')}catch(e){}
    if(!validSettings(st)){location.replace('start.html');return}
    await setDesign(st.design);
-   if(PREV)bottomBar('Finding the planes near you…','Get your own','get.html');
    engine=BoardEngine.start(st,{relay:String(window.BOARD_RELAY).trim(),preview:PREV});
    S=see(engine.snapshot());
    addEventListener('storage',e=>{if(linked||e.key!=='pas.settings')return;let ns=null;try{ns=JSON.parse(e.newValue||'null')}catch(err){}if(!validSettings(ns)){location.reload();return}setDesign(ns.design);if(engine)engine.update(ns);S=see(engine.snapshot())});
@@ -412,7 +413,7 @@ function wireWeb(){
   }
   wireWeb();
  } else {
-  if(TRY){await setDesign({pages:['planes','sports','radar']});bottomBar(q.has('busy')?'Live planes are busy, so here’s a sample.':'This is a sample.',q.has('busy')?'Get your own':'See your own planes',q.has('busy')?'get.html':'start.html')}
+  if(TRY){await setDesign({pages:['planes','sports','radar']});wireWeb()}
   while(!S){await load();if(!S)await wait(2000)}
  }
  tick();setInterval(tick,1000);if(MODE==='pi')setInterval(load,5000);

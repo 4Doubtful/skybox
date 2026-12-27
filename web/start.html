@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 const PREV=!!window.SKYBOX_PREVIEW,GO=PREV?'See my planes':'Show my board';
 if(PREV){const f=document.getElementById('f'),go=document.getElementById('go'),d=document.createElement('details'),s=document.createElement('summary');s.textContent='Teams, news and screens';d.append(s);
  for(const e of [...f.children].slice([...f.children].findIndex(e=>e.textContent=='Sports'),-1))d.append(e);go.textContent=GO;f.append(d);
- document.querySelector('main>p').textContent='Type a town and see the real planes there for five minutes. If you like it, get your own copy that runs all day. It’s free.'}
+ document.querySelector('main>p').textContent='Type a town and see the real planes there for five minutes, moving by estimate. If you like it, get your own copy that runs all day. It’s free.'}
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES=BoardEngine.SPORTS;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let design=S.design;try{design=design||JSON.parse(localStorage.getItem('pas.design'))||undefined}catch(e){}
