@@ -494,12 +494,14 @@
       });
     }
 
-    /** [miles east, miles north, heading, mph, airline and flight number] */
+    /** No airline-style flight number and not military. */
+    function isPrivate(a) { return !/^[A-Z]{3}\d+[A-Z]*$/.test(String(a.flight == null ? '' : a.flight).trim()) && !(a.dbFlags & 1); }
+    /** [miles east, miles north, heading, mph, airline and flight number or Private] */
     function radarDot(a, d) {
       var b = bearing(cfg.lat, cfg.lon, a.lat, a.lon) * Math.PI / 180;
       var m = /^([A-Z]{3})(\d+)([A-Z]*)$/.exec(String(a.flight == null ? '' : a.flight).trim());
       var airline = m && AIRLINES[m[1]] ? AIRLINES[m[1]][0] : null;
-      return [pyRound(d * Math.sin(b), 1), pyRound(d * Math.cos(b), 1), a.track == null ? null : pyRound(a.track), pyRound((a.gs || 0) * 1.15078), airline ? airline + ' ' + m[2] : ''];
+      return [pyRound(d * Math.sin(b), 1), pyRound(d * Math.cos(b), 1), a.track == null ? null : pyRound(a.track), pyRound((a.gs || 0) * 1.15078), airline ? airline + ' ' + m[2] : isPrivate(a) ? 'Private' : ''];
     }
 
     var tooBusy = false;
@@ -526,12 +528,16 @@
         }
         cand.sort(function (x, y) { return x[0] - y[0]; });
         dots.sort(function (x, y) { return x[0] - y[0]; });
-        var near = dots.slice(0, 5).filter(function (p) { return p[0] <= wide; }); // same order as the dots
+        // the closest five that are not private; n is the plane's place in dots
+        var near = dots.slice(0, 400).map(function (p, n) { return [p[0], p[1], n]; }).filter(function (p) { return p[0] <= wide && !isPrivate(p[1]); }).slice(0, 8);
         dots = dots.slice(0, 400).map(function (p) { return radarDot(p[1], p[0]); });
         var top = cand.slice(0, 3);
         function told(pair) { return describe(pair[1], pair[0], bearing(cfg.lat, cfg.lon, pair[1].lat, pair[1].lon)); }
         return Promise.all(top.map(told)).then(function (planes) {
-          return Promise.all(near.map(told)).then(function (five) { return [planes, five]; });
+          return Promise.all(near.map(told)).then(function (five) {
+            five.forEach(function (p, i) { p.n = near[i][2]; });
+            return [planes, five.filter(function (p) { return p.who !== 'Private plane'; }).slice(0, 5)];
+          });
         }).then(function (both) {
           if (halted) return;
           var planes = both[0];

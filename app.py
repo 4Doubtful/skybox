@@ -269,13 +269,18 @@ def radar_mi():
     return d.get('radarMi', 25) if 'radar' in (d.get('pages') or []) else 0
 
 
+def is_private(a):
+    """No airline-style flight number and not military."""
+    return not re.match(r'[A-Z]{3}\d+[A-Z]*$', (a.get('flight') or '').strip()) and not (a.get('dbFlags') or 0) & 1
+
+
 def radar_dot(a, d):
-    """[miles east, miles north, heading, mph, airline and flight number]"""
+    """[miles east, miles north, heading, mph, airline and flight number or Private]"""
     b = math.radians(bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon']))
     m = re.match(r'([A-Z]{3})(\d+)([A-Z]*)$', (a.get('flight') or '').strip())
     airline = AIRLINES.get(m[1], (None, ''))[0] if m else None
     return [round(d * math.sin(b) * 10) / 10, round(d * math.cos(b) * 10) / 10, None if a.get('track') is None else round(a['track']),
-            round((a.get('gs') or 0) * 1.15078), f'{airline} {m[2]}' if airline else '']
+            round((a.get('gs') or 0) * 1.15078), f'{airline} {m[2]}' if airline else 'Private' if is_private(a) else '']
 
 
 def poll_planes():
@@ -303,7 +308,10 @@ def poll_planes():
             dots.sort(key=lambda x: x[0])
             planes = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in out[:3]]
             seen = {p['id'] for p in planes}
-            top = [describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])) for d, a in dots[:5] if d <= wide]  # same order as the dots
+            # the closest five that are not private; n is the plane's place in dots
+            near = [(n, d, a) for n, (d, a) in enumerate(dots[:400]) if d <= wide and not is_private(a)][:8]
+            top = [{**describe(a, d, bearing(CFG['lat'], CFG['lon'], a['lat'], a['lon'])), 'n': n} for n, d, a in near]
+            top = [p for p in top if p['who'] != 'Private plane'][:5]
             with LOCK:
                 STATE['planes'] = planes
                 if planes:
