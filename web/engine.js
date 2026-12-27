@@ -407,6 +407,19 @@
     return p;
   }
 
+  var PREVIEW = 300; // seconds
+  // Where a plane should be some seconds later: straight on, still climbing or descending. One that should have landed ends below 300 ft, which hides it.
+  function flyOn(a, seconds) {
+    if (!a || !isNum(a.lat) || !isNum(a.lon) || !isNum(a.track) || !(a.gs > 0) || !isNum(a.alt_baro)) return a;
+    var d = a.gs * seconds / 3600 / 60, t = a.track * Math.PI / 180, out = Object.assign({}, a);
+    out.lat = a.lat + d * Math.cos(t);
+    out.lon = a.lon + d * Math.sin(t) / Math.max(0.05, Math.cos(a.lat * Math.PI / 180));
+    if (out.lon > 180) out.lon -= 360; else if (out.lon < -180) out.lon += 360;
+    var rate = isNum(a.baro_rate) && Math.abs(a.baro_rate) > 200 ? a.baro_rate : 0, alt = a.alt_baro + rate * seconds / 60;
+    out.alt_baro = rate > 0 ? Math.max(a.alt_baro, Math.min(alt, 36000)) : alt; // climbs level off somewhere
+    return out;
+  }
+
   // ---------- one engine session (no timers; start() adds schedule, pause and resume) ----------
   function createSession(settings, opts) {
     opts = opts || {};
@@ -415,7 +428,10 @@
     var relay = trimSlash(opts.relay || '');
     var adsbdb = trimSlash(opts.adsbdb || 'https://api.adsbdb.com');
     var openMeteo = trimSlash(opts.openMeteo || 'https://api.open-meteo.com');
-    var cfg = normalizeSettings(settings);
+    // preview: one real answer, then every plane flies on by estimate until PREVIEW seconds are over
+    var preview = !!opts.preview, pulled = null, misses = 0;
+    var cfg = tidy(settings);
+    function tidy(s) { var c = normalizeSettings(s); if (preview) c.night_start = c.night_end = 0; return c; } // a visitor at night should still see planes
     var started = nowFn();
     var S = {planes: [], sports: [], next: null, weather: null, last_plane: null, news: [], radar: null};
     var ok = {planes: 0, sports: 0, weather: 0, news: 0}, kept = {};
@@ -505,14 +521,19 @@
     }
 
     var tooBusy = false;
+    function previewLeft() { return pulled ? Math.max(0, Math.ceil(pulled.at + PREVIEW - now())) : PREVIEW; }
     function pollPlanes() {
       if (halted || !hasLocation(cfg)) return Promise.resolve();
+      if (pulled && !previewLeft()) return Promise.resolve();
       var r = cfg.radius_mi;
       var wide = cfg.radar, reach = Math.min(100, wide + 6); // a little past the edge, so planes can fly in between updates
       var nm = Math.max(Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3)), wide ? Math.ceil(reach / 1.15) + 1 : 0);
+      if (preview) nm = Math.min(90, Math.ceil((Math.max(r, wide) + 45) / 1.15)); // room for planes that arrive during the preview
       var url = relay + '/v1/planes?lat=' + pyRound(cfg.lat, 2) + '&lon=' + pyRound(cfg.lon, 2) + '&nm=' + nm;
-      return requestJson(fetchFn, url, null, timeoutMs()).then(function (j) {
+      var got = pulled ? Promise.resolve({ac: pulled.ac.map(function (a) { return flyOn(a, now() - pulled.at); })}) : requestJson(fetchFn, url, null, timeoutMs());
+      return got.then(function (j) {
         var raw = (j && j.ac) || [];
+        if (preview && !pulled) pulled = {at: now(), ac: raw};
         var cand = [], dots = [], i, a, d;
         for (i = 0; i < raw.length; i++) {
           a = raw[i];
@@ -550,6 +571,7 @@
           S.radar = wide ? {at: Math.floor(now()), mi: wide, top: both[1], dots: dots} : null;
         });
       }).catch(function (e) {
+        misses++;
         tooBusy = !!e && (e.status === 429 || e.status === 503); // the site or adsb.lol is over its limit
         throw e;
       });
@@ -778,6 +800,7 @@
       if (t - ok.sports > 660) out.sports = []; // idle polls are 5 minutes apart
       if (t - ok.weather > 7200) out.weather = null;
       out.offline = !out.busy && t - Math.max(ok.planes, ok.sports, ok.weather) > 180 && t - started > 60;
+      if (preview) out.preview = {ready: !!pulled, left: previewLeft(), failed: !pulled && misses >= 5};
       if (!hasLocation(cfg)) {
         out.setup = {url: startUrl(), code: null};
         out.night = out.offline = false;
@@ -789,10 +812,11 @@
 
     function update(ns) {
       var old = cfg;
-      var next = normalizeSettings(Object.assign({}, cfg, ns || {}));
+      var next = tidy(Object.assign({}, cfg, ns || {}));
       var moved = old.lat !== next.lat || old.lon !== next.lon || old.tz !== next.tz;
       cfg = next;
       if (moved) {
+        pulled = null; misses = 0;
         S.planes = []; S.last_plane = null; S.weather = null; S.radar = null;
         seen.clear();
         weatherNextAt = 0;
@@ -816,6 +840,7 @@
       pollNews: pollNews,
       newsDue: function () { return cfg.news.length > 0 && now() >= newsNextAt; },
       hadPlanes: function () { return ok.planes > 0; },
+      preview: preview,
       snapshot: snapshot,
       update: update,
       describe: describe,
@@ -865,7 +890,7 @@
       clearFeedTimer(name);
       busy[name] = true;
       var p;
-      if (name === 'planes') p = session.pollPlanes().then(function () { return DELAY.planes; });
+      if (name === 'planes') p = session.pollPlanes().then(function () { return session.preview ? 5000 : DELAY.planes; }); // a preview only redraws its one answer
       else if (name === 'sports') {
         p = session.pollSports().then(function (live) { return live ? DELAY.sportsLive : DELAY.sportsIdle; });
       } else if (name === 'news') {
@@ -885,7 +910,8 @@
         if (rerun[name]) { rerun[name] = false; runFeed(name); return; }
         if (!wanted(name)) return;
         var delay = name === 'weather' ? DELAY.weatherErr : name === 'sports' ? DELAY.sportsIdle : DELAY.planes;
-        if (err && err.status === 429) delay = DELAY.busy; // over the daily limit, so asking again soon is pointless
+        if (session.preview && name === 'planes') delay = 3000;
+        else if (err && err.status === 429) delay = DELAY.busy; // over the daily limit, so asking again soon is pointless
         else if (name === 'planes' && firstTries < 2 && !session.hadPlanes()) { firstTries++; delay = 15000; } // a new board should not start with an empty minute
         else if (err && err.wait) delay = Math.max(delay, Math.min(DELAY.busy, err.wait * 1000));
         timers[name] = setT(function () { timers[name] = null; runFeed(name); }, delay);

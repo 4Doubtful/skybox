@@ -19,6 +19,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <form id=f>
 <h2>Where are you?</h2><label><span id=ah>Address or town</span><input type=text id=address autocomplete=street-address placeholder="Street, city, state, ZIP"></label>
 <button type=button id=here style="width:100%;margin-top:10px">Use my location instead</button>
+<div id=where role=status style="margin-top:10px;font-weight:600"></div>
 <p style="margin-top:12px">Your address is only used to find the spot. The spot and your choices stay in this browser.</p>
 <label>Show planes within<select id=radius_mi><option value=3>3 miles<option value=5>5 miles<option value=8 selected>8 miles<option value=12>12 miles<option value=20>20 miles<option value=30>30 miles</select></label>
 <label>Radar of every flight nearby<select id=radar><option value=0>Off<option value=5>Within 5 miles<option value=10>Within 10 miles<option value=25>Within 25 miles<option value=50>Within 50 miles<option value=100>Within 100 miles</select></label>
@@ -29,10 +30,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <h2>Screens</h2><p>Untick a screen, or set it to 0, to leave it out. Otherwise choose 5 to 600 seconds.</p><div id=times></div>
 <h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go id=go>Show my board</button></form><p style="margin-top:22px"><a href="design.html" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p><div id=msg role=status></div>
-<p><a href="get.html" style="color:#a3201d;font-weight:600">Get Skybox on your device</a></p>
+<p><a href="get.html" style="color:#a3201d;font-weight:600">Get your own Skybox</a></p>
 <footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. Headlines: NPR, BBC, ESPN, AVweb and Google News. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>. <a href="privacy.html">Privacy and credits</a>.</footer></main>
 <script src="config.js"></script><script src="engine.js"></script><script src="design.js"></script><script src="settings.js"></script>
 <script>
+const PREV=!!window.SKYBOX_PREVIEW,GO=PREV?'See my planes':'Show my board';
+if(PREV){const f=document.getElementById('f'),go=document.getElementById('go'),d=document.createElement('details'),s=document.createElement('summary');s.textContent='Teams, news and screens';d.append(s);
+ for(const e of [...f.children].slice([...f.children].findIndex(e=>e.textContent=='Sports'),-1))d.append(e);go.textContent=GO;f.append(d);
+ document.querySelector('main>p').textContent='Type a town and see the real planes there for five minutes. If you like it, get your own copy that runs all day. It’s free.'}
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES=BoardEngine.SPORTS;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let design=S.design;try{design=design||JSON.parse(localStorage.getItem('pas.design'))||undefined}catch(e){}
@@ -51,12 +56,14 @@ $('news_place').value=S.news_place||'';place();
 for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]??d}
 if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
 const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
-{const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:0}
+{const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:PREV&&!design?25:0}
 needAddress();drawTeams();const setTimes=SkyboxForm.times($('times'),design,$('radar'));SkyboxForm.search({input:$('tq'),list:$('hits'),names:NAMES,sports:BoardEngine.TEAM_SPORTS,load:k=>BoardEngine.teams(k,{relay}),has:t=>teams.includes(t),add:addTeam});
 if(!navigator.geolocation)$('here').hidden=true;
-$('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
+const at=(t,bad)=>{$('where').textContent=t;$('where').className=bad?'bad':''};let found='';
+$('address').oninput=()=>{at('');$('go').textContent=GO};
+$('here').onclick=()=>{at('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();at('Got your location.')},()=>at('Your location was not shared. Type an address or town instead.',1),{timeout:15000,maximumAge:600000})};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
- if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
+ if(a&&a!==found){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz};found=a;say('');at('Found: '+(g.label||a)+'. If that’s not right, add the state or country.');$('go').textContent='That’s right, show my '+(PREV?'planes':'board');$('go').disabled=false;$('where').scrollIntoView({block:'center'});return}
  {const x=SkyboxDesign.clean(design);const far=+$('radar').value;if((x.pages.includes('radar')?x.radarMi:0)!=far){if(!far)x.pages=x.pages.filter(p=>p!='radar');else{x.radarMi=far;if(!x.pages.includes('radar'))x.pages.push('radar')}design=SkyboxDesign.clean(x)}if(setTimes(x))design=SkyboxDesign.clean(x)}
  localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value.trim(),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
  location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};

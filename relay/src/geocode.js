@@ -41,8 +41,12 @@ async function nominatim(q, opts) {
   return { lat: roundTo(lat, 3), lon: roundTo(lon, 3), label };
 }
 
-// US Census first (no key, house-level), then OpenStreetMap Nominatim as a
-// worldwide fallback. The submitted address is only ever sent in the request
+const STATES = 'AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming';
+const AMERICAN = new RegExp(`(\\b(${STATES})\\.?|\\b\\d{5}(-\\d{4})?|\\b(usa?|u\\.s\\.a?\\.?|united states( of america)?))\\s*$`, 'i');
+export const looksAmerican = (q) => AMERICAN.test(q.trim());
+
+// US Census first for US addresses (no key, house-level), OpenStreetMap Nominatim
+// for everything else and as the fallback. The submitted address is only ever sent in the request
 // body to these two fixed hosts; it is never put in an error or a cache key.
 export async function geocode(q, options = {}) {
   const opts = {
@@ -51,11 +55,18 @@ export async function geocode(q, options = {}) {
     spacer: options.spacer || (async () => {}),
   };
 
-  try {
-    const found = await census(q, opts);
+  const tryCensus = async () => {
+    try {
+      return await census(q, opts);
+    } catch {
+      return null; // Census errors fall through to Nominatim.
+    }
+  };
+  // The Census ignores a country it doesn't know, so "Cambridge, UK" would land in Massachusetts.
+  const american = looksAmerican(q);
+  if (american) {
+    const found = await tryCensus();
     if (found) return found;
-  } catch {
-    // Census errors fall through to Nominatim.
   }
 
   try {

@@ -2,7 +2,7 @@
 // board inside it is answered from that copy, so a crowd in one city costs the same as one visitor.
 import { HttpError } from './errors.js';
 
-const FETCH_NM = 250; // the widest circle adsb.lol gives in one request
+export const FETCH_NM = 250; // the widest circle adsb.lol gives in one request
 const CELL = 3.7; // degrees; small enough that 90 nm around any point in a cell stays inside its circle
 const MIN_GAP = 45_000;
 const MAX_GAP = 150_000;
@@ -35,6 +35,16 @@ function moved(p, seconds) {
   const lat = p.lat + d * Math.cos(p.track * RAD);
   const lon = p.lon + (d * Math.sin(p.track * RAD)) / Math.max(0.05, Math.cos(p.lat * RAD));
   return { ...p, lat: round(lat, 4), lon: round(((lon + 540) % 360) - 180, 4) };
+}
+
+/** The planes within nm of a spot, from a copy that is some seconds old. */
+export function within(ac, seconds, lat, lon, nm) {
+  const out = [];
+  for (const p of ac) {
+    const q = moved(p, seconds);
+    if (nmBetween(lat, lon, q.lat, q.lon) <= nm) out.push(q);
+  }
+  return out;
 }
 
 /** load(lat, lon, nm) -> { ac, left, reset }: planes, and with a key how many requests are left and seconds until more. */
@@ -85,12 +95,7 @@ export function createPlaneHub({ load, now = Date.now }) {
       if (a.error && !a.error.wait && a.retry > t && !a.ac) throw a.error;
       throw new HttpError(503, 'Plane data is busy right now. Try again shortly.', { 'Retry-After': String(wait) });
     }
-    const out = [];
-    for (const p of a.ac) {
-      const q = moved(p, age / 1000);
-      if (nmBetween(lat, lon, q.lat, q.lon) <= nm) out.push(q);
-    }
-    return out;
+    return within(a.ac, age / 1000, lat, lon, nm);
   }
   return { near };
 }

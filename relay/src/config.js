@@ -4,7 +4,6 @@ export const PROJECT_URL = 'https://github.com/4Doubtful/skybox';
 export const USER_AGENT = `skybox-relay/1.0 (+${PROJECT_URL})`;
 
 export const UPSTREAM_HOSTS = new Set([
-  'opendata.adsb.fi',
   'api.adsb.lol',
   'site.api.espn.com',
   'geocoding.geo.census.gov',
@@ -19,14 +18,13 @@ export const UPSTREAM_HOSTS = new Set([
 export const UPSTREAM_TIMEOUT_MS = 8000;
 
 export const ADS_BASE = 'https://api.adsb.lol';
-export const FI_BASE = 'https://opendata.adsb.fi/api';
 export const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 export const CENSUS_URL = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 export const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 
 // Upstream cache lifetimes, in milliseconds.
 export const TTL = {
-  planes: 10_000,
+  planes: 60_000, // positions are moved along by the copy's age before they are sent
   scoresToday: 30_000,
   scoresFuture: 10 * 60_000,
   scoresPast: 2 * 60_000,
@@ -36,9 +34,8 @@ export const TTL = {
 };
 
 // How long an expired copy may be used when the upstream fails.
-// Planes are deliberately 0: stale aircraft positions must never look live.
 export const STALE = {
-  planes: 0,
+  planes: 120_000, // moved along too, so a missed refresh does not empty a board; never older than three minutes
   scores: 10 * 60_000,
   teams: 60 * 60_000,
   news: 60 * 60_000,

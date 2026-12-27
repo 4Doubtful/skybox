@@ -1,5 +1,7 @@
 # Skybox
 
+**[See the planes over your town](https://skybox.lexibuilds.ai)**: a five-minute live preview, then get your own below.
+
 A calm little screen that shows the plane flying over your house and the score of the big game. Made for a Raspberry Pi and a 10-inch display, with type large enough to read from a chair.
 
 ![A plane overhead](docs/plane.png)
@@ -50,13 +52,17 @@ Restart the Pi. The board shows a web address and a 6-digit code. Open the addre
 
 To change something later, open the same page again. `python3 app.py --code` prints the address and code. `./install.sh --remove` undoes the install.
 
-**Just want to look?** On any computer with Python 3.9 or newer, run `python3 app.py` and open `http://127.0.0.1:8090/?demo=plane`. Other samples are `football`, `golf`, `baseball`, `two`, `three`, `clock` and `night`. On Windows, also run `pip install tzdata`.
+## Any computer
 
-## Host your own website
+For Windows, Mac or Linux with [Python](https://www.python.org/downloads/) 3.9 or newer. There is nothing else to install, except on Windows, where you also run `pip install tzdata`.
 
-[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/4Doubtful/skybox) makes a copy in your own Cloudflare and GitHub accounts and gives it an address. Cloudflare's free plan is enough for a household. Your copy doesn't update by itself.
+1. [Download Skybox](https://github.com/4Doubtful/skybox/archive/refs/heads/main.zip) and unzip it.
+2. Open a terminal in that folder and run `python3 app.py` (`python app.py` on Windows).
+3. Open `http://127.0.0.1:8090`. The first time, it shows a setup address and a 6-digit code.
 
-To do it by hand instead, see [relay](relay/README.md).
+Leave the terminal open while you use it. To have it start by itself or show on other screens in the house, use Docker.
+
+**Just want to look?** Open `http://127.0.0.1:8090/?demo=plane`. Other samples are `football`, `golf`, `baseball`, `two`, `three`, `clock` and `night`.
 
 ## Docker
 
@@ -77,17 +83,17 @@ Anyone on your network can see the board, which hints at where you live. Don't o
 
 ## Other ways to use it
 
-- **Website:** the same board in any phone or computer browser, with your settings kept in that browser. It needs the small relay in [relay](relay/README.md). There is no public address yet.
+- **Your own website:** it can run on Cloudflare, see [relay](relay/README.md). The free plane service refuses many requests from Cloudflare's shared addresses, so a home copy is steadier.
 - **Windows and Mac wallpaper or screensaver:** see [desktop](desktop/README.md).
 - **Android screensaver:** see [android](android/README.md).
-- **iPhone and iPad:** Apple does not allow custom screensavers. Add the website to the Home Screen and open it from there.
+- **iPhone and iPad:** Apple does not allow custom screensavers. Run Skybox on a computer or Raspberry Pi with Docker and open its address on the same Wi-Fi.
 
 ## Status
 
 New, and honest about it:
 
 - **Raspberry Pi:** the installer is tested on GitHub's ARM machines with stand-ins for the Pi's own settings tool and browser. Recovery from a crashed page, browser or app is tested with Raspberry Pi OS's real browser and window system on a Pi 5. A full install on a fresh Pi and a real power cut are not tested yet.
-- **Website:** tested in Cloudflare's local runtime with live data, not deployed. The Deploy to Cloudflare button has not been tried with a real account yet.
+- **Website:** [skybox.lexibuilds.ai](https://skybox.lexibuilds.ai) is a preview. It asks for planes once, then estimates where they are from their heading and speed for five minutes. The Deploy to Cloudflare button has not been tried with a real account.
 - **Docker:** tested on GitHub's Intel and ARM machines, not on a NAS.
 - **Wallpapers:** tested in a browser with simulated settings, not in the real apps.
 - **Scores:** college football and the Premier League have been watched live. The other sports have been checked with saved or sample scores. NBA and NHL games show only when they are on national TV, in the playoffs, or include one of your teams.
@@ -97,7 +103,7 @@ Bug reports are welcome.
 ## Privacy
 
 - Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/skybox/config.json` on the device.
-- On the website, your spot stays in your browser. The relay sees it, rounded to about half a mile, when it looks for planes, and does not log it.
+- On the website, your spot stays in your browser. The site sees it, rounded to about half a mile, when it looks for planes, and does not log it.
 - The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.fi (or adsb.lol) and Open-Meteo.
 - On a Raspberry Pi, other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.
 

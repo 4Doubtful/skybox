@@ -1,6 +1,5 @@
 import {
   ADS_BASE,
-  FI_BASE,
   ESPN_BASE,
   GEOCODE_LIMIT_PER_MINUTE,
   MAX_GEOCODE_BODY,
@@ -14,7 +13,7 @@ import { createCache } from './cache.js';
 import { HttpError } from './errors.js';
 import { geocode as lookupAddress } from './geocode.js';
 import { createMemoryLimiter, createSpacer, hashKey } from './limits.js';
-import { createPlaneHub } from './planes.js';
+import { FETCH_NM, areaOf, createPlaneHub, within } from './planes.js';
 import { trimEspn, trimNews, trimPlanes, trimTeams } from './trim.js';
 import { UpstreamFormatError, UpstreamHttpError, UpstreamTimeoutError, fetchJson, fetchText } from './upstream.js';
 import {
@@ -67,52 +66,37 @@ function planesError(err) {
 }
 
 /**
- * Asks one plane feed and falls back to the other. adsb.fi allows one request a second, so requests queue 1.1 s apart.
- * adsb.lol allows 500 a day without a key; ADSB_KEY, a secret, raises that and puts adsb.lol first.
+ * Asks adsb.lol, which allows 500 requests a day for each address without a key. Cloudflare's addresses are shared
+ * with other sites, so without ADSB_KEY, a secret, some requests are refused and it is worth asking again soon.
  */
-export function planeLoader({ env, fetchImpl, now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const key = env && env.ADSB_KEY;
-  const fi = { url: (lat, lon, nm) => `${FI_BASE}/v3/lat/${lat}/lon/${lon}/dist/${nm}`, gap: 1100, next: 0, closed: 0 };
-  const lol = { url: (lat, lon, nm) => `${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, gap: 0, next: 0, closed: 0, key };
-  const feeds = key ? [lol, fi] : [fi, lol];
-
-  async function ask(feed, lat, lon, nm) {
-    const t = now();
-    const at = Math.max(t, feed.next);
-    feed.next = at + feed.gap;
-    if (at > t) await sleep(at - t);
+  return async (lat, lon, nm) => {
     let left = null;
     let reset = null;
-    const raw = await fetchJson(feed.url(lat, lon, nm), {
+    const ask = () => fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, {
       fetchImpl,
-      extraHeaders: feed.key ? { 'x-api-key': feed.key } : {},
+      extraHeaders: key ? { 'x-api-key': key } : {},
       onHeaders: (h) => {
         const n = (k) => (/^\d+$/.test(h.get(k) || '') ? Number(h.get(k)) : null);
-        if (feed.key) { left = n('x-ratelimit-remaining'); reset = n('x-ratelimit-reset'); }
+        if (key) { left = n('x-ratelimit-remaining'); reset = n('x-ratelimit-reset'); }
       },
     });
+    const refused = (err) => err instanceof UpstreamHttpError && err.status === 429;
+    let raw;
+    try {
+      raw = await ask().catch(async (err) => {
+        if (key || !refused(err)) throw err;
+        await sleep(1200);
+        return ask();
+      });
+    } catch (err) {
+      if (!refused(err)) throw err;
+      const wait = key ? Math.min(3600, Math.max(30, err.retryAfter ?? 60)) : 3;
+      throw Object.assign(new HttpError(503, 'Plane data is busy right now. Try again shortly.', { 'Retry-After': String(wait) }), { wait });
+    }
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.ac)) throw new UpstreamFormatError();
     return { ac: trimPlanes(raw.ac), left, reset };
-  }
-
-  return async (lat, lon, nm) => {
-    let last = null;
-    for (const feed of feeds) {
-      if (now() < feed.closed || feed.next - now() > 8000) continue; // resting, or its queue is too long
-      try {
-        return await ask(feed, lat, lon, nm);
-      } catch (err) {
-        last = err;
-        if (err instanceof UpstreamHttpError && (err.status === 429 || err.status === 403)) {
-          console.warn(`planes: ${feed === fi ? 'adsb.fi' : 'adsb.lol'} answered ${err.status}`);
-          feed.closed = now() + Math.min(feed.key ? 3600 : 300, Math.max(30, err.retryAfter ?? 30)) * 1000;
-        }
-      }
-    }
-    if (last && !(last instanceof UpstreamHttpError && last.status === 429)) throw last;
-    const busy = new HttpError(503, 'Plane data is busy right now. Try again shortly.');
-    busy.wait = Math.max(5, Math.ceil((Math.min(...feeds.map((f) => Math.max(f.closed, f.next))) - now()) / 1000));
-    throw busy;
   };
 }
 
@@ -142,31 +126,25 @@ export function createWorker(deps = {}) {
     now,
   });
   const nominatimSpacer = deps.spacer || createSpacer({ now, sleep: deps.sleep });
-  // Without the shared hub (tests, local copies) each Worker instance keeps its own.
-  let ownHub = null;
-
+  // With a key, one shared object paces every request. Without one, each data centre keeps its own copy of an area.
   async function handlePlanes(url, env, ctx) {
     const { lat, lon, nm } = parsePlanesParams(url.searchParams);
     try {
-      const result = await cache.getOrFetch(`planes:${lat},${lon},${nm}`, {
+      if (env && env.ADSB_KEY && env.PLANE_HUB) {
+        const res = await env.PLANE_HUB.get(env.PLANE_HUB.idFromName('planes')).fetch(`https://hub.invalid/?lat=${lat}&lon=${lon}&nm=${nm}`);
+        const wait = res.headers.get('Retry-After');
+        return jsonResponse(await res.json(), res.status, wait ? { 'Retry-After': wait } : {});
+      }
+      const area = areaOf(lat, lon);
+      const load = planeLoader({ env, fetchImpl, sleep: deps.sleep });
+      const result = await cache.getOrFetch(`area:${area.key}`, {
         ttlMs: TTL.planes,
         staleMs: STALE.planes,
         waitUntil: ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined,
-        producer: async () => {
-          if (!env || !env.PLANE_HUB) {
-            ownHub ||= createPlaneHub({ now, load: planeLoader({ env, fetchImpl, now, sleep: deps.sleep }) });
-            return { ac: await ownHub.near(lat, lon, nm) };
-          }
-          const res = await env.PLANE_HUB.get(env.PLANE_HUB.idFromName('planes')).fetch(`https://hub.invalid/?lat=${lat}&lon=${lon}&nm=${nm}`);
-          const body = await res.json();
-          if (!res.ok) {
-            const wait = res.headers.get('Retry-After');
-            throw new HttpError(res.status, body.error, wait ? { 'Retry-After': wait } : {});
-          }
-          return body;
-        },
+        producer: async () => ({ ac: (await load(area.lat, area.lon, FETCH_NM)).ac, at: now() }),
       });
-      return jsonResponse(result.value, 200, { 'X-Relay-Cache': result.state });
+      const { ac, at } = result.value;
+      return jsonResponse({ ac: within(ac, (now() - at) / 1000, lat, lon, nm) }, 200, { 'X-Relay-Cache': result.state });
     } catch (err) {
       return planesError(err);
     }

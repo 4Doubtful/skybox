@@ -35,13 +35,26 @@ android {
         applicationId = "com.planesandscores.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
+    }
+
+    // The public app is signed by GitHub Actions with a key kept in its secrets.
+    val keyFile = System.getenv("SKYBOX_KEYSTORE")
+    if (keyFile != null) {
+        signingConfigs.create("public") {
+            storeFile = file(keyFile)
+            storeType = "PKCS12"
+            storePassword = System.getenv("SKYBOX_KEY_PASS")
+            keyAlias = "skybox"
+            keyPassword = System.getenv("SKYBOX_KEY_PASS")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keyFile != null) signingConfig = signingConfigs.getByName("public")
         }
     }
 

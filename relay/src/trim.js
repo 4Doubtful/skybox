@@ -2,7 +2,7 @@ import { roundTo } from './validate.js';
 
 export const PLANE_FIELDS = [
   'hex', 'flight', 'r', 't', 'alt_baro', 'gs', 'track',
-  'lat', 'lon', 'seen_pos', 'category', 'dbFlags',
+  'lat', 'lon', 'seen_pos', 'category', 'dbFlags', 'baro_rate',
 ];
 
 const has = (obj, key) => Object.hasOwn(obj, key) && obj[key] !== undefined;
