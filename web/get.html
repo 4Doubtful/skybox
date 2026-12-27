@@ -1,0 +1,17 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#f5eee0"><link rel=icon href="icons/icon-192.png"><link rel=stylesheet href="page.css"><title>Get Skybox on your device</title>
+<main><h1>Get Skybox on your device</h1><p><a href="start.html">Back to setup</a></p>
+<h2>Phone or tablet</h2><p>Open your board, then use your browser’s menu to add it to the Home Screen. It opens like an app. iPhones and iPads don’t allow custom screensavers, so this is the way to use it there.</p>
+<h2>Windows wallpaper</h2><ol><li>Install <a href="https://livelywallpaper.net">Lively Wallpaper</a>. It’s free.</li><li>Copy your board link below.</li><li>In Lively, choose Add Wallpaper and paste it into Enter URL.</li></ol><div class=has hidden><button type=button class=copy>Copy my board link</button><p class=warn style="margin-top:10px">The link contains your spot, so don’t share it.</p></div><p class=none><a href="start.html">Set up your board</a> first, then come back here for your link.</p>
+<h2>Mac wallpaper or screensaver</h2><ul><li>Wallpaper: add your link in <a href="https://sindresorhus.com/plash">Plash</a>.</li><li>Screensaver: add your link in <a href="https://github.com/liquidx/webviewscreensaver">WebViewScreenSaver</a>, with a time of -1.</li></ul><div class=has hidden><button type=button class=copy>Copy my board link</button><p class=warn style="margin-top:10px">The link contains your spot, so don’t share it.</p></div><p class=none><a href="start.html">Set up your board</a> first, then come back here for your link.</p>
+<h2>Android screensaver</h2><p>A separate app that shows the board while your phone charges. <a href="https://github.com/4Doubtful/skybox/tree/main/android">See the Android steps</a>.</p>
+<h2 id=host>Host your own</h2><p>Skybox is free and open source. Your own copy doesn’t depend on this website.</p>
+<h3>Your own website</h3><p>Makes a copy in your own Cloudflare account, with its own address. You need free Cloudflare and GitHub accounts.</p><a class=btn href="https://deploy.workers.cloudflare.com/?url=https://github.com/4Doubtful/skybox">Deploy to Cloudflare</a>
+<h3>A home server</h3><p>Runs in Docker and shows on any screen in your house.</p><a class=btn href="https://github.com/4Doubtful/skybox#docker">Docker steps</a>
+<h3>A Raspberry Pi with a screen</h3><p>A board that starts by itself and stays on.</p><a class=btn href="https://github.com/4Doubtful/skybox#raspberry-pi">Raspberry Pi steps</a>
+<div id=msg role=status></div><footer><a href="privacy.html">Privacy and credits</a></footer></main>
+<script>
+let s=null;try{s=localStorage.getItem('pas.settings')}catch(e){}
+for(const e of document.querySelectorAll('.has'))e.hidden=!s;for(const e of document.querySelectorAll('.none'))e.hidden=!!s;
+for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{const l=new URL('index.html',location.href).href.split('#')[0]+'#'+encodeURIComponent(s);
+ try{await navigator.clipboard.writeText(l);b.textContent='Copied';setTimeout(()=>b.textContent='Copy my board link',2500)}catch(e){prompt('Copy this link:',l)}};
+</script>

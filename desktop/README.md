@@ -26,7 +26,7 @@ For a screensaver, look in Lively's Settings under Screensaver. The Microsoft St
 
 ## Mac
 
-Open the website in a browser, choose your settings, then copy the link under **Use it as a wallpaper or screensaver**. The link contains your spot, so don't share it.
+Open the website in a browser, choose your settings, then open **Get Skybox on your device** and copy your board link. The link contains your spot, so don't share it.
 
 - Wallpaper: add the link in [Plash](https://sindresorhus.com/plash). The current version needs macOS 26.4 or later.
 - Screensaver: add the link in [WebViewScreenSaver](https://github.com/liquidx/webviewscreensaver) with a time of `-1`, which keeps it on that page.

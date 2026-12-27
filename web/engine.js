@@ -374,6 +374,12 @@
   // ---------- HTTP ----------
   function defaultFetch(url, init) { return global.fetch(url, init); }
   function timeoutMs() { return 12000; }
+  function failed(res, text) {
+    var e = new Error(text || 'Request failed (' + res.status + ')');
+    e.status = res.status;
+    e.wait = Number(res.headers && res.headers.get && res.headers.get('Retry-After')) || 0;
+    return e;
+  }
   function requestJson(fetchFn, url, init, timeout) {
     var opts = {}, k, ctrl = null, timer = null;
     if (init) for (k in init) opts[k] = init[k];
@@ -386,12 +392,12 @@
       if (!res) throw new Error('No response');
       return Promise.resolve().then(function () { return res.json(); }).then(function (data) {
         if (!res.ok) {
-          throw new Error(data && data.error ? String(data.error) : 'Request failed (' + res.status + ')');
+          throw failed(res, data && data.error ? String(data.error) : '');
         }
         if (data == null) throw new Error('Bad response');
         return data;
       }, function () {
-        if (!res.ok) throw new Error('Request failed (' + res.status + ')');
+        if (!res.ok) throw failed(res, '');
         throw new Error('Bad response');
       });
     });
@@ -496,6 +502,7 @@
       return [pyRound(d * Math.sin(b), 1), pyRound(d * Math.cos(b), 1), a.track == null ? null : pyRound(a.track), pyRound((a.gs || 0) * 1.15078), airline ? airline + ' ' + m[2] : ''];
     }
 
+    var tooBusy = false;
     function pollPlanes() {
       if (halted || !hasLocation(cfg)) return Promise.resolve();
       var r = cfg.radius_mi;
@@ -530,8 +537,12 @@
           seen.clear();
           planes.forEach(function (p) { seen.add(p.id); });
           ok.planes = now();
+          tooBusy = false;
           S.radar = wide ? {at: Math.floor(now()), mi: wide, dots: dots} : null;
         });
+      }).catch(function (e) {
+        tooBusy = !!e && (e.status === 429 || e.status === 503); // the site or adsb.lol is over its limit
+        throw e;
       });
     }
 
@@ -751,10 +762,13 @@
         planes: S.planes.slice(), sports: S.sports.slice(), next: S.next, weather: S.weather,
         last_plane: S.last_plane, news: t - ok.news > 7200 ? [] : S.news.slice(), radar: S.radar, offline: false, night: false, tz: cfg.tz
       };
-      if (t - ok.planes > 90) { out.planes = []; out.radar = null; }
+      if (t - ok.planes > 130) { // two missed answers
+        out.planes = []; out.radar = null;
+        if (tooBusy) out.busy = true;
+      }
       if (t - ok.sports > 660) out.sports = []; // idle polls are 5 minutes apart
       if (t - ok.weather > 7200) out.weather = null;
-      out.offline = t - Math.max(ok.planes, ok.sports, ok.weather) > 180 && t - started > 60;
+      out.offline = !out.busy && t - Math.max(ok.planes, ok.sports, ok.weather) > 180 && t - started > 60;
       if (!hasLocation(cfg)) {
         out.setup = {url: startUrl(), code: null};
         out.night = out.offline = false;
@@ -810,7 +824,7 @@
   }
 
   // ---------- schedule: polite polling, paused while hidden and (planes, weather) at night ----------
-  var DELAY = {planes: 30000, sportsLive: 60000, sportsIdle: 300000, weather: 900000, weatherErr: 60000};
+  var DELAY = {planes: 60000, busy: 600000, sportsLive: 60000, sportsIdle: 300000, weather: 900000, weatherErr: 60000};
 
   function start(settings, opts) {
     opts = opts || {};
@@ -855,12 +869,14 @@
         if (rerun[name]) { rerun[name] = false; runFeed(name); return; }
         if (!wanted(name)) return;
         timers[name] = setT(function () { timers[name] = null; runFeed(name); }, delay);
-      }, function () {
+      }, function (err) {
         busy[name] = false;
         if (stopped) return;
         if (rerun[name]) { rerun[name] = false; runFeed(name); return; }
         if (!wanted(name)) return;
         var delay = name === 'weather' ? DELAY.weatherErr : name === 'sports' ? DELAY.sportsIdle : DELAY.planes;
+        if (err && err.status === 429) delay = DELAY.busy; // over the daily limit, so asking again soon is pointless
+        else if (err && err.wait) delay = Math.max(delay, Math.min(DELAY.busy, err.wait * 1000));
         timers[name] = setT(function () { timers[name] = null; runFeed(name); }, delay);
       });
     }

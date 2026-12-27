@@ -1,14 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "skybox",
-  "main": "src/index.js",
-  "build": { "command": "node build-site.mjs" },
+  "main": "relay/src/index.js",
+  "build": { "command": "node relay/build-site.mjs" },
   "compatibility_date": "2026-12-23",
-  // The static site is served from ./site, which build-site.mjs copies from web/. Requests that match
+  // The static site is served from relay/site, which build-site.mjs copies from web/. Requests that match
   // a file never invoke the Worker (and are free and unlimited on the free plan).
   // Only unmatched paths, such as /v1/*, reach the Worker.
   "assets": {
-    "directory": "./site",
+    "directory": "./relay/site",
     "binding": "ASSETS",
     "not_found_handling": "none"
   },

@@ -767,6 +767,7 @@ def apply_settings(d):
     return found
 
 
+LAN = os.environ.get('BOARD_LAN') == '1'  # home servers: let every device on the network see the board, not just this one
 FAILS = {'n': 0, 'until': 0}
 SHOWN = {'at': time.monotonic()}  # when the screen last asked for data; kiosk.sh restarts a stuck browser
 
@@ -780,7 +781,7 @@ class H(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=HERE, **k)
 
     def local(self):
-        return self.client_address[0] == '127.0.0.1'
+        return LAN or self.client_address[0] == '127.0.0.1'
 
     def send_json(self, obj, status=200):
         body = json.dumps(obj).encode()
@@ -807,7 +808,11 @@ class H(SimpleHTTPRequestHandler):
             return self.send_error(403, 'Open /setup instead')
         if path == '/state.json':
             SHOWN['at'] = time.monotonic()
-            return self.send_json(snapshot())
+            s = snapshot()
+            host = self.headers.get('Host') or ''
+            if LAN and 'setup' in s and re.fullmatch(r'[\w.\-\[\]:]{1,100}', host):
+                s['setup']['url'] = f'http://{host}/setup'  # inside a container our own address means nothing to the viewer
+            return self.send_json(s)
         if path == '/shown':
             return self.send_json(int(time.monotonic() - SHOWN['at']))
         if path == '/setup':
@@ -861,6 +866,8 @@ class H(SimpleHTTPRequestHandler):
 START = time.time()
 if __name__ == '__main__':
     load_config()
+    if '--code' in sys.argv and LAN:
+        sys.exit(print(f"Add /setup to your board's address. Code {CFG['code']}"))
     if '--code' in sys.argv:
         sys.exit(print(f"http://{lan_ip()}:{CFG['port']}/setup  code {CFG['code']}"))
     for f in (poll_planes, poll_sports, poll_weather, poll_news):

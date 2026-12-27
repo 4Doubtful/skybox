@@ -1,0 +1,8 @@
+services:
+  skybox:
+    image: ghcr.io/4doubtful/skybox
+    ports: ["8090:8090"]
+    volumes: ["skybox:/data"]
+    restart: unless-stopped
+volumes:
+  skybox:

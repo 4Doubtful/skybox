@@ -36,7 +36,7 @@ News is off until you choose a source in Settings: NPR, BBC, ESPN, AVweb or loca
 
 On a Raspberry Pi, open the setup page and choose **Change the colors, font and pages**. To share a design, copy its code and send it. Anyone can paste it into their own design page. A design only holds choices about the look, so it can't run code and never contains your address or teams.
 
-## Set it up
+## Raspberry Pi
 
 You need a Raspberry Pi 4 or 5 with Raspberry Pi OS (64-bit, with desktop), connected to Wi-Fi, and a screen.
 
@@ -52,6 +52,29 @@ To change something later, open the same page again. `python3 app.py --code` pri
 
 **Just want to look?** On any computer with Python 3.9 or newer, run `python3 app.py` and open `http://127.0.0.1:8090/?demo=plane`. Other samples are `football`, `golf`, `baseball`, `two`, `three`, `clock` and `night`. On Windows, also run `pip install tzdata`.
 
+## Host your own website
+
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/4Doubtful/skybox) makes a copy in your own Cloudflare and GitHub accounts and gives it an address. Cloudflare's free plan is enough for a household. Your copy doesn't update by itself.
+
+To do it by hand instead, see [relay](relay/README.md).
+
+## Docker
+
+For a home server or any computer that stays on:
+
+```bash
+docker run -d --name skybox --restart unless-stopped -p 8090:8090 -v skybox:/data ghcr.io/4doubtful/skybox
+```
+
+Open `http://YOUR-SERVER:8090` on any screen in the house. It shows a setup address and a 6-digit code. Every screen shows the same board.
+
+- **Change settings later:** add `/setup` to the address. `docker exec skybox python app.py --code` shows the code.
+- **Update:** `docker pull ghcr.io/4doubtful/skybox && docker rm -f skybox`, then run the first command again. Your settings are kept.
+- **Compose:** use [compose.yaml](compose.yaml).
+- **Build it yourself:** `docker build -t skybox https://github.com/4Doubtful/skybox.git`
+
+Anyone on your network can see the board, which hints at where you live. Don't open the port to the internet.
+
 ## Other ways to use it
 
 - **Website:** the same board in any phone or computer browser, with your settings kept in that browser. It needs the small relay in [relay](relay/README.md). There is no public address yet.
@@ -64,7 +87,8 @@ To change something later, open the same page again. `python3 app.py --code` pri
 New, and honest about it:
 
 - **Raspberry Pi:** the installer is tested on GitHub's ARM machines with stand-ins for the Pi's own settings tool and browser. Recovery from a crashed page, browser or app is tested with Raspberry Pi OS's real browser and window system on a Pi 5. A full install on a fresh Pi and a real power cut are not tested yet.
-- **Website:** tested in Cloudflare's local runtime with live data, not deployed.
+- **Website:** tested in Cloudflare's local runtime with live data, not deployed. The Deploy to Cloudflare button has not been tried with a real account yet.
+- **Docker:** tested on GitHub's Intel and ARM machines, not on a NAS.
 - **Wallpapers:** tested in a browser with simulated settings, not in the real apps.
 - **Scores:** college football and the Premier League have been watched live. The other sports have been checked with saved or sample scores. NBA and NHL games show only when they are on national TV, in the playoffs, or include one of your teams.
 
@@ -75,7 +99,7 @@ Bug reports are welcome.
 - Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/skybox/config.json` on the device.
 - On the website, your spot stays in your browser. The relay sees it, rounded to about half a mile, when it looks for planes, and does not log it.
 - The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.lol and Open-Meteo.
-- Other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.
+- On a Raspberry Pi, other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.
 
 ## Where the data comes from
 
