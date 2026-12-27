@@ -43,7 +43,7 @@ body.hud:not(.port) #clk{top:702px!important}body.hud:not(.port) #fix .hr{top:66
 .side .hr,.hudt .hr{margin:22px 0}.holo{filter:url(#holo);mix-blend-mode:normal;display:block}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.trio b{display:block;font-weight:400;font-size:48px;width:max-content}.trio span.k{font-size:30px;color:var(--soft)}
 body.bare #fix .hr{display:none}#scope{display:block}
-#mine{position:fixed;right:16px;top:14px;z-index:9;padding:12px 18px;border-radius:8px;background:#a3201d;color:#fff;font:600 17px/1.2 system-ui,sans-serif;text-decoration:none}
+#mine{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:9;display:flex;align-items:center;justify-content:center;background:#a3201d;color:#fff;font:600 18px/1.2 system-ui,sans-serif;text-decoration:underline}
 html.night{background:#000}body.night #night{display:block}
 /* hosted-only controls: a tap or click shows them for a few seconds */
 #ctl{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:50;font-family:system-ui,sans-serif}
@@ -295,7 +295,7 @@ function mine(){const pad={compact:10,normal:20,roomy:34}[DES.gap];
 
 let newsAt=0;
 const pages=()=>{if(S.setup)return[{k:'setup'}];const far=DES.pages.includes('radar')&&S.radar?[{k:'radar'}]:[];if(DES.layout)return[{k:'mine'},...far];const a=[];for(const p of DES.pages){if(p=='radar')a.push(...far);else if(p=='sports')a.push(...S.sports.map(s=>({k:s.kind,s})));else if(p=='clock')a.push({k:'clock'});else if(p=='news'){if(S.news&&S.news.length)a.push({k:'news',s:S.news[newsAt%S.news.length]})}else if(S.planes.length)a.push({k:'plane'})}return a.length?a:[{k:'clock'}]};
-const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight;
+const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight-(TRY?56:0);
 const port=()=>vh()>vw()*1.2;
 const K=()=>port()?vw()/780:Math.min(vw()/1280,vh()/800);
 function fit(){pg.querySelectorAll('[data-box]').forEach(e=>{let s=parseFloat(e.style.fontSize);while(s>30&&e.offsetHeight>+e.dataset.box)e.style.fontSize=(s-=4)+'px'});pg.querySelectorAll('[data-fit]').forEach(e=>{const m=+e.dataset.fit,w=Math.max(e.scrollWidth,e.offsetWidth);if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w+'px'});
