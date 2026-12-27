@@ -74,6 +74,11 @@ export async function fetchText(urlString, options = {}) {
 
   if (!res.ok) {
     const retryAfter = parseRetryAfter(res.headers?.get?.('retry-after'));
+    if (res.status === 401 || res.status === 403) {
+      const err = new UpstreamHttpError(res.status, retryAfter);
+      err.detail = (await res.text().catch(() => '')).slice(0, 300); // says why, for the log only
+      throw err;
+    }
     try {
       await res.body?.cancel?.();
     } catch {

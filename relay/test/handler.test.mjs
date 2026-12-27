@@ -524,3 +524,11 @@ test('planes: a pasted key is tidied, and a rejected one does not take the plane
   assert.ok((await load(false)(40.6, -73.8, 250)).ac.length > 0);
   assert.deepEqual(sent, ['abc-123', 'abc-123', undefined]);
 });
+
+test('planes: with a refused key the worker asks from its own data centre again', async () => {
+  const env = { ADSB_KEY: 'abc', PLANE_HUB: { idFromName: (n) => n, get: (n) => ({ fetch: async () => (n === 'planes' ? new Response(null, { status: 424 }) : Response.json(null)) }) } };
+  const sent = [];
+  const w = createWorker({ now: () => NOW, cacheApi: null, sleep: async () => {}, fetchImpl: async (u, init) => { sent.push(init.headers['x-api-key']); return jsonResponse(fixture('adsb_jfk.json')); } });
+  assert.equal((await w(req('/v1/planes?lat=40.64&lon=-73.78&nm=30'), env)).status, 200);
+  assert.deepEqual(sent, [undefined]);
+});

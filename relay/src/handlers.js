@@ -69,7 +69,7 @@ function planesError(err) {
  * Asks adsb.lol, which allows 500 requests a day for each address without a key. Cloudflare's addresses are shared
  * with other sites, so without ADSB_KEY, a secret, some requests are refused and it is worth asking again soon.
  */
-export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function planeLoader({ env, fetchImpl, onRejected, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   // Pasted keys pick up spaces, quotes or the header name.
   let key = String((env && env.ADSB_KEY) || '').replace(/^\s*x-api-key\s*:/i, '').replace(/[\s"'`]/g, '');
   return async (lat, lon, nm) => {
@@ -88,7 +88,8 @@ export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) =>
     try {
       raw = await ask().catch(async (err) => {
         if (key && err instanceof UpstreamHttpError && (err.status === 401 || err.status === 403)) {
-          console.warn(`ADSB_KEY was rejected (${err.status}, ${key.length} characters); carrying on without it`);
+          console.warn(`ADSB_KEY was rejected (${err.status}): ${String(err.detail || '').replaceAll(key, '[key]')}`);
+          if (onRejected) onRejected();
           key = '';
           return ask();
         }
@@ -134,7 +135,8 @@ async function shareCopy(env, key, copy) {
 export class PlaneHub {
   constructor(state, env) {
     this.storage = state.storage;
-    this.hub = createPlaneHub({ load: planeLoader({ env, fetchImpl: (...args) => fetch(...args) }) });
+    this.reset = () => { this.hub = createPlaneHub({ load: planeLoader({ env, fetchImpl: (...args) => fetch(...args), onRejected: () => { this.rejected = Date.now(); } }) }); };
+    this.reset();
   }
 
   async fetch(request) {
@@ -145,6 +147,9 @@ export class PlaneHub {
       await this.storage.put(q.get('area'), await request.json());
       return new Response(null, { status: 204 });
     }
+    // A refused key is no use here: the worker goes back to asking from each data centre, and the key is tried again later.
+    if (this.rejected && Date.now() - this.rejected < 600_000) return new Response(null, { status: 424 });
+    if (this.rejected) { this.rejected = 0; this.reset(); }
     try {
       return Response.json({ ac: await this.hub.near(Number(q.get('lat')), Number(q.get('lon')), Number(q.get('nm'))) });
     } catch (err) {
@@ -169,11 +174,13 @@ export function createWorker(deps = {}) {
     try {
       if (env && env.ADSB_KEY && env.PLANE_HUB) {
         const res = await env.PLANE_HUB.get(env.PLANE_HUB.idFromName('planes')).fetch(`https://hub.invalid/?lat=${lat}&lon=${lon}&nm=${nm}`);
-        const wait = res.headers.get('Retry-After');
-        return jsonResponse(await res.json(), res.status, wait ? { 'Retry-After': wait } : {});
+        if (res.status !== 424) {
+          const wait = res.headers.get('Retry-After');
+          return jsonResponse(await res.json(), res.status, wait ? { 'Retry-After': wait } : {});
+        }
       }
       const area = areaOf(lat, lon);
-      const load = planeLoader({ env, fetchImpl, sleep: deps.sleep });
+      const load = planeLoader({ env: env && env.PLANE_HUB ? null : env, fetchImpl, sleep: deps.sleep });
       const result = await cache.getOrFetch(`area:${area.key}`, {
         ttlMs: TTL.planes,
         staleMs: STALE.planes,
