@@ -1,5 +1,6 @@
 import {
   ADS_BASE,
+  FI_BASE,
   ESPN_BASE,
   GEOCODE_LIMIT_PER_MINUTE,
   MAX_GEOCODE_BODY,
@@ -65,38 +66,53 @@ function planesError(err) {
   return jsonResponse({ error: 'Aircraft data is not available right now.' }, 502);
 }
 
-/** Asks adsb.lol. ADSB_KEY, a secret, raises the daily limit; without it the limit belongs to a shared Cloudflare address. */
-export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+/**
+ * Asks one plane feed and falls back to the other. adsb.fi allows one request a second, so requests queue 1.1 s apart.
+ * adsb.lol allows 500 a day without a key; ADSB_KEY, a secret, raises that and puts adsb.lol first.
+ */
+export function planeLoader({ env, fetchImpl, now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const key = env && env.ADSB_KEY;
-  return async (lat, lon, nm) => {
+  const fi = { url: (lat, lon, nm) => `${FI_BASE}/v3/lat/${lat}/lon/${lon}/dist/${nm}`, gap: 1100, next: 0, closed: 0 };
+  const lol = { url: (lat, lon, nm) => `${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, gap: 0, next: 0, closed: 0, key };
+  const feeds = key ? [lol, fi] : [fi, lol];
+
+  async function ask(feed, lat, lon, nm) {
+    const t = now();
+    const at = Math.max(t, feed.next);
+    feed.next = at + feed.gap;
+    if (at > t) await sleep(at - t);
     let left = null;
     let reset = null;
-    const ask = () => fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, {
+    const raw = await fetchJson(feed.url(lat, lon, nm), {
       fetchImpl,
-      extraHeaders: key ? { 'x-api-key': key } : {},
+      extraHeaders: feed.key ? { 'x-api-key': feed.key } : {},
       onHeaders: (h) => {
         const n = (k) => (/^\d+$/.test(h.get(k) || '') ? Number(h.get(k)) : null);
-        if (key) { left = n('x-ratelimit-remaining'); reset = n('x-ratelimit-reset'); }
+        if (feed.key) { left = n('x-ratelimit-remaining'); reset = n('x-ratelimit-reset'); }
       },
     });
-    let raw;
-    try {
-      try {
-        raw = await ask();
-      } catch (err) {
-        // Without a key the next request may leave from another address, so ask once more.
-        if (key || !(err instanceof UpstreamHttpError && err.status === 429)) throw err;
-        await sleep(1200);
-        raw = await ask();
-      }
-    } catch (err) {
-      if (!(err instanceof UpstreamHttpError && err.status === 429)) throw err;
-      const busy = new HttpError(503, 'Plane data is busy right now. Try again shortly.');
-      busy.wait = key ? Math.min(3600, Math.max(30, err.retryAfter ?? 60)) : Math.min(60, Math.max(15, err.retryAfter ?? 15));
-      throw busy;
-    }
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.ac)) throw new UpstreamFormatError();
     return { ac: trimPlanes(raw.ac), left, reset };
+  }
+
+  return async (lat, lon, nm) => {
+    let last = null;
+    for (const feed of feeds) {
+      if (now() < feed.closed || feed.next - now() > 8000) continue; // resting, or its queue is too long
+      try {
+        return await ask(feed, lat, lon, nm);
+      } catch (err) {
+        last = err;
+        if (err instanceof UpstreamHttpError && (err.status === 429 || err.status === 403)) {
+          console.warn(`planes: ${feed === fi ? 'adsb.fi' : 'adsb.lol'} answered ${err.status}`);
+          feed.closed = now() + Math.min(feed.key ? 3600 : 300, Math.max(30, err.retryAfter ?? 30)) * 1000;
+        }
+      }
+    }
+    if (last && !(last instanceof UpstreamHttpError && last.status === 429)) throw last;
+    const busy = new HttpError(503, 'Plane data is busy right now. Try again shortly.');
+    busy.wait = Math.max(5, Math.ceil((Math.min(...feeds.map((f) => Math.max(f.closed, f.next))) - now()) / 1000));
+    throw busy;
   };
 }
 
@@ -138,7 +154,7 @@ export function createWorker(deps = {}) {
         waitUntil: ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined,
         producer: async () => {
           if (!env || !env.PLANE_HUB) {
-            ownHub ||= createPlaneHub({ now, load: planeLoader({ env, fetchImpl, sleep: deps.sleep }) });
+            ownHub ||= createPlaneHub({ now, load: planeLoader({ env, fetchImpl, now, sleep: deps.sleep }) });
             return { ac: await ownHub.near(lat, lon, nm) };
           }
           const res = await env.PLANE_HUB.get(env.PLANE_HUB.idFromName('planes')).fetch(`https://hub.invalid/?lat=${lat}&lon=${lon}&nm=${nm}`);

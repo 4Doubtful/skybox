@@ -4,6 +4,7 @@ export const PROJECT_URL = 'https://github.com/4Doubtful/skybox';
 export const USER_AGENT = `skybox-relay/1.0 (+${PROJECT_URL})`;
 
 export const UPSTREAM_HOSTS = new Set([
+  'opendata.adsb.fi',
   'api.adsb.lol',
   'site.api.espn.com',
   'geocoding.geo.census.gov',
@@ -18,6 +19,7 @@ export const UPSTREAM_HOSTS = new Set([
 export const UPSTREAM_TIMEOUT_MS = 8000;
 
 export const ADS_BASE = 'https://api.adsb.lol';
+export const FI_BASE = 'https://opendata.adsb.fi/api';
 export const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 export const CENSUS_URL = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 export const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
