@@ -13,6 +13,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #msg{margin-top:16px;font-weight:600;min-height:1.5em}.bad{color:#a3201d}[hidden]{display:none!important}
 .hero{width:100%;height:auto;mix-blend-mode:multiply;margin:0 0 18px}details{margin-top:34px;border-top:1px solid #d9cfba;padding-top:18px}summary{font:400 24px/1.2 D;cursor:pointer}details p{margin-top:12px}textarea{width:100%;height:96px;font:14px/1.4 monospace;padding:10px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit}footer{margin-top:40px;font-size:15px;color:#5a5145}footer a{color:inherit}
 .try{display:block;text-align:center;padding:13px 18px;border-radius:8px;border:1.5px solid #1b1814;color:inherit;text-decoration:none}
+.time{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #d9cfba}.time span:first-child{flex:1}.time input{width:96px!important;flex:none}.hit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #d9cfba;border-radius:0;padding:11px 4px}.hit b{display:block;font-weight:600}.hit span{font-size:15px;color:#5a5145}.hit:disabled{opacity:.6;cursor:default}#hits .none{padding:10px 4px;margin:0}
 </style>
 <main><img class=hero src="art/narrow.png" alt=""><h1>What’s flying over your house?</h1><p>A calm board with the planes overhead and the big game’s score. Leave it open on a phone, tablet or computer.</p><p><a class=try href="index.html?demo=try">Try a sample board</a></p>
 <form id=f>
@@ -23,13 +24,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <label>Radar of every flight nearby<select id=radar><option value=0>Off<option value=5>Within 5 miles<option value=10>Within 10 miles<option value=25>Within 25 miles<option value=50>Within 50 miles<option value=100>Within 100 miles</select></label>
 <h2>Sports</h2><p>Turn them all off for planes only.</p><div id=sports></div>
 <div id=fav><h2>Favorite teams</h2><p>The first team always gets the top spot.</p><div id=teams></div>
-<div style="margin-top:14px"><select id=ts aria-label="Sport"></select></div><div class=row style="margin-top:10px"><select id=tn aria-label="Team"></select><button type=button id=add style="flex:0 0 auto">Add</button></div></div>
+<input type=text id=tq autocomplete=off autocapitalize=off spellcheck=false placeholder="Search every sport, like Georgia or Braves" aria-label="Search for a team" style="margin-top:14px"><div id=hits aria-live=polite></div></div>
 <h2>News</h2><p>Off unless you choose a source. Headlines can be grim.</p><div id=news></div><label id=placebox hidden style="margin-top:12px">Town for local news<input type=text id=news_place maxlength=60 placeholder="Town, state"></label>
+<h2>Screen times</h2><p>How many seconds each screen stays up, from 5 to 600.</p><div id=times></div>
 <h2>Night clock</h2><p>Shows only a dim clock.</p><div class=row><label>From<select id=night_start></select></label><label>Until<select id=night_end></select></label></div>
 <button class=go id=go>Show my board</button></form><p style="margin-top:22px"><a href="design.html" style="color:#a3201d;font-weight:600">Change the colors, font and pages</a></p><div id=msg role=status></div>
 <p><a href="get.html" style="color:#a3201d;font-weight:600">Get Skybox on your device</a></p>
 <footer>Planes: <a href="https://adsb.lol">adsb.lol</a> (ODbL). Routes: <a href="https://www.adsbdb.com">adsbdb</a>. Weather: <a href="https://open-meteo.com">Open-Meteo</a>. Address lookup: US Census and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Scores come from an unofficial ESPN feed. Headlines: NPR, BBC, ESPN, AVweb and Google News. <a href="https://github.com/4Doubtful/skybox">Free and open source</a>. <a href="privacy.html">Privacy and credits</a>.</footer></main>
-<script src="config.js"></script><script src="engine.js"></script><script src="design.js"></script>
+<script src="config.js"></script><script src="engine.js"></script><script src="design.js"></script><script src="settings.js"></script>
 <script>
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES=BoardEngine.SPORTS;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -39,9 +41,9 @@ const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=document.createElement('div');d.className='team';const s=document.createElement('span');s.textContent=(i+1)+'. '+t;d.append(s);
  const b=(x,l,f)=>{const e=document.createElement('button');e.type='button';e.textContent=x;e.setAttribute('aria-label',l+' '+t);e.onclick=()=>{f();drawTeams()};d.append(e)};
  if(i)b('↑','Move up',()=>{[teams[i-1],teams[i]]=[teams[i],teams[i-1]]});b('✕','Remove',()=>teams.splice(i,1));return d}))}
-async function loadTeams(){const k=$('ts').value;$('tn').replaceChildren(new Option('Loading…',''));$('add').disabled=true;
- try{const l=await BoardEngine.teams(k,{relay});if(k!=$('ts').value)return;$('tn').replaceChildren(...l.map(t=>new Option(t)));$('add').disabled=false}catch(e){if(k==$('ts').value)$('tn').replaceChildren(new Option('Teams are not available right now',''))}}
-for(const k in NAMES){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(Array.isArray(S.sports)?S.sports:BoardEngine.DEFAULT_SPORTS).includes(k);l.append(c,NAMES[k]);$('sports').append(l);if(BoardEngine.TEAM_SPORTS.includes(k))$('ts').add(new Option(NAMES[k],k))}
+const addTeam=(t,keys)=>{if(teams.length>=8)return 'That’s the most, 8 teams. Remove one first.';teams.push(t);drawTeams();
+ const boxes=keys.map(k=>document.querySelector(`#sports input[value="${k}"]`)).filter(Boolean);if(boxes.length&&!boxes.some(b=>b.checked)){boxes[0].checked=true;return `Added ${t} and turned on ${NAMES[boxes[0].value]}.`}return `Added ${t}.`};
+for(const k in NAMES){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=(Array.isArray(S.sports)?S.sports:BoardEngine.DEFAULT_SPORTS).includes(k);l.append(c,NAMES[k]);$('sports').append(l)}
 const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(c=>c.value);
 function place(){const on=picked('news').includes('local');$('placebox').hidden=!on;$('news_place').required=on}
 for(const k in BoardEngine.NEWS){const l=document.createElement('label');l.className='ck';const c=document.createElement('input');c.type='checkbox';c.value=k;c.checked=Array.isArray(S.news)&&S.news.includes(k);c.onchange=place;l.append(c,BoardEngine.NEWS[k]);$('news').append(l)}
@@ -50,13 +52,12 @@ for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id
 if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
 const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
 {const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:0}
-needAddress();drawTeams();loadTeams();
-$('ts').onchange=loadTeams;$('add').onclick=()=>{const t=$('tn').value;if(t&&!teams.includes(t)&&teams.length<8){teams.push(t);drawTeams()}};
+needAddress();drawTeams();const setTimes=SkyboxForm.times($('times'),design);SkyboxForm.search({input:$('tq'),list:$('hits'),names:NAMES,sports:BoardEngine.TEAM_SPORTS,load:k=>BoardEngine.teams(k,{relay}),has:t=>teams.includes(t),add:addTeam});
 if(!navigator.geolocation)$('here').hidden=true;
 $('here').onclick=()=>{say('Finding you…');navigator.geolocation.getCurrentPosition(async p=>{const r=x=>Math.round(x*1000)/1000;spot={lat:r(p.coords.latitude),lon:r(p.coords.longitude),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};$('address').value='';needAddress();say('Got your location.')},()=>say('Your location was not shared. Type an address instead.',1),{timeout:15000,maximumAge:600000})};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('One moment…');try{const a=$('address').value.trim();
  if(a){const g=await BoardEngine.geocode(a,{relay});spot={lat:g.lat,lon:g.lon,tz:g.tz}}
- {const x=SkyboxDesign.clean(design);const far=+$('radar').value;if((x.pages.includes('radar')?x.radarMi:0)!=far){if(!far)x.pages=x.pages.filter(p=>p!='radar');else{x.radarMi=far;if(!x.pages.includes('radar'))x.pages.push('radar')}design=SkyboxDesign.clean(x)}}
+ {const x=SkyboxDesign.clean(design);const far=+$('radar').value;if((x.pages.includes('radar')?x.radarMi:0)!=far){if(!far)x.pages=x.pages.filter(p=>p!='radar');else{x.radarMi=far;if(!x.pages.includes('radar'))x.pages.push('radar')}design=SkyboxDesign.clean(x)}if(setTimes(x))design=SkyboxDesign.clean(x)}
  localStorage.setItem(KEY,JSON.stringify({...spot,radius_mi:+$('radius_mi').value,sports:picked('sports'),news:picked('news'),news_place:$('news_place').value.trim(),teams,night_start:+$('night_start').value,night_end:+$('night_end').value,design}));
  location.href='index.html'}catch(e){say(e.message||'Something went wrong. Try again.',1)}$('go').disabled=false};
 </script>

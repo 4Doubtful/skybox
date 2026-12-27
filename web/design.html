@@ -100,14 +100,14 @@ function draw(){
  const order=[...d.pages,...Object.keys(SD.PAGES).filter(k=>!d.pages.includes(k))];
  $('pages').replaceChildren(...order.map(k=>{const on=d.pages.includes(k),i=d.pages.indexOf(k),n=SD.PAGES[k];
   const c=make('input',{type:'checkbox',checked:on,id:'p-'+k,onchange(){if(!c.checked&&d.pages.length==1){c.checked=true;return say('Keep at least one page.')}d.pages=c.checked?[...d.pages,k]:d.pages.filter(x=>x!=k);change()}});
-  const s=secs(k);s.setAttribute('aria-label',n+' stays up for');
+  const s=secs(k);s.firstChild.setAttribute('aria-label',n+' stays up for');
   const row=make('div',{className:'line'},c,make('label',{htmlFor:'p-'+k,textContent:n}));
   if(on){row.append(s);if(i){const u=make('button',{type:'button',textContent:'↑',onclick(){[d.pages[i-1],d.pages[i]]=[d.pages[i],d.pages[i-1]];change()}});u.setAttribute('aria-label','Move '+n+' up');row.append(u)}}
   return row}));
  $('extras').replaceChildren(...[['corner','Small clock in the corner'],['weather','Weather'],['strip','Extra line at the bottom']].map(([k,n])=>{const c=make('input',{type:'checkbox',checked:d[k],id:'x-'+k,onchange(){d[k]=c.checked;change()}});return make('div',{className:'line'},c,make('label',{htmlFor:'x-'+k,textContent:n}))}));
  if($('name').value!==d.name&&document.activeElement!==$('name'))$('name').value=d.name}
 function pick(id,key,opts){$(id).replaceChildren(...opts.map(([k,n])=>{const b=make('button',{type:'button',textContent:n,onclick(){d[key]=k;change()}});b.setAttribute('aria-pressed',d[key]==k);return b}))}
-function secs(k){const s=make('select',{id:'t-'+k,onchange(){d.secs[k]=+s.value;change()}});for(const v of[...new Set([5,8,10,12,14,20,30,60,120,d.secs[k]])].sort((a,b)=>a-b))s.add(new Option(v+' sec',v));s.value=d.secs[k];return s}
+function secs(k){const s=make('input',{type:'number',min:SD.SECS[0],max:SD.SECS[1],step:1,value:d.secs[k],id:'t-'+k,onchange(){d.secs[k]=Math.min(SD.SECS[1],Math.max(SD.SECS[0],Math.round(+s.value)||d.secs[k]));change()}});s.style.cssText='flex:0 0 84px;width:84px;font:inherit;padding:8px;border:1.5px solid #b9ad97;border-radius:8px;background:#fffaf0;color:inherit';return make('span',{style:'display:flex;align-items:center;gap:6px;flex:0 0 auto'},s,'sec')}
 // ---------- arranging ----------
 let sel='',kept=null;
 const find=k=>d.layout.find(p=>p[0]==k);

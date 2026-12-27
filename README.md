@@ -24,7 +24,7 @@ It fades between pages by itself. There is nothing to press, no account and no A
 |---|---|
 | ![Dark](docs/dark.png) | ![Ballpark](docs/ballpark.png) |
 
-The design page has seven looks to start from, including a heads-up display with one big dial, and lets you change the colors, font, text size, which pages show, their order and how long each stays up. It previews as you go and warns you when colors are hard to read.
+The design page has seven looks to start from, including a heads-up display with one big dial, and lets you change the colors, font, text size, which pages show, their order and how long each stays up (5 seconds to 10 minutes). It previews as you go and warns you when colors are hard to read.
 
 Numbers can have their own font, size and color, and units can be feet and miles or meters and kilometers, °F or °C, 12- or 24-hour. Choose **Arrange my own** to put scores, planes, the clock, weather and news on one screen and drag them where you want.
 

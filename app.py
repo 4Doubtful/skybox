@@ -39,7 +39,7 @@ def clean_design(d):
         out['pages'] = [p for p in PAGES if p in d['pages']]
         out['pages'].sort(key=d['pages'].index)
     if isinstance(d.get('secs'), dict):
-        out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 120}
+        out['secs'] = {k: d['secs'][k] for k in PAGES if type(d['secs'].get(k)) is int and 5 <= d['secs'][k] <= 600}
     out.update({k: d[k] for k in ('weather', 'corner', 'strip', 'clock24', 'metric', 'celsius', 'lines', 'logos') if isinstance(d.get(k), bool)})
     if type(d.get('radarMi')) is int and d['radarMi'] in RADAR:
         out['radarMi'] = d['radarMi']
@@ -803,7 +803,7 @@ class H(SimpleHTTPRequestHandler):
 
     def allowed(self, path):
         # the design page previews the board with sample data, so it needs these plain files, never /state.json
-        return self.local() or path in ('/setup', '/setup.html', '/design', '/design.html', '/design.js', '/index.html', '/config.js', '/engine.js',
+        return self.local() or path in ('/setup', '/setup.html', '/design', '/design.html', '/design.js', '/settings.js', '/index.html', '/config.js', '/engine.js',
                                         '/demos.json') or bool(re.fullmatch(r'/(fonts|art)/[\w-]+\.(ttf|woff2|png)', path))
 
     def do_HEAD(self):
