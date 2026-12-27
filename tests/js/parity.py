@@ -38,7 +38,7 @@ app.get_text = get_text
 
 
 def get(url):
-    if 'adsb.lol' in url: return {'ac': d['planes']}
+    if 'adsb.fi/' in url: return {'ac': d['planes']}
     if '/callsign/' in url: return {'response': {'flightroute': d['routes'].get(url.rsplit('/', 1)[1])}}
     if '/aircraft/' in url: return {'response': {'aircraft': {'manufacturer': 'CIRRUS DESIGN'}}}
     if 'open-meteo' in url: return {'current': {'temperature_2m': 44.5, 'weather_code': 45}}
@@ -54,11 +54,12 @@ app.time.sleep = stop
 app.WAKE.wait = stop
 app.NEWS_WAKE.wait = stop
 app.clock_ok = lambda: True
+night, app.is_night = app.is_night, lambda: False
 for poll in (app.poll_planes, app.poll_sports, app.poll_weather, app.poll_news):
     try:
         poll()
     except Done:
         pass
-app.START = d['now'] - 1000
+app.START, app.is_night = d['now'] - 1000, night
 print(json.dumps({'route_ok': [app.route_ok(*c) for c in d['route_cases']], 'when': [app.when_text(app.parse_dt(s)) for s in d['dates']],
                   'state': app.snapshot()}))

@@ -114,5 +114,51 @@ class Feeds(unittest.TestCase):
         self.assertEqual(app.usable({'events': None}), [])
 
 
+class PlaneFeeds(unittest.TestCase):
+    def run_day(self, answer, seconds=86400):
+        feeds = [dict(f, next=0, day=0, used=0) for f in app.PLANE_FEEDS]
+        for f in feeds:
+            f.pop('ok', None)
+        clock, asked, got = [86400 * 20000.0], [], 0
+        real_time, real_get, err = app.time.time, app.get, sys.stderr
+
+        def get(url):
+            host = url.split('/')[2]
+            asked.append((clock[0], host))
+            return answer(host)
+        app.time.time, app.get, sys.stderr = lambda: clock[0], get, open(os.devnull, 'w')
+        try:
+            for _ in range(seconds):
+                try:
+                    got += app.fetch_planes(20, feeds) is not None
+                except Exception:
+                    pass
+                clock[0] += 1
+        finally:
+            sys.stderr.close()
+            app.time.time, app.get, sys.stderr = real_time, real_get, err
+        return asked, got
+
+    def test_first_feed_alone_when_it_works(self):
+        asked, got = self.run_day(lambda host: {'ac': []})
+        self.assertEqual({h for _, h in asked}, {'opendata.adsb.fi'})
+        self.assertEqual(got, 86400 // 15)
+
+    def test_backup_stays_under_its_daily_limit(self):
+        def answer(host):
+            if 'adsb.fi' in host:
+                raise OSError('down')
+            return {'ac': []}
+        asked, got = self.run_day(answer)
+        lol = [t for t, h in asked if 'lol' in h]
+        self.assertEqual(len(lol), 480)
+        self.assertGreaterEqual(min(b - a for a, b in zip(lol, lol[1:])), 60)
+
+    def test_retry_after_is_obeyed(self):
+        def answer(host):
+            raise app.urllib.error.HTTPError('x', 429, 'slow down', {'Retry-After': '3600'}, None)
+        asked, got = self.run_day(answer, 7100)
+        self.assertEqual((len(asked), got), (4, 0))
+
 if __name__ == '__main__':
     unittest.main()

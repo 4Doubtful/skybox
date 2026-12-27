@@ -24,12 +24,21 @@ class RelayTest {
     @Test fun planesKeepPositionAndDropTheRest() {
         var asked = ""
         val reply = Relay { asked = it; saved("adsb_jfk") }.handle("GET", "/v1/planes", mapOf("lat" to "40.64", "lon" to "-73.78", "nm" to "12"))
-        assertEquals("https://api.adsb.lol/v2/point/40.64/-73.78/12", asked)
+        assertEquals("https://opendata.adsb.fi/api/v3/lat/40.64/lon/-73.78/dist/12", asked)
         val ac = reply.body.getJSONArray("ac")
         val raw = JSONObject(saved("adsb_jfk")).getJSONArray("ac")
         assertTrue(ac.length() > 0)
         assertEquals(raw.getJSONObject(0).getDouble("lat"), ac.getJSONObject(0).getDouble("lat"), 0.0001)
         for (key in ac.getJSONObject(0).keys()) assertTrue(key, key in RelayRules.PLANE_FIELDS)
+    }
+
+    @Test fun planesFallBackToTheSecondFeed() {
+        val asked = mutableListOf<String>()
+        val reply = Relay { asked += it; if ("adsb.fi" in it) throw java.io.IOException("down") else saved("adsb_jfk") }
+            .handle("GET", "/v1/planes", mapOf("lat" to "40.64", "lon" to "-73.78", "nm" to "12"))
+        assertEquals(200, reply.status)
+        assertEquals("https://api.adsb.lol/v2/point/40.64/-73.78/12", asked.last())
+        assertEquals(2, asked.size)
     }
 
     @Test fun scoresAndTeams() {

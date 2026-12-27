@@ -27,6 +27,7 @@ data class GeoPoint(val lat: Double, val lon: Double, val label: String)
 object RelayRules {
     /** The only upstream hosts this app may talk to. */
     val ALLOWED_HOSTS = setOf(
+        "opendata.adsb.fi",
         "api.adsb.lol",
         "site.api.espn.com",
         "geocoding.geo.census.gov",
@@ -170,8 +171,11 @@ object RelayRules {
         return if (s == "-0") "0" else s
     }
 
-    fun planesUrl(q: PlaneQuery): String =
-        "https://api.adsb.lol/v2/point/${number(q.lat)}/${number(q.lon)}/${q.nm}"
+    /** Best first: adsb.fi allows a request a second for personal use, adsb.lol 500 a day. */
+    fun planesUrls(q: PlaneQuery): List<String> = listOf(
+        "https://opendata.adsb.fi/api/v3/lat/${number(q.lat)}/lon/${number(q.lon)}/dist/${q.nm}",
+        "https://api.adsb.lol/v2/point/${number(q.lat)}/${number(q.lon)}/${q.nm}",
+    )
 
     fun scoresUrl(sport: String, date: String): String = when (sport) {
         in FIELD_SPORTS -> ESPN + SPORT_PATHS.getValue(sport) + "/scoreboard"
@@ -466,8 +470,13 @@ class Relay(private val fetchText: (String) -> String) {
 
     private fun planes(query: Map<String, String>): JSONObject {
         val q = RelayRules.planesQuery(query["lat"], query["lon"], query["nm"])
-        val url = RelayRules.allow(RelayRules.planesUrl(q))
-        return RelayRules.trimPlanes(JSONObject(fetchText(url)))
+        val (first, backup) = RelayRules.planesUrls(q).map(RelayRules::allow)
+        val root = try {
+            JSONObject(fetchText(first))
+        } catch (e: Exception) {
+            JSONObject(fetchText(backup))
+        }
+        return RelayRules.trimPlanes(root)
     }
 
     private fun scores(query: Map<String, String>): JSONObject {

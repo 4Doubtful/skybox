@@ -90,6 +90,7 @@ export async function fetchText(urlString, options = {}) {
     throw new UpstreamFormatError('upstream response could not be read');
   }
   if (!text) throw new UpstreamFormatError('upstream response was empty');
+  options.onHeaders?.(res.headers);
   return text;
 }
 

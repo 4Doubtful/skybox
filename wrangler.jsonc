@@ -12,6 +12,9 @@
     "binding": "ASSETS",
     "not_found_handling": "none"
   },
+  // One shared object fetches planes for every visitor. See relay/src/planes.js.
+  "durable_objects": { "bindings": [{ "name": "PLANE_HUB", "class_name": "PlaneHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlaneHub"] }],
   // Basic geocode abuse limit, per Cloudflare location. The Worker also keeps
   // a small per-isolate fallback limit so local runs and Node tests behave.
   "ratelimits": [

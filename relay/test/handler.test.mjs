@@ -44,7 +44,7 @@ const planesRoute = (url) => {
   return undefined;
 };
 
-test('planes: trims, rounds, sets UA, caches for 10 seconds and shares the cache', async () => {
+test('planes: trims, rounds, sets UA and shares one area between neighbours', async () => {
   const h = setup(planesRoute);
   const res = await h.worker(req('/v1/planes?lat=40.641&lon=-73.781&nm=12'));
   assert.equal(res.status, 200);
@@ -62,7 +62,7 @@ test('planes: trims, rounds, sets UA, caches for 10 seconds and shares the cache
   }
 
   assert.equal(h.calls.length, 1);
-  assert.equal(h.calls[0].url, 'https://api.adsb.lol/v2/point/40.64/-73.78/12');
+  assert.match(h.calls[0].url, /^https:\/\/api\.adsb\.lol\/v2\/point\/[\d.-]+\/[\d.-]+\/250$/, 'one wide area, not the visitor\'s spot');
   assert.match(h.calls[0].init.headers['User-Agent'], /skybox-relay\/1\.0 \(\+https:\/\/github\.com\/4Doubtful\/skybox\)/);
   assert.equal(h.calls[0].init.redirect, 'manual');
   assert.ok(h.calls[0].init.signal);
@@ -73,13 +73,14 @@ test('planes: trims, rounds, sets UA, caches for 10 seconds and shares the cache
   assert.equal(again.headers.get('x-relay-cache'), 'hit');
   assert.equal(h.calls.length, 1);
 
-  // Still live at 9.999s, expired at 10s.
-  h.advance(9999);
-  assert.equal((await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'))).headers.get('x-relay-cache'), 'hit');
-  h.advance(2);
-  const fresh = await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
-  assert.equal(fresh.headers.get('x-relay-cache'), 'miss');
-  assert.equal(h.calls.length, 2);
+  // Another spot in the same area costs nothing more, even after the 10 second cache.
+  h.advance(20_000);
+  const near = await h.worker(req('/v1/planes?lat=40.9&lon=-73.5&nm=20'));
+  assert.equal(near.headers.get('x-relay-cache'), 'miss');
+  assert.equal(h.calls.length, 1);
+  h.advance(26_000);
+  await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
+  assert.equal(h.calls.length, 2, 'fetched again after 45 seconds');
 });
 
 test('planes: bad input is rejected without calling upstream', async () => {
@@ -110,10 +111,12 @@ test('planes: upstream failure never serves stale aircraft as live', async () =>
     return fixture('adsb_jfk.json');
   });
   assert.equal((await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'))).status, 200);
-  h.advance(11_000);
   fail = true;
+  h.advance(60_000);
+  assert.equal((await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'))).status, 200, 'one missed refresh does not blank the board');
+  h.advance(125_000);
   const res = await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
-  assert.equal(res.status, 502);
+  assert.equal(res.status, 503, 'three minutes is too old to show');
   const body = await res.json();
   assert.deepEqual(Object.keys(body), ['error']);
   assert.equal(res.headers.get('x-relay-stale'), null);
@@ -133,30 +136,30 @@ test('planes: adsb.lol 429 backs off instead of hammering the shared address', a
   const res = await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
   assert.equal(res.status, 503);
   assert.equal(res.headers.get('retry-after'), '45');
-  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls.length, 2, 'asked twice, from possibly different addresses');
 
   const second = await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
   assert.equal(second.status, 503);
-  assert.equal(h.calls.length, 1, 'no upstream call during backoff');
+  assert.equal(h.calls.length, 2, 'no upstream call during backoff');
   assert.equal(Number(second.headers.get('retry-after')) > 0, true);
 
   h.advance(46_000);
   const third = await h.worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'));
   assert.equal(third.status, 503);
-  assert.equal(h.calls.length, 2);
+  assert.equal(h.calls.length, 4);
 });
 
-test('planes: one refusal without a wait time is asked again, two are not', async () => {
-  for (const [refusals, status, calls] of [[1, 200, 2], [9, 503, 2]]) {
+test('planes: a refusal is asked again without a key, not with one', async () => {
+  for (const [env, status, calls] of [[{}, 200, 2], [{ ADSB_KEY: 'k' }, 503, 1]]) {
     let n = 0;
-    const slept = [];
+    const sent = [];
     const worker = createWorker({
-      now: () => NOW, cacheApi: null, sleep: async (ms) => { slept.push(ms); },
-      fetchImpl: async () => (++n <= refusals ? new Response('slow down', { status: 429 }) : jsonResponse({ ac: [] })),
+      now: () => NOW, cacheApi: null, sleep: async () => {},
+      fetchImpl: async (u, init) => { sent.push(init.headers['x-api-key']); return ++n <= 1 ? new Response('slow down', { status: 429 }) : jsonResponse({ ac: [] }); },
     });
-    assert.equal((await worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'))).status, status);
+    assert.equal((await worker(req('/v1/planes?lat=40.64&lon=-73.78&nm=12'), env)).status, status);
     assert.equal(n, calls);
-    assert.deepEqual(slept, [1200]);
+    assert.equal(sent[0], env.ADSB_KEY);
   }
 });
 

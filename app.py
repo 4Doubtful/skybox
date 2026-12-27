@@ -4,7 +4,7 @@
 Settings live in ~/.config/skybox/config.json and are written by the setup page.
 The street address is never stored, only rounded coordinates.
 """
-import hmac, html, json, math, os, re, secrets, socket, sys, threading, time, urllib.parse, urllib.request
+import hmac, html, json, math, os, re, secrets, socket, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -283,16 +283,57 @@ def radar_dot(a, d):
             round((a.get('gs') or 0) * 1.15078), f'{airline} {m[2]}' if airline else 'Private' if is_private(a) else '']
 
 
+# Free plane feeds, best first. adsb.fi: one request a second for personal use. adsb.lol: 500 a day, so it is only the backup.
+PLANE_FEEDS = [
+    {'url': 'https://opendata.adsb.fi/api/v3/lat/{}/lon/{}/dist/{}', 'gap': 15, 'daily': None},
+    {'url': 'https://api.adsb.lol/v2/point/{}/{}/{}', 'gap': 60, 'daily': 480},
+]
+for f in PLANE_FEEDS:
+    f.update(next=0, day=0, used=0)
+
+
+def fetch_planes(nm, feeds=None):
+    """The aircraft list from the first feed that is due and answers, or None when it is too soon to ask any of them."""
+    err = None
+    for f in feeds or PLANE_FEEDS:
+        now = time.time()
+        if f['day'] != int(now // 86400):
+            f.update(day=int(now // 86400), used=0)
+        if now < f['next']:
+            if f.get('ok'):
+                return None  # it is working, just not due yet
+            continue
+        if f['daily'] and f['used'] >= f['daily']:
+            continue
+        f['used'] += 1
+        f['next'] = now + f['gap']
+        try:
+            ac = get(f['url'].format(CFG['lat'], CFG['lon'], nm))['ac']
+            f['ok'] = True
+            return ac or []
+        except Exception as e:
+            f['ok'], err = False, e
+            wait = e.headers.get('Retry-After') if isinstance(e, urllib.error.HTTPError) and e.headers else None
+            f['next'] = now + max(60, min(86400, int(wait) if (wait or '').isdigit() else 0))
+            print('planes:', f['url'].split('/')[2], repr(e), file=sys.stderr)
+    if err:
+        raise err
+    return None
+
+
 def poll_planes():
     seen = {}
     while True:
-        if CFG['lat'] is None:
+        if CFG['lat'] is None or is_night():  # the night screen shows only the clock
             time.sleep(1)
             continue
         try:
             r, wide = CFG['radius_mi'], radar_mi()
             reach = min(100, wide + 6)  # a little past the edge, so planes can fly in between updates
-            raw = get(f"https://api.adsb.lol/v2/point/{CFG['lat']}/{CFG['lon']}/{max(5, math.ceil(r / 1.15) + 3, math.ceil(reach / 1.15) + 1 if wide else 0)}")['ac']
+            raw = fetch_planes(max(5, math.ceil(r / 1.15) + 3, math.ceil(reach / 1.15) + 1 if wide else 0))
+            if raw is None:
+                time.sleep(1)
+                continue
             out, dots = [], []
             for a in raw:
                 if not isinstance(a.get('alt_baro'), (int, float)) or a['alt_baro'] < 300 or a.get('lat') is None \
@@ -320,7 +361,7 @@ def poll_planes():
                 OK_AT['planes'] = time.time()
         except Exception as e:
             print('planes:', e, file=sys.stderr)
-        time.sleep(20 if radar_mi() > 25 else 10)  # the wide requests are much bigger
+        time.sleep(1)  # each feed keeps its own pace
 
 
 # ---------- sports ----------
@@ -682,13 +723,17 @@ def clock_ok():
     return not os.path.isdir('/run/systemd/timesync') or os.path.exists('/run/systemd/timesync/synchronized')
 
 
+def is_night():
+    h, a, b = local_now().hour, CFG['night_start'], CFG['night_end']
+    return clock_ok() and ((h >= a or h < b) if a > b else a <= h < b)
+
+
 def snapshot():
     """Never hand stale data to the screen as if it were live."""
-    now, h = time.time(), local_now().hour
-    a, b = CFG['night_start'], CFG['night_end']
+    now = time.time()
     with LOCK:
         s = dict(STATE)
-        if now - OK_AT['planes'] > 60: s['planes'], s['radar'] = [], None
+        if now - OK_AT['planes'] > 130: s['planes'], s['radar'] = [], None
         if now - OK_AT['sports'] > 300: s['sports'] = []
         if now - OK_AT['weather'] > 7200: s['weather'] = None
         if now - OK_AT['news'] > 7200: s['news'] = []
@@ -698,7 +743,7 @@ def snapshot():
         s['setup'] = {'url': f"http://{lan_ip()}:{CFG['port']}/setup", 'code': CFG['code']}
         s['night'] = s['offline'] = False
         return s
-    s['night'] = s['clock'] and ((h >= a or h < b) if a > b else a <= h < b)
+    s['night'] = is_night()
     return s
 
 

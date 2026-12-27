@@ -13,6 +13,7 @@ import { createCache } from './cache.js';
 import { HttpError } from './errors.js';
 import { geocode as lookupAddress } from './geocode.js';
 import { createMemoryLimiter, createSpacer, hashKey } from './limits.js';
+import { createPlaneHub } from './planes.js';
 import { trimEspn, trimNews, trimPlanes, trimTeams } from './trim.js';
 import { UpstreamFormatError, UpstreamHttpError, UpstreamTimeoutError, fetchJson, fetchText } from './upstream.js';
 import {
@@ -58,6 +59,63 @@ function scoresTtl(sport, date, nowMs) {
   return TTL.scoresToday;
 }
 
+function planesError(err) {
+  if (err instanceof HttpError) return errorResponse(err);
+  if (err instanceof UpstreamTimeoutError) return jsonResponse({ error: 'Aircraft data timed out. Try again shortly.' }, 504);
+  return jsonResponse({ error: 'Aircraft data is not available right now.' }, 502);
+}
+
+/** Asks adsb.lol. ADSB_KEY, a secret, raises the daily limit; without it the limit belongs to a shared Cloudflare address. */
+export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const key = env && env.ADSB_KEY;
+  return async (lat, lon, nm) => {
+    let left = null;
+    let reset = null;
+    const ask = () => fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, {
+      fetchImpl,
+      extraHeaders: key ? { 'x-api-key': key } : {},
+      onHeaders: (h) => {
+        const n = (k) => (/^\d+$/.test(h.get(k) || '') ? Number(h.get(k)) : null);
+        if (key) { left = n('x-ratelimit-remaining'); reset = n('x-ratelimit-reset'); }
+      },
+    });
+    let raw;
+    try {
+      try {
+        raw = await ask();
+      } catch (err) {
+        // Without a key the next request may leave from another address, so ask once more.
+        if (key || !(err instanceof UpstreamHttpError && err.status === 429)) throw err;
+        await sleep(1200);
+        raw = await ask();
+      }
+    } catch (err) {
+      if (!(err instanceof UpstreamHttpError && err.status === 429)) throw err;
+      const busy = new HttpError(503, 'Plane data is busy right now. Try again shortly.');
+      busy.wait = key ? Math.min(3600, Math.max(30, err.retryAfter ?? 60)) : Math.min(60, Math.max(15, err.retryAfter ?? 15));
+      throw busy;
+    }
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.ac)) throw new UpstreamFormatError();
+    return { ac: trimPlanes(raw.ac), left, reset };
+  };
+}
+
+/** The Durable Object behind every Worker instance: one place in the world that fetches planes. */
+export class PlaneHub {
+  constructor(state, env) {
+    this.hub = createPlaneHub({ load: planeLoader({ env, fetchImpl: (...args) => fetch(...args) }) });
+  }
+
+  async fetch(request) {
+    const q = new URL(request.url).searchParams;
+    try {
+      return Response.json({ ac: await this.hub.near(Number(q.get('lat')), Number(q.get('lon')), Number(q.get('nm'))) });
+    } catch (err) {
+      return planesError(err);
+    }
+  }
+}
+
 export function createWorker(deps = {}) {
   const now = deps.now || Date.now;
   const fetchImpl = deps.fetchImpl || ((...args) => fetch(...args));
@@ -68,63 +126,33 @@ export function createWorker(deps = {}) {
     now,
   });
   const nominatimSpacer = deps.spacer || createSpacer({ now, sleep: deps.sleep });
-  const pause = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
-  // Per-isolate pause after adsb.lol says 429. It avoids hammering a shared IP.
-  let adsbBackoffUntil = 0;
+  // Without the shared hub (tests, local copies) each Worker instance keeps its own.
+  let ownHub = null;
 
   async function handlePlanes(url, env, ctx) {
     const { lat, lon, nm } = parsePlanesParams(url.searchParams);
-    const cacheKey = `planes:${lat},${lon},${nm}`;
-    const waitUntil = ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined;
     try {
-      const result = await cache.getOrFetch(cacheKey, {
+      const result = await cache.getOrFetch(`planes:${lat},${lon},${nm}`, {
         ttlMs: TTL.planes,
         staleMs: STALE.planes,
-        waitUntil,
+        waitUntil: ctx && ctx.waitUntil ? (p) => ctx.waitUntil(p) : undefined,
         producer: async () => {
-          const t = now();
-          if (t < adsbBackoffUntil) {
-            const wait = Math.max(1, Math.ceil((adsbBackoffUntil - t) / 1000));
-            throw new HttpError(503, 'Aircraft data is temporarily unavailable. Try again shortly.', {
-              'Retry-After': String(wait),
-            });
+          if (!env || !env.PLANE_HUB) {
+            ownHub ||= createPlaneHub({ now, load: planeLoader({ env, fetchImpl, sleep: deps.sleep }) });
+            return { ac: await ownHub.near(lat, lon, nm) };
           }
-          let raw;
-          try {
-            const ask = () => fetchJson(`${ADS_BASE}/v2/point/${lat}/${lon}/${nm}`, { env, fetchImpl });
-            try {
-              raw = await ask();
-            } catch (err) {
-              // Cloudflare's outgoing addresses are shared, so a refusal is often about someone else's traffic.
-              // Ask once more, unless adsb.lol said how long to wait.
-              if (!(err instanceof UpstreamHttpError && err.status === 429) || err.retryAfter) throw err;
-              await pause(1200);
-              raw = await ask();
-            }
-          } catch (err) {
-            if (err instanceof UpstreamHttpError && err.status === 429) {
-              const wait = Math.min(300, Math.max(30, err.retryAfter ?? 60));
-              adsbBackoffUntil = now() + wait * 1000;
-              throw new HttpError(503, 'Aircraft data is temporarily unavailable because adsb.lol is limiting requests. Try again shortly.', {
-                'Retry-After': String(wait),
-              });
-            }
-            throw err;
+          const res = await env.PLANE_HUB.get(env.PLANE_HUB.idFromName('planes')).fetch(`https://hub.invalid/?lat=${lat}&lon=${lon}&nm=${nm}`);
+          const body = await res.json();
+          if (!res.ok) {
+            const wait = res.headers.get('Retry-After');
+            throw new HttpError(res.status, body.error, wait ? { 'Retry-After': wait } : {});
           }
-          if (!raw || typeof raw !== 'object' || !Array.isArray(raw.ac)) {
-            throw new UpstreamFormatError();
-          }
-          return { ac: trimPlanes(raw.ac) };
+          return body;
         },
       });
-      // Planes are never served stale (staleMs is 0), so a 200 is always live.
       return jsonResponse(result.value, 200, { 'X-Relay-Cache': result.state });
     } catch (err) {
-      if (err instanceof HttpError) return errorResponse(err);
-      if (err instanceof UpstreamTimeoutError) {
-        return jsonResponse({ error: 'Aircraft data timed out. Try again shortly.' }, 504);
-      }
-      return jsonResponse({ error: 'Aircraft data is not available right now.' }, 502);
+      return planesError(err);
     }
   }
 

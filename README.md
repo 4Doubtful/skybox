@@ -98,12 +98,12 @@ Bug reports are welcome.
 
 - Your street address is looked up once and not saved. Only coordinates rounded to about a city block are kept, in `~/.config/skybox/config.json` on the device.
 - On the website, your spot stays in your browser. The relay sees it, rounded to about half a mile, when it looks for planes, and does not log it.
-- The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.lol and Open-Meteo.
+- The address goes to the US Census geocoder and, if that finds nothing, to OpenStreetMap. The rounded coordinates go to adsb.fi (or adsb.lol) and Open-Meteo.
 - On a Raspberry Pi, other devices on your network can reach only the setup page, which needs the code. It uses plain HTTP, so use it on a network you trust and don't expose the port to the internet.
 
 ## Where the data comes from
 
-- Aircraft positions: [adsb.lol](https://adsb.lol), under the [ODbL](https://opendatacommons.org/licenses/odbl/)
+- Aircraft positions: [adsb.fi](https://adsb.fi) on the Raspberry Pi, Docker and Android versions, for personal, non-commercial use, with [adsb.lol](https://adsb.lol) as a backup. The website uses adsb.lol, under the [ODbL](https://opendatacommons.org/licenses/odbl/)
 - Routes and aircraft details: [adsbdb](https://www.adsbdb.com)
 - Weather: [Open-Meteo](https://open-meteo.com), under CC BY 4.0
 - Address lookup: US Census Bureau and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
