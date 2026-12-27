@@ -70,7 +70,8 @@ function planesError(err) {
  * with other sites, so without ADSB_KEY, a secret, some requests are refused and it is worth asking again soon.
  */
 export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-  const key = env && env.ADSB_KEY;
+  // Pasted keys pick up spaces, quotes or the header name.
+  let key = String((env && env.ADSB_KEY) || '').replace(/^\s*x-api-key\s*:/i, '').replace(/[\s"'`]/g, '');
   return async (lat, lon, nm) => {
     let left = null;
     let reset = null;
@@ -86,6 +87,11 @@ export function planeLoader({ env, fetchImpl, sleep = (ms) => new Promise((r) =>
     let raw;
     try {
       raw = await ask().catch(async (err) => {
+        if (key && err instanceof UpstreamHttpError && (err.status === 401 || err.status === 403)) {
+          console.warn(`ADSB_KEY was rejected (${err.status}, ${key.length} characters); carrying on without it`);
+          key = '';
+          return ask();
+        }
         if (key || !refused(err)) throw err;
         await sleep(400);
         return ask();

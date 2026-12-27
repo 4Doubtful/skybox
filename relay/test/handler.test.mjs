@@ -3,7 +3,7 @@ import { looksAmerican } from '../src/geocode.js';
 import assert from 'node:assert/strict';
 import { createMemoryLimiter, createSpacer, hashKey } from '../src/limits.js';
 import { createWorker } from '../src/handlers.js';
-import { PlaneHub } from '../src/handlers.js';
+import { PlaneHub, planeLoader } from '../src/handlers.js';
 import { fixture, jsonResponse } from './helpers.mjs';
 import { PLANE_FIELDS } from '../src/trim.js';
 
@@ -512,4 +512,15 @@ test('planes: a refused data centre uses the copy another one got, for a few min
   assert.equal(asked, 3);
   t += 60_000;
   assert.equal((await centre(false)(req(url), env)).status, 503, 'too old to show');
+});
+
+test('planes: a pasted key is tidied, and a rejected one does not take the planes down', async () => {
+  const sent = [];
+  const load = (ok) => planeLoader({ env: { ADSB_KEY: ' "abc-123"\n' }, sleep: async () => {}, fetchImpl: async (u, init) => {
+    const k = init.headers['x-api-key']; sent.push(k);
+    return k && !ok ? new Response('invalid api key', { status: 401 }) : jsonResponse(fixture('adsb_jfk.json'));
+  } });
+  assert.ok((await load(true)(40.6, -73.8, 250)).ac.length > 0);
+  assert.ok((await load(false)(40.6, -73.8, 250)).ac.length > 0);
+  assert.deepEqual(sent, ['abc-123', 'abc-123', undefined]);
 });
