@@ -427,12 +427,12 @@ document.documentElement.append(bar);
   return}
  if(MODE!='host')addEventListener('click',onTap); // not on wallpapers, where a click belongs to the desktop
  // a preview opens on the big clock, which fades to the flights once they are in; nothing else gets to be first
- if(PREV){await turn({k:'clock'});while(!(S.preview.ready&&S.radar)){await wait(250);draw({k:'clock'})}tapped=false}
+ if(PREV){await turn({k:'clock'},true);await wait(1000);while(!(S.preview.ready&&S.radar)){await wait(250);draw({k:'clock'})}tapped=false}
  while(true){
   const quick=tapped;tapped=false;
   const P=pages();idx%=P.length;
   const id=S.planes[0]&&S.planes[0].id,pi=P.findIndex(p=>p.k=='plane');
-  if(id&&id!=lastPlane&&pi>=0&&!quick)idx=pi; // a new plane gets the page next
+  if(!PREV&&id&&id!=lastPlane&&pi>=0&&!quick)idx=pi; // a new plane gets the page next
   if(id)lastPlane=id;
   await turn(P[idx],quick);
   const kind=P[idx].k,hold=kind=='mine'?60:DES.secs[kind=='plane'?'planes':kind=='clock'||kind=='news'||kind=='radar'?kind:'sports'];

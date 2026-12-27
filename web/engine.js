@@ -528,12 +528,18 @@
       var r = cfg.radius_mi;
       var wide = cfg.radar, reach = Math.min(100, wide + 6); // a little past the edge, so planes can fly in between updates
       var nm = Math.max(Math.min(40, Math.max(5, Math.ceil(r / 1.15) + 3)), wide ? Math.ceil(reach / 1.15) + 1 : 0);
-      if (preview) nm = Math.min(90, Math.ceil((Math.max(r, wide) + 45) / 1.15)); // room for planes that arrive during the preview
+      if (preview) { nm = 90; r = Infinity; if (pulled) { wide = pulled.mi; reach = Math.min(100, wide + 6); } } // the closest planes, however far, and room for ones that arrive
       var url = relay + '/v1/planes?lat=' + pyRound(cfg.lat, 2) + '&lon=' + pyRound(cfg.lon, 2) + '&nm=' + nm;
       var got = pulled ? Promise.resolve({ac: pulled.ac.map(function (a) { return flyOn(a, now() - pulled.at); })}) : requestJson(fetchFn, url, null, timeoutMs());
       return got.then(function (j) {
         var raw = (j && j.ac) || [];
-        if (preview && !pulled) pulled = {at: now(), ac: raw};
+        if (preview && !pulled) {
+          // a quiet sky gets a wider radar, chosen once
+          var flying = raw.filter(function (p) { return p && p.hex && isNum(p.alt_baro) && p.alt_baro >= 300 && p.lat != null && p.lon != null && !(p.seen_pos > 30); });
+          wide = wide && ([25, 50, 100].filter(function (m) { return m >= wide && flying.filter(function (p) { return miles(cfg.lat, cfg.lon, p.lat, p.lon) <= m; }).length >= 5; })[0] || 100);
+          reach = Math.min(100, wide + 6);
+          pulled = {at: now(), ac: raw, mi: wide};
+        }
         var cand = [], dots = [], i, a, d;
         for (i = 0; i < raw.length; i++) {
           a = raw[i];

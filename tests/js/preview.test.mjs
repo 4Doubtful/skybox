@@ -49,3 +49,13 @@ test('a refused preview tries again quickly, then gives up', async () => {
   assert.equal(unlucky.e.snapshot().preview.failed, true);
   lucky.e.stop(); unlucky.e.stop();
 });
+
+test('a quiet sky still lists its closest planes, on a wider radar', async () => {
+  const b = board([fly({ lat: 40.9, gs: 0 }), fly({ hex: 'b', flight: 'UAL7', lat: 41.1, gs: 0 })]);
+  await b.run(1);
+  const s = b.e.snapshot();
+  assert.equal(s.planes.length, 2, 'both are more than 60 miles away');
+  assert.equal(s.radar.mi, 100);
+  assert.equal(s.radar.dots.length, 2);
+  b.e.stop();
+});
