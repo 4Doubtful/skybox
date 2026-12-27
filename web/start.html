@@ -41,6 +41,7 @@ if(PREV){const f=document.getElementById('f'),go=document.getElementById('go'),d
 const $=x=>document.getElementById(x),KEY='pas.settings',relay=window.BOARD_RELAY||'',NAMES=BoardEngine.SPORTS;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let design=S.design;try{design=design||JSON.parse(localStorage.getItem('pas.design'))||undefined}catch(e){}
+if(PREV&&!design){design=SkyboxDesign.clean(null);if(!design.pages.includes('radar'))design.pages.push('radar');design.radarMi=25} // the best part of a preview
 let teams=Array.isArray(S.teams)?S.teams.map(String):[],spot=typeof S.lat=='number'&&typeof S.lon=='number'?{lat:S.lat,lon:S.lon,tz:S.tz}:null;
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 function drawTeams(){$('teams').replaceChildren(...teams.map((t,i)=>{const d=document.createElement('div');d.className='team';const s=document.createElement('span');s.textContent=(i+1)+'. '+t;d.append(s);
@@ -56,7 +57,7 @@ $('news_place').value=S.news_place||'';place();
 for(const[id,d]of[['night_start',23],['night_end',7]]){for(let h=0;h<24;h++)$(id).add(new Option((h%12||12)+(h<12?' AM':' PM'),h));$(id).value=S[id]??d}
 if(S.radius_mi){if(![...$('radius_mi').options].some(o=>o.value==S.radius_mi))$('radius_mi').add(new Option(S.radius_mi+' miles',S.radius_mi));$('radius_mi').value=S.radius_mi}
 const needAddress=()=>{$('address').required=!spot;$('ah').textContent=spot?'New address (leave blank to keep the current spot)':'Address or town'};
-{const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:PREV&&!design?25:0}
+{const x=SkyboxDesign.clean(design);$('radar').value=x.pages.includes('radar')?x.radarMi:0}
 needAddress();drawTeams();const setTimes=SkyboxForm.times($('times'),design,$('radar'));SkyboxForm.search({input:$('tq'),list:$('hits'),names:NAMES,sports:BoardEngine.TEAM_SPORTS,load:k=>BoardEngine.teams(k,{relay}),has:t=>teams.includes(t),add:addTeam});
 if(!navigator.geolocation)$('here').hidden=true;
 const at=(t,bad)=>{$('where').textContent=t;$('where').className=bad?'bad':''};let found='';

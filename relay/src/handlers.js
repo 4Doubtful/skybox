@@ -292,7 +292,7 @@ export function createWorker(deps = {}) {
     // The cache key is a hash, so the address text is not readable in the cache.
     const queryKey = await hashKey(`geocode-q:${q.toLowerCase().normalize('NFKC')}`);
     try {
-      const result = await cache.getOrFetch(`geocode:${queryKey}`, {
+      const result = await cache.getOrFetch(`place:${queryKey}`, {
         ttlMs: TTL.geocode,
         staleMs: STALE.geocode,
         producer: () => lookupAddress(q, { env, fetchImpl, spacer: nominatimSpacer }),
